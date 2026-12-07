@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react'
-import { AlertCircle, Check, Clock3, Loader2, MessageSquareText, Table2 } from '@/components/icons'
+import { AlertCircle, Check, ChevronDown, ChevronUp, Clock3, Loader2, MessageSquareText, Table2 } from '@/components/icons'
 import { SqlExecutionResult } from '../../types/sql'
 import { useSqlSectionZoom } from './useSqlSectionZoom'
 import { useI18n } from '../../i18n'
@@ -26,8 +26,14 @@ interface SqlQueryOutputProps {
   running: SqlRunningQuery | null
   selected: 'results' | 'messages'
   onSelected: (value: 'results' | 'messages') => void
+  /** only the tab bar is shown; a tab click or the chevron opens the panel again */
+  collapsed: boolean
+  onCollapsedChange: (collapsed: boolean) => void
   children: ReactNode
 }
+
+/** px of the collapsed output: the tab bar alone (sql-workbench.css sets it to 36px) */
+export const SQL_OUTPUT_BAR_HEIGHT = 36
 
 function tabStyle(active: boolean): React.CSSProperties {
   return {
@@ -38,7 +44,7 @@ function tabStyle(active: boolean): React.CSSProperties {
   }
 }
 
-export function SqlQueryOutput({ execution, messages, running, selected, onSelected, children }: SqlQueryOutputProps) {
+export function SqlQueryOutput({ execution, messages, running, selected, onSelected, collapsed, onCollapsedChange, children }: SqlQueryOutputProps) {
   const t = useI18n()
   const [, setTick] = useState(0)
   // one zoom for tabs, messages and results grid (ResultViewer reads the same 'output' level)
@@ -59,19 +65,23 @@ export function SqlQueryOutput({ execution, messages, running, selected, onSelec
         ? (execution.totalRowCount === 1
           ? t('Completed · 1 row · {ms} ms', { ms: execution.elapsedMs })
           : t('Completed · {n} rows · {ms} ms', { n: execution.totalRowCount, ms: execution.elapsedMs }))
-        : t('Ready')
+        : collapsed ? t('Ready · run a query to see results') : t('Ready')
+  const selectTab = (value: 'results' | 'messages') => {
+    onSelected(value)
+    if (collapsed) onCollapsedChange(false)
+  }
 
   return (
     <section ref={sectionZoom.ref} className="sql-query-output" aria-label={t('SQL query output')} style={{ ...sectionZoom.style, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <div className="sql-query-output__tabs" role="tablist" aria-label={t('query output')} style={{
-        height: 29, display: 'flex', alignItems: 'stretch', flexShrink: 0,
-        background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderBottom: 0,
-        borderRadius: 'var(--radius-md) var(--radius-md) 0 0'
+      <div className={collapsed ? 'sql-query-output__tabs is-collapsed' : 'sql-query-output__tabs'} role="tablist" aria-label={t('query output')} style={{
+        height: 29, display: 'flex', alignItems: 'stretch', flexShrink: 0, boxSizing: 'border-box',
+        background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderBottom: collapsed ? undefined : 0,
+        borderRadius: collapsed ? 'var(--radius-md)' : 'var(--radius-md) var(--radius-md) 0 0', overflow: 'hidden'
       }}>
-        <button role="tab" aria-selected={selected === 'results'} onClick={() => onSelected('results')} style={tabStyle(selected === 'results')}>
+        <button role="tab" aria-selected={selected === 'results'} onClick={() => selectTab('results')} style={tabStyle(!collapsed && selected === 'results')}>
           <Table2 size={10} /> {t('Results')}
         </button>
-        <button role="tab" aria-selected={selected === 'messages'} onClick={() => onSelected('messages')} style={tabStyle(selected === 'messages')}>
+        <button role="tab" aria-selected={selected === 'messages'} onClick={() => selectTab('messages')} style={tabStyle(!collapsed && selected === 'messages')}>
           <MessageSquareText size={10} /> {t('Messages')}{messages.length > 0 ? ` · ${messages.length}` : ''}
         </button>
         <div className={`sql-query-output__status ${running ? 'is-running' : ''}`} data-testid="sql-query-progress" aria-live="polite" style={{
@@ -86,9 +96,24 @@ export function SqlQueryOutput({ execution, messages, running, selected, onSelec
               : execution ? <Check size={10} style={{ color: 'var(--success-color)', flexShrink: 0 }} /> : <Clock3 size={10} style={{ flexShrink: 0 }} />}
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{progressText}</span>
         </div>
+        <button
+          type="button"
+          data-testid="sql-output-collapse"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? t('Expand query output') : t('Collapse query output')}
+          title={collapsed ? t('Expand query output') : t('Collapse query output')}
+          onClick={() => onCollapsedChange(!collapsed)}
+          style={{
+            width: 28, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            border: 0, borderLeft: '1px solid var(--border-color)', background: 'transparent',
+            color: 'var(--text-muted)', cursor: 'pointer'
+          }}
+        >
+          {collapsed ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+        </button>
       </div>
 
-      {selected === 'results' ? (
+      {collapsed ? null : selected === 'results' ? (
         <div role="tabpanel" aria-label={t('Results')} style={{ flex: 1, minHeight: 0, display: 'flex' }}>{children}</div>
       ) : (
         <div role="tabpanel" aria-label={t('Messages')} style={{

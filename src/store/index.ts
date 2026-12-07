@@ -533,8 +533,56 @@ export const DEFAULT_LIGHT_COLORS: ThemeColorConfig = {
   staticClass: '#0055dd'
 }
 
+// Brand theme "Ideal" (the logo's indigo→violet): Indaco when dark, Lavanda when light.
+// Its primary color and syntax colors are fixed; the user's own ones apply to "classic".
+export type ThemeStyle = 'classic' | 'ideal'
+
+export const IDEAL_ACCENT = { dark: '#a78bfa', light: '#4f46e5' } as const
+
+export const IDEAL_DARK_COLORS: ThemeColorConfig = {
+  keyword: '#c4b5fd',
+  controlFlow: '#f472b6',
+  linq: '#f472b6',
+  type: '#7dd3fc',
+  identifier: '#e4e1f5',
+  namespace: '#a5b4fc',
+  number: '#f0abfc',
+  string: '#a7f3d0',
+  comment: '#7c78a3',
+  delimiter: '#f9a8d4',
+  method: '#fde68a',
+  staticClass: '#a5b4fc'
+}
+
+export const IDEAL_LIGHT_COLORS: ThemeColorConfig = {
+  keyword: '#6d28d9',
+  controlFlow: '#be185d',
+  linq: '#be185d',
+  type: '#0e7490',
+  identifier: '#1a1530',
+  namespace: '#4338ca',
+  number: '#a21caf',
+  string: '#047857',
+  comment: '#7a7596',
+  delimiter: '#be185d',
+  method: '#b45309',
+  staticClass: '#4338ca'
+}
+
+/** Primary color actually shown: the brand one with the Ideal style, else the user's. */
+export function effectiveAccent(s: Pick<AppSettings, 'theme' | 'themeStyle' | 'accentColor'>): string {
+  return s.themeStyle === 'ideal' ? IDEAL_ACCENT[s.theme] : s.accentColor
+}
+
+/** Syntax colors actually used by the editors: the brand ones with the Ideal style. */
+export function effectiveThemeColors(s: Pick<AppSettings, 'themeStyle' | 'themeColors'>): AppSettings['themeColors'] {
+  return s.themeStyle === 'ideal' ? { dark: IDEAL_DARK_COLORS, light: IDEAL_LIGHT_COLORS } : s.themeColors
+}
+
 export interface AppSettings {
   theme: 'dark' | 'light'
+  // Settings › Theme › style: the classic palette or the brand one (Indaco / Lavanda)
+  themeStyle: ThemeStyle
   fontSize: number
   // xterm font size in px, shared by every terminal (Ctrl +/-/0, Ctrl+wheel)
   terminalFontSize: number
@@ -599,6 +647,7 @@ export const SQL_QUERY_TIMEOUTS: readonly number[] = [30, 60, 120, 300, 600]
 // First-install defaults: the configuration chosen as the IDE standard.
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
+  themeStyle: 'classic',
   fontSize: 20,
   terminalFontSize: 12,
   iconSize: 28,
@@ -612,7 +661,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   wordWrap: 'on',
   fontLigatures: true,
   navKeybindings: 'vs-studio',
-  accentColor: '#00aaff',
+  accentColor: '#bc9ffe',
   gitTreePath: '',
   changesShowPath: true,
   sidebarSide: 'left',
@@ -641,6 +690,8 @@ function loadSettings(): AppSettings {
       return {
         ...DEFAULT_SETTINGS,
         ...parsed,
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
+        themeStyle: parsed.themeStyle === 'ideal' ? 'ideal' : 'classic',
         appFont: typeof parsed.appFont === 'string' && parsed.appFont.trim() ? parsed.appFont.trim() : DEFAULT_SETTINGS.appFont,
         terminalFontSize: typeof parsed.terminalFontSize === 'number' && Number.isFinite(parsed.terminalFontSize) ? parsed.terminalFontSize : DEFAULT_SETTINGS.terminalFontSize,
         sqlQueryTimeout: SQL_QUERY_TIMEOUTS.includes(parsed.sqlQueryTimeout) ? parsed.sqlQueryTimeout : DEFAULT_SETTINGS.sqlQueryTimeout,

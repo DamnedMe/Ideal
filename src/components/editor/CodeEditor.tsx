@@ -743,6 +743,8 @@ export function CodeEditor() {
 
   const theme = useUIStore(s => s.theme)
   const themeColors = useSettingsStore(s => s.settings.themeColors)
+  // the Ideal style swaps the editor theme too (defineThemes reads it)
+  const themeStyle = useSettingsStore(s => s.settings.themeStyle)
 
   const applyEditorTheme = (monaco: typeof import('monaco-editor')) => {
     defineThemes(monaco, themeColors)
@@ -753,7 +755,7 @@ export function CodeEditor() {
   useEffect(() => {
     const monaco = monacoRef.current
     if (monaco) applyEditorTheme(monaco)
-  }, [theme, themeColors])
+  }, [theme, themeColors, themeStyle])
 
   useEffect(() => {
     const editor = editorRef.current

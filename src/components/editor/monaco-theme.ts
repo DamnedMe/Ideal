@@ -1,5 +1,6 @@
 import type { editor } from 'monaco-editor'
 import type { ThemeColorConfig } from '../../store'
+import { useSettingsStore, IDEAL_DARK_COLORS, IDEAL_LIGHT_COLORS } from '../../store'
 
 export const THEME_DARK = 'damned-dark'
 export const THEME_LIGHT = 'damned-light'
@@ -77,7 +78,113 @@ function buildLightRules(c: ThemeColorConfig): editor.ITokenThemeRule[] {
   ]
 }
 
-export function defineThemes(monaco: typeof import('monaco-editor'), colors: { dark: ThemeColorConfig; light: ThemeColorConfig }) {  monaco.editor.defineTheme(THEME_DARK, {
+// Settings › Theme › style "ideal": the brand editors (Indaco / Lavanda), same theme names so
+// every editor that calls defineThemes + setTheme follows the style without knowing it.
+function defineIdealThemes(monaco: typeof import('monaco-editor')) {
+  const d = IDEAL_DARK_COLORS
+  const l = IDEAL_LIGHT_COLORS
+  monaco.editor.defineTheme(THEME_DARK, {
+    base: 'vs-dark',
+    inherit: true,
+    rules: buildDarkRules(d),
+    colors: {
+      'editor.background': '#0b0a14',
+      'editor.foreground': d.identifier,
+      'editor.lineHighlightBackground': '#14122a',
+      'editorCursor.foreground': '#a78bfa',
+      'editor.selectionBackground': '#3b2f7a',
+      'editor.inactiveSelectionBackground': '#2a2356',
+      'editor.selectionHighlightBackground': '#2a2356',
+      'editor.wordHighlightBackground': '#2a2356',
+      'editor.wordHighlightStrongBackground': '#3b2f7a',
+      'editorBracketMatch.background': '#2a2356',
+      'editorBracketMatch.border': '#a78bfa',
+      'editorGutter.background': '#0b0a14',
+      'editorGutter.lineNumberForeground': '#5f5b85',
+      'editorGutter.lineNumberActiveForeground': '#a78bfa',
+      'editorLineNumber.foreground': '#5f5b85',
+      'editorLineNumber.activeForeground': '#a78bfa',
+      'editorError.foreground': '#f87171',
+      'editorWarning.foreground': '#fbbf24',
+      'editorInfo.foreground': '#60a5fa',
+      'editorWhitespace.foreground': '#221f3b',
+      'editorIndentGuide.background1': '#221f3b',
+      'editorIndentGuide.activeBackground1': '#a78bfa',
+      'editorBracketPairColorization.activeColor1': '#a78bfa',
+      'editorBracketPairColorization.activeColor2': '#818cf8',
+      'editorBracketPairColorization.activeColor3': d.controlFlow,
+      'editorBracketPairColorization.activeColor4': d.type,
+      'editorBracketPairColorization.activeColor5': d.method,
+      'editorBracketPairColorization.activeColor6': d.string,
+      'stickyScroll.background': '#0b0a14',
+      'editorOverviewRuler.background': '#0b0a14',
+      'editorRuler.foreground': '#221f3b',
+      'minimap.background': '#0e0c1a',
+      'minimap.selectionHighlight': '#a78bfa',
+      'minimap.findMatchHighlight': '#fbbf24',
+      'minimap.errorHighlight': '#f87171',
+      'minimap.warningHighlight': '#fbbf24',
+      'editorLink.activeForeground': '#a78bfa',
+      'editorMarkerNavigation.background': '#0e0c1a',
+      'editorHoverWidget.background': '#14122a',
+      'editorHoverWidget.border': '#221f3b',
+      'editorSuggestWidget.background': '#14122a',
+      'editorSuggestWidget.border': '#221f3b',
+      'editorSuggestWidget.selectedBackground': '#2a2356',
+      'editorWidget.background': '#14122a',
+      'editorWidget.border': '#221f3b',
+      'editorInlineHint.foreground': '#8480ac',
+      'editorGhostText.foreground': '#8480ac',
+      'editorGhostText.border': '#221f3b',
+    }
+  })
+
+  monaco.editor.defineTheme(THEME_LIGHT, {
+    base: 'vs',
+    inherit: true,
+    rules: buildLightRules(l),
+    colors: {
+      'editor.background': '#ffffff',
+      'editor.foreground': l.identifier,
+      'editor.lineHighlightBackground': '#f5f3fd',
+      'editorCursor.foreground': '#4f46e5',
+      'editor.selectionBackground': '#ddd6fe',
+      'editor.inactiveSelectionBackground': '#ede9fe',
+      'editor.selectionHighlightBackground': '#ede9fe',
+      'editor.wordHighlightBackground': '#ede9fe',
+      'editorBracketMatch.background': '#ede9fe',
+      'editorBracketMatch.border': '#4f46e5',
+      'editorGutter.background': '#ffffff',
+      'editorGutter.lineNumberForeground': '#9c97ba',
+      'editorGutter.lineNumberActiveForeground': '#4f46e5',
+      'editorLineNumber.foreground': '#9c97ba',
+      'editorLineNumber.activeForeground': '#4f46e5',
+      'editorError.foreground': '#dc2626',
+      'editorWarning.foreground': '#b45309',
+      'editorInfo.foreground': '#2563eb',
+      'editorWhitespace.foreground': '#e2ddf3',
+      'editorIndentGuide.background1': '#e2ddf3',
+      'editorIndentGuide.activeBackground1': '#4f46e5',
+      'stickyScroll.background': '#ffffff',
+      'editorOverviewRuler.background': '#ffffff',
+      'minimap.background': '#f5f3fd',
+      'editorHoverWidget.background': '#ffffff',
+      'editorHoverWidget.border': '#e2ddf3',
+      'editorSuggestWidget.background': '#ffffff',
+      'editorSuggestWidget.border': '#e2ddf3',
+      'editorSuggestWidget.selectedBackground': '#ede9fe',
+      'editorWidget.background': '#ffffff',
+      'editorWidget.border': '#e2ddf3',
+    }
+  })
+}
+
+export function defineThemes(monaco: typeof import('monaco-editor'), colors: { dark: ThemeColorConfig; light: ThemeColorConfig }) {
+  if (useSettingsStore.getState().settings.themeStyle === 'ideal') {
+    defineIdealThemes(monaco)
+    return
+  }
+  monaco.editor.defineTheme(THEME_DARK, {
     base: 'vs-dark',
     inherit: true,
     rules: buildDarkRules(colors.dark),

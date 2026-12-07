@@ -113,7 +113,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
                   style={{
                     display: 'flex', alignItems: 'center', gap: '6px', padding: '0 14px', flexShrink: 0,
                     border: 'none', borderTop: '2px solid transparent',
-                    borderBottom: `2px solid ${active ? 'var(--accent-color)' : 'transparent'}`,
+                    borderBottom: '2px solid transparent', position: 'relative',
                     background: 'transparent', cursor: 'pointer', whiteSpace: 'nowrap',
                     color: active ? 'var(--text-primary)' : 'var(--text-muted)',
                     fontFamily: 'var(--font-mono)', fontSize: 'calc(12px * var(--ui-text-scale, 1))',
@@ -124,6 +124,8 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
                 >
                   {tab.icon && <tab.icon size={13} style={{ flexShrink: 0, color: active ? 'var(--accent-color)' : undefined }} />}
                   {tab.label}
+                  {/* the active mark: the primary color, or the logo gradient with the Ideal style */}
+                  {active && <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: '-2px', height: '2px', background: 'var(--accent-line, var(--accent-color))' }} />}
                 </button>
               )
             })}

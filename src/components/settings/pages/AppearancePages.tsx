@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, Columns2, Images, Moon, Palette, Plus, RotateCcw, Save, Sun, Type, X } from '@/components/icons'
-import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS } from '../../../store'
+import { ArrowLeft, ArrowRight, ChevronRight, Columns2, Images, Moon, Palette, Plus, RotateCcw, Save, Sparkles, Sun, Type, X } from '@/components/icons'
+import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS, IDEAL_ACCENT } from '../../../store'
 import type { SettingsPageId, ThemeColorConfig } from '../../../store'
 import { relativeLuminance } from '../../../utils/color'
 import { APP_FONT_CHOICES, DEFAULT_APP_FONT } from '../../../utils/fonts'
@@ -14,6 +14,8 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
   const { updateSettings, setThemeDefaults, resetThemeToDefaults } = useSettingsStore()
   const showToast = useToastStore(st => st.showToast)
   const t = useI18n()
+  // Ideal style: primary and syntax colors come from the brand, the user's stay for Classic
+  const ideal = s.themeStyle === 'ideal'
 
   // Primary color is independent of the theme, but black/near-black is blocked on the
   // dark theme and white/near-white on the light theme (otherwise it would be invisible).
@@ -30,7 +32,15 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
   return (
     <>
       <Card>
-        <Row icon={<Sun size={13} />} label={t('theme')} hint={t('background, text and borders of the whole IDE')}>
+        <Row icon={<Sparkles size={13} />} label={t('style')} hint={t('Classic: the usual colors, customizable. Ideal: the logo colors, Indaco when dark and Lavanda when light (eco_ follows)')}>
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <ThemeBtn icon={<Palette size={11} />} label={t('classic')} active={!ideal} onClick={() => updateSettings({ themeStyle: 'classic' })} />
+            <ThemeBtn icon={<Sparkles size={11} />} label="Ideal" active={ideal} onClick={() => updateSettings({ themeStyle: 'ideal' })} />
+          </div>
+        </Row>
+        <Row icon={<Sun size={13} />} label={t('theme')} hint={ideal
+          ? t('background, text and borders of the whole IDE · Ideal style: {name}', { name: s.theme === 'dark' ? 'Indaco' : 'Lavanda' })
+          : t('background, text and borders of the whole IDE')}>
           <div style={{ display: 'flex', gap: '4px' }}>
             <ThemeBtn icon={<Moon size={11} />} label={t('dark')} active={s.theme === 'dark'} onClick={() => updateSettings({ theme: 'dark' })} />
             <ThemeBtn icon={<Sun size={11} />} label={t('light')} active={s.theme === 'light'} onClick={() => updateSettings({ theme: 'light' })} />
@@ -42,15 +52,26 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
             <ThemeBtn icon={<ArrowRight size={11} />} label={t('right side')} active={s.sidebarSide === 'right'} onClick={() => updateSettings({ sidebarSide: 'right' })} />
           </div>
         </Row>
-        <Row icon={<Palette size={13} />} label={t('primary color')} hint={t('highlights, buttons and selections; independent of the theme')}>
-          <ColorInput value={s.accentColor} onChange={handleAccentChange}
-            title={t('primary color (independent of the theme)')} tip={t('accent color used across the IDE (independent of the theme)')} />
-        </Row>
-        <Row icon={<Palette size={13} />} label={t('editor colors')} hint={t('syntax colors for the {theme} theme', { theme: s.theme === 'dark' ? t('dark') : t('light') })}>
-          <Btn onClick={() => onOpenPage('colors')} title={t('open the syntax colors')} data-tip-desc={t('Appearance › Colors')}>
-            {t('edit')} <ChevronRight size={11} />
-          </Btn>
-        </Row>
+        {ideal ? (
+          <Row icon={<Palette size={13} />} label={t('primary color')} hint={t('set by the Ideal style: choose Classic to use your own primary and editor colors')}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span aria-hidden="true" style={{ width: '30px', height: '22px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)', background: IDEAL_ACCENT[s.theme] }} />
+              <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>{IDEAL_ACCENT[s.theme]}</span>
+            </span>
+          </Row>
+        ) : (
+          <>
+            <Row icon={<Palette size={13} />} label={t('primary color')} hint={t('highlights, buttons and selections; independent of the theme')}>
+              <ColorInput value={s.accentColor} onChange={handleAccentChange}
+                title={t('primary color (independent of the theme)')} tip={t('accent color used across the IDE (independent of the theme)')} />
+            </Row>
+            <Row icon={<Palette size={13} />} label={t('editor colors')} hint={t('syntax colors for the {theme} theme', { theme: s.theme === 'dark' ? t('dark') : t('light') })}>
+              <Btn onClick={() => onOpenPage('colors')} title={t('open the syntax colors')} data-tip-desc={t('Appearance › Colors')}>
+                {t('edit')} <ChevronRight size={11} />
+              </Btn>
+            </Row>
+          </>
+        )}
       </Card>
 
       <Card title={t('Standard theme')} icon={<Save size={12} />}
@@ -208,7 +229,7 @@ export function ColorsPage() {
     <Card
       title={`${t('editor colors')} — ${s.theme === 'dark' ? t('dark') : t('light')}`}
       icon={<Palette size={12} />}
-      description={t('switch theme in Appearance › Theme to edit the other palette')}
+      description={s.themeStyle === 'ideal' ? t('the Ideal style uses its own syntax colors: these apply to the Classic style') : t('switch theme in Appearance › Theme to edit the other palette')}
       actions={
         <Btn onClick={resetColors} title={t('reset the syntax colors')} data-tip-desc={t('restore the default syntax colors of this theme')}>
           <RotateCcw size={11} /> {t('reset colors')}

@@ -612,7 +612,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   wordWrap: 'on',
   fontLigatures: true,
   navKeybindings: 'vs-studio',
-  accentColor: '#00aaff',
+  accentColor: '#bc9ffe',
   gitTreePath: '',
   changesShowPath: true,
   sidebarSide: 'left',

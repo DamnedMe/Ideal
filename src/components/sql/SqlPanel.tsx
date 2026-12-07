@@ -18,7 +18,7 @@ import { isReadOnlyBatch } from '../../shared/sqlResultSource'
 import { SqlWorkspaceDrawer } from './SqlWorkspaceDrawer'
 import { addHistoryEntry, EMPTY_SQL_WORKSPACE, favoriteHistoryEntry, updateWorkspaceTabs } from './sqlWorkspace'
 import { buildGridQuery, canRewriteGridQuery } from './sqlGridQuery'
-import { SqlQueryMessage, SqlQueryOutput, SqlRunningQuery } from './SqlQueryOutput'
+import { SQL_OUTPUT_BAR_HEIGHT, SqlQueryMessage, SqlQueryOutput, SqlRunningQuery } from './SqlQueryOutput'
 import { normalizeSqlConnectionConfig } from '../../shared/sqlConnection'
 import type { BackupSource, DataTierAction } from '../../shared/sqlBackup'
 import { SqlBackupDialog, SqlDataTierDialog } from './SqlBackupDialogs'
@@ -71,6 +71,8 @@ function cleanError(e: unknown): string {
   return m.replace(/^Error invoking remote method '[^']+':\s*/, '')
 }
 
+const EMPTY_MESSAGES: SqlQueryMessage[] = []
+
 export function SqlPanel() {
   // Settings › Tema: the side menu docked on the right
   const sidebarRight = useSettingsStore(s => s.settings.sidebarSide === 'right')
@@ -113,8 +115,15 @@ export function SqlPanel() {
   const [tabQueryMessages, setTabQueryMessages] = useState<Record<string, SqlQueryMessage[]>>({})
   const [tabRunningQueries, setTabRunningQueries] = useState<Record<string, SqlRunningQuery>>({})
   const [tabOutputViews, setTabOutputViews] = useState<Record<string, 'results' | 'messages'>>({})
+  // collapse chosen with the chevron, per query tab; without one the output is collapsed only
+  // while the tab has never run anything (no results, no messages, nothing running)
+  const [tabOutputCollapsed, setTabOutputCollapsed] = useState<Record<string, boolean>>({})
   const workspaceSaveTimer = useRef<number | null>(null)
   const execution = activeQueryTabId ? tabExecutions[activeQueryTabId] || null : null
+  const activeMessages = activeQueryTabId ? tabQueryMessages[activeQueryTabId] || EMPTY_MESSAGES : EMPTY_MESSAGES
+  const activeRunning = activeQueryTabId ? tabRunningQueries[activeQueryTabId] || null : null
+  const outputIdle = !execution && activeMessages.length === 0 && !activeRunning
+  const outputCollapsed = (activeQueryTabId ? tabOutputCollapsed[activeQueryTabId] : undefined) ?? outputIdle
   const currentEditorQuery = queryEditorRef.current?.getQuery() || ''
   const activeGridState = activeQueryTabId
     ? tabGridStates[activeQueryTabId] || { baseQuery: currentEditorQuery, filters: [], sorts: [], lastGeneratedQuery: '' }
@@ -480,6 +489,13 @@ export function SqlPanel() {
       }))
       setTabRunningQueries(current => ({ ...current, [targetTabId]: { queryId, verb, database, startedAt } }))
       setTabOutputViews(current => ({ ...current, [targetTabId]: 'results' }))
+      // a run always shows its output, even if the panel was collapsed by hand
+      setTabOutputCollapsed(current => {
+        if (!(targetTabId in current)) return current
+        const next = { ...current }
+        delete next[targetTabId]
+        return next
+      })
     }
     setRunning(queryId)
     try {
@@ -784,7 +800,8 @@ export function SqlPanel() {
             display: 'flex', flex: 1, width: '100%', height: '100%', minHeight: 0,
             flexDirection: 'column', gap: '0px', overflow: 'hidden', padding: '0 0 0 4px'
           }}>
-            <ResizableSplitter direction="vertical" defaultSize={diagram ? 170 : 240} minSize={140} maxSize={650}>
+            <ResizableSplitter direction="vertical" defaultSize={diagram ? 170 : 240} minSize={140} maxSize={650}
+              secondPaneSize={!diagram && outputCollapsed ? SQL_OUTPUT_BAR_HEIGHT : undefined}>
               <QueryEditor
                 connectionId={activeConnection}
                 connectionLabel={activeConnectionInfo?.server}
@@ -810,6 +827,7 @@ export function SqlPanel() {
                   setTabQueryMessages(current => { const next = { ...current }; delete next[tabId]; return next })
                   setTabRunningQueries(current => { const next = { ...current }; delete next[tabId]; return next })
                   setTabOutputViews(current => { const next = { ...current }; delete next[tabId]; return next })
+                  setTabOutputCollapsed(current => { const next = { ...current }; delete next[tabId]; return next })
                 }}
               />
               {diagram ? (
@@ -824,8 +842,12 @@ export function SqlPanel() {
               ) : (
                 <SqlQueryOutput
                   execution={execution}
-                  messages={activeQueryTabId ? tabQueryMessages[activeQueryTabId] || [] : []}
-                  running={activeQueryTabId ? tabRunningQueries[activeQueryTabId] || null : null}
+                  messages={activeMessages}
+                  running={activeRunning}
+                  collapsed={outputCollapsed}
+                  onCollapsedChange={(value) => {
+                    if (activeQueryTabId) setTabOutputCollapsed(current => ({ ...current, [activeQueryTabId]: value }))
+                  }}
                   selected={activeQueryTabId ? tabOutputViews[activeQueryTabId] || 'results' : 'results'}
                   onSelected={(value) => {
                     if (activeQueryTabId) setTabOutputViews(current => ({ ...current, [activeQueryTabId]: value }))

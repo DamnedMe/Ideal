@@ -13,6 +13,9 @@ interface ResizableSplitterProps {
   collapseAt?: number
   /** horizontal only: the sized pane (children[0]) sits on the right, and dragging left grows it */
   reverse?: boolean
+  /** pins the second pane to this many px and lets the first take the rest (no drag handle);
+   * the panes stay mounted, so the normal split comes back as soon as it is cleared */
+  secondPaneSize?: number
   children: [ReactNode, ReactNode]
 }
 
@@ -25,6 +28,7 @@ export function ResizableSplitter({
   onCollapse,
   collapseAt,
   reverse = false,
+  secondPaneSize,
   children
 }: ResizableSplitterProps) {
   const flip = reverse && direction === 'horizontal'
@@ -119,6 +123,7 @@ export function ResizableSplitter({
   }, [isDragging, direction, minSize, maxSize, collapseAt, onCollapse, flip])
 
   const isH = direction === 'horizontal'
+  const pinned = secondPaneSize !== undefined && !collapsed
 
   return (
     <div
@@ -130,8 +135,9 @@ export function ResizableSplitter({
       }}
     >
       <div style={{
-        [isH ? 'width' : 'height']: collapsed ? '0px' : `${size}px`,
-        overflow: 'hidden', flexShrink: 0,
+        [isH ? 'width' : 'height']: collapsed ? '0px' : pinned ? 'auto' : `${size}px`,
+        ...(pinned ? { flex: 1 } : {}),
+        overflow: 'hidden', flexShrink: pinned ? 1 : 0,
         minWidth: 0, minHeight: 0,
         display: collapsed ? 'none' : 'flex',
         flexDirection: 'column'
@@ -141,12 +147,15 @@ export function ResizableSplitter({
 
       {!collapsed && (
         <div
+          // pinned: keeps the gap and the line, but there is nothing to drag
+          aria-hidden={pinned || undefined}
           onMouseDown={handleMouseDown}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           style={{
             [isH ? 'width' : 'height']: '5px',
             cursor: isH ? 'col-resize' : 'row-resize',
+            pointerEvents: pinned ? 'none' : undefined,
             flexShrink: 0, position: 'relative', zIndex: 10,
             display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}
@@ -162,7 +171,8 @@ export function ResizableSplitter({
       )}
 
       <div style={{
-        flex: 1, overflow: 'hidden', minWidth: 0, minHeight: 0,
+        ...(pinned ? { [isH ? 'width' : 'height']: `${secondPaneSize}px`, flexShrink: 0 } : { flex: 1 }),
+        overflow: 'hidden', minWidth: 0, minHeight: 0,
         display: 'flex', flexDirection: 'column'
       }}>
         {children[1]}

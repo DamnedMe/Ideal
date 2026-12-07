@@ -247,5 +247,8 @@ export const IT: Record<string, string> = {
   'query output': 'output della query',
   Results: 'Risultati',
   Messages: 'Messaggi',
-  'No messages for this query tab.': 'Nessun messaggio per questa tab query.'
+  'No messages for this query tab.': 'Nessun messaggio per questa tab query.',
+  'Ready · run a query to see results': 'Pronto · esegui una query per vedere i risultati',
+  'Expand query output': 'Espandi risultati e messaggi',
+  'Collapse query output': 'Comprimi risultati e messaggi'
 }

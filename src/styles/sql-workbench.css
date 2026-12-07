@@ -444,6 +444,11 @@
   background: var(--bg-secondary) !important;
 }
 
+/* collapsed output: the bar is the whole panel, so it closes on all sides */
+.sql-query-output__tabs.is-collapsed {
+  border-radius: var(--sql-radius-panel) !important;
+}
+
 .sql-query-output__tabs > [role="tab"] {
   height: 35px !important;
   padding-inline: 13px !important;

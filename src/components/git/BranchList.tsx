@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { BranchInfo } from '../../types/git'
 import { GitBranch, GitBranchPlus } from '@/components/icons'
 import { useI18n } from '../../i18n'
@@ -7,30 +8,36 @@ interface BranchListProps {
   currentBranch: string
   repoPath: string
   onBranchChanged: () => void
+  /** tools of the Git panel (refresh), at the right of the header: no row of their own */
+  actions?: ReactNode
 }
 
-export function BranchList({ branches, currentBranch }: BranchListProps) {
+export function BranchList({ branches, currentBranch, actions }: BranchListProps) {
   const t = useI18n()
   const localBranches = branches.filter(b => !b.remote)
   const remoteBranches = branches.filter(b => b.remote)
 
   return (
-    <div style={{
+    <div data-bento="tile" style={{
       background: 'var(--bg-card)', border: '1px solid var(--border-color)',
       borderRadius: 'var(--radius-md)', overflow: 'hidden',
       display: 'flex', flexDirection: 'column', height: '100%'
     }}>
       <div style={{
-        padding: '7px 12px', fontSize: 'calc(10px * var(--ui-text-scale, 1))', fontWeight: 700,
+        padding: actions ? '4px 6px 4px 12px' : '7px 12px', fontSize: 'calc(10px * var(--ui-text-scale, 1))', fontWeight: 700,
         color: 'var(--text-secondary)', textTransform: 'uppercase',
         letterSpacing: '0.5px', fontFamily: 'var(--font-mono)',
-        borderBottom: '1px solid var(--border-subtle)'
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'center', gap: '6px'
       }}>
-        {t('branches ({n})', { n: localBranches.length })}
+        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {t('branches ({n})', { n: localBranches.length })}
+        </span>
+        {actions}
       </div>
       <div style={{ flex: 1, overflow: 'auto', fontSize: 'calc(11px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)' }}>
         {localBranches.map((b) => (
-          <div key={b.name} style={{
+          <div key={b.name} data-bento-sel={b.current ? 'row' : undefined} style={{
             display: 'flex', alignItems: 'center', padding: '5px 12px',
             color: b.current ? 'var(--accent-color)' : 'var(--text-primary)',
             background: b.current ? 'var(--bg-active)' : 'transparent',

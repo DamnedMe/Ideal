@@ -69,7 +69,7 @@ export function Card({ title, icon, description, actions, accent, children }: {
   const items = Children.toArray(children).filter(c => c !== '')
   const hasHeader = !!(title || description || actions)
   return (
-    <section style={{
+    <section data-bento="settings-card" style={{
       background: 'var(--bg-card)',
       border: `1px solid ${accent ? 'var(--accent-color)' : 'var(--border-color)'}`,
       borderRadius: 'var(--radius-md)',

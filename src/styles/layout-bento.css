@@ -1,0 +1,154 @@
+/*
+ * Settings › Theme › Layout «bento» (html[data-layout="bento"], set in App.tsx).
+ *
+ * The panels become rounded tiles on a darker tray, with one spacing everywhere (12px, splitters
+ * included). Only shape and spacing change: every color comes from the active theme, so it works
+ * with Classic and Ideal, dark and light, and any primary color. Regions are marked in the
+ * components with data-bento:
+ *   shell, main, titlebar, tabs, divider, statusbar   the window chrome (AppShell, TitleBar, StatusBar)
+ *   split, pane, splitter                             ResizableSplitter (bento={false} opts out)
+ *   tile                                              a box drawn as a tile
+ *   frame / stack                                     a container of tiles: no surface of its own
+ *   strip                                             the worktree badge column
+ *   settings-nav, settings-body, settings-card        the Settings page
+ * and the selected item of a list or a tab bar with data-bento-sel="row" | "tab".
+ */
+
+html[data-layout="bento"] {
+  --b-gap: 12px;
+  --b-r-sm: 10px;
+  --b-r-md: 16px;
+  --b-r-lg: 22px;
+  --b-tile: var(--bg-card);
+  --b-tile-border: 1px solid transparent;
+  --b-shadow: var(--shadow-md);
+  --b-sel-ring: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 30%, transparent);
+  --radius-sm: var(--b-r-sm);
+  --radius-md: var(--b-r-md);
+  --radius-lg: var(--b-r-lg);
+}
+/* the tray under the tiles: a step darker (dark themes) or tinted (light themes) */
+html[data-layout="bento"][data-theme="dark"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 55%, #000); }
+html[data-layout="bento"][data-theme="light"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 90%, var(--accent-color)); }
+
+/* ── window chrome ─────────────────────────────────────────────────────── */
+html[data-layout="bento"] [data-bento="shell"] { background: var(--b-tray) !important; padding: var(--b-gap); gap: var(--b-gap); box-sizing: border-box; }
+html[data-layout="bento"] [data-bento="main"] { background: transparent !important; padding: 0 !important; }
+html[data-layout="bento"] [data-bento="main"] > * { background: transparent !important; }
+
+html[data-layout="bento"] [data-bento="titlebar"] {
+  height: 44px !important; padding: 0 6px !important; overflow: hidden;
+  background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-lg); box-shadow: var(--b-shadow);
+}
+html[data-layout="bento"] [data-bento="titlebar"] > button { border-radius: 999px !important; }
+html[data-layout="bento"] [data-bento="divider"] { display: none; }
+/* the panel tabs: a pill dock, the active tab takes the logo gradient (or the primary color) */
+html[data-layout="bento"] [data-bento="tabs"] { align-self: center !important; align-items: center !important; gap: 4px !important; height: 34px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--bg-input); }
+html[data-layout="bento"] [data-bento="tabs"] > button { height: 26px; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; }
+html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] { background: var(--accent-line, var(--accent-color)) !important; color: var(--text-inverse) !important; box-shadow: var(--shadow-sm); }
+html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] svg { color: var(--text-inverse) !important; }
+html[data-layout="bento"] [data-bento="tabs"] > button > span[aria-hidden] { display: none; }
+
+html[data-layout="bento"] [data-bento="statusbar"] {
+  height: 32px !important; padding: 0 10px !important;
+  background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: 999px; box-shadow: var(--b-shadow);
+}
+
+/* ── tiles ─────────────────────────────────────────────────────────────── */
+html[data-layout="bento"] [data-bento="tile"],
+html[data-layout="bento"] [data-bento="strip"],
+html[data-layout="bento"] [data-bento="pane"]:not(:has(> [data-bento])) {
+  background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-lg) !important;
+  box-shadow: var(--b-shadow); overflow: hidden;
+}
+/* a pane that holds tiles (or another split) is only a frame around them */
+html[data-layout="bento"] [data-bento="frame"],
+html[data-layout="bento"] [data-bento="pane"]:has(> [data-bento]) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
+html[data-layout="bento"] [data-bento="split"] { overflow: visible !important; }
+html[data-layout="bento"] [data-bento="stack"] { display: flex; flex-direction: column; gap: var(--b-gap); background: transparent !important; }
+html[data-layout="bento"] [data-bento="stack"] > * { border-bottom: 0 !important; }
+html[data-layout="bento"] [data-bento="strip"] { margin-inline-end: var(--b-gap); border-inline-end: var(--b-tile-border) !important; }
+html[data-layout="bento"] [data-bento="tile"] [style*="border-bottom: 1px solid var(--border-color)"] { border-bottom-color: var(--border-subtle) !important; }
+
+/* splitters ARE the gap: no hairline, a short rounded grip in the middle */
+html[data-layout="bento"] [data-bento="splitter"][style*="col-resize"] { width: var(--b-gap) !important; }
+html[data-layout="bento"] [data-bento="splitter"][style*="row-resize"] { height: var(--b-gap) !important; }
+html[data-layout="bento"] [data-bento="splitter"] > div { position: relative; background: transparent !important; }
+html[data-layout="bento"] [data-bento="splitter"] > div::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 999px; background: var(--border-color); transition: background 0.15s ease; }
+html[data-layout="bento"] [data-bento="splitter"][style*="col-resize"] > div::after { width: 3px; height: 28px; }
+html[data-layout="bento"] [data-bento="splitter"][style*="row-resize"] > div::after { width: 28px; height: 3px; }
+html[data-layout="bento"] [data-bento="splitter"]:hover > div::after { background: var(--accent-color); }
+
+/* softer controls inside the panels */
+html[data-layout="bento"] [data-bento="main"] button[style*="radius"] { border-radius: 999px !important; }
+html[data-layout="bento"] .wt-badge { border-radius: var(--b-r-md) !important; }
+html[data-layout="bento"] .wt-badge.is-selected { border-radius: var(--b-r-lg) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent); }
+html[data-layout="bento"] .wt-badge__mark { display: none; }
+
+/* ── selection: one tinted pill with a soft outline, never a bar on one side ── */
+html[data-layout="bento"] [data-bento-sel="row"] {
+  border-left-color: transparent !important; background: var(--accent-bg) !important;
+  border-radius: var(--b-r-md) !important; box-shadow: var(--b-sel-ring) !important;
+}
+html[data-layout="bento"] [data-bento-sel="tab"] {
+  border-top-color: transparent !important; border-bottom-color: transparent !important;
+  background: var(--accent-bg) !important; color: var(--accent-color) !important;
+  border-radius: 999px !important; box-shadow: var(--b-sel-ring) !important;
+}
+
+/* ── Settings ──────────────────────────────────────────────────────────── */
+html[data-layout="bento"] [data-bento="settings-nav"],
+html[data-layout="bento"] [data-bento="settings-body"] {
+  background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-lg); box-shadow: var(--b-shadow);
+}
+html[data-layout="bento"] [data-bento="settings-nav"] { margin-inline-end: var(--b-gap); }
+html[data-layout="bento"] [data-bento="settings-card"] { border-radius: var(--b-r-lg) !important; border-color: transparent !important; background: var(--bg-secondary) !important; }
+html[data-layout="bento"] [data-bento="settings-nav"] button { border-radius: var(--b-r-md) !important; }
+html[data-layout="bento"] [data-bento="settings-body"] button { border-radius: 999px !important; }
+
+/* ── SQL workbench: its own panes (header, explorer, editor, output, status) as tiles ── */
+html[data-layout="bento"] .sql-workbench { --sql-radius-panel: var(--b-r-lg); --sql-radius-control: var(--b-r-sm); gap: var(--b-gap); }
+html[data-layout="bento"] .sql-workbench__shell { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html[data-layout="bento"] .sql-workbench__header { padding: 0 !important; }
+html[data-layout="bento"] .sql-workbench__main { padding: 0 !important; }
+html[data-layout="bento"] .sql-workbench__content { gap: 0 !important; }
+html[data-layout="bento"] .sql-workbench__main > div,
+html[data-layout="bento"] .sql-workbench__stage > div { gap: 0 !important; padding: 0 !important; }
+html[data-layout="bento"] .sql-workbench__stage,
+html[data-layout="bento"] .sql-workbench__stage > div > div,
+html[data-layout="bento"] .sql-workbench__main > div > div { padding: 0 !important; }
+html[data-layout="bento"] .sql-workbench div[style*="col-resize"] { width: var(--b-gap) !important; }
+html[data-layout="bento"] .sql-workbench div[style*="row-resize"] { height: var(--b-gap) !important; }
+html[data-layout="bento"] .sql-workbench div[style*="col-resize"] > div,
+html[data-layout="bento"] .sql-workbench div[style*="row-resize"] > div { position: relative; background: transparent !important; }
+html[data-layout="bento"] .sql-workbench div[style*="col-resize"] > div::after,
+html[data-layout="bento"] .sql-workbench div[style*="row-resize"] > div::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 999px; background: var(--border-color); }
+html[data-layout="bento"] .sql-workbench div[style*="col-resize"] > div::after { width: 3px; height: 28px; }
+html[data-layout="bento"] .sql-workbench div[style*="row-resize"] > div::after { width: 28px; height: 3px; }
+html[data-layout="bento"] .sql-page-title { background: var(--b-tile); border: var(--b-tile-border); border-radius: var(--b-r-lg); box-shadow: var(--b-shadow); padding: 8px 12px !important; box-sizing: border-box; }
+html[data-layout="bento"] .sql-page-title__icon { border-radius: var(--b-r-md) !important; }
+html[data-layout="bento"] .sql-active-context { border-radius: 999px !important; padding-left: 14px !important; padding-right: 14px !important; }
+html[data-layout="bento"] .sql-sidebar { gap: var(--b-gap) !important; }
+html[data-layout="bento"] .sql-sidebar__actions, html[data-layout="bento"] .sql-sidebar__switch { margin: 0 !important; }
+html[data-layout="bento"] .sql-surface,
+html[data-layout="bento"] .sql-query-output { background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-lg) !important; box-shadow: var(--b-shadow); overflow: hidden; }
+html[data-layout="bento"] .sql-query-output__tabs { border-radius: 0 !important; }
+html[data-layout="bento"] .sql-query-editor__chrome,
+html[data-layout="bento"] .sql-query-output__tabs,
+html[data-layout="bento"] .sql-object-explorer__search { background: transparent !important; }
+html[data-layout="bento"] .sql-query-editor__chrome { border-bottom: 1px solid var(--border-subtle) !important; }
+html[data-layout="bento"] .sql-query-editor__canvas { background: transparent; }
+html[data-layout="bento"] .sql-primary-button,
+html[data-layout="bento"] .sql-run-button,
+html[data-layout="bento"] .sql-sidebar__switch,
+html[data-layout="bento"] .sql-sidebar__switch > button,
+html[data-layout="bento"] .sql-object-explorer__search input { border-radius: 999px !important; }
+html[data-layout="bento"] .sql-object-explorer__tree [role="button"] { border-radius: var(--b-r-sm) !important; }
+/* query tabs and Results / Messages: pills, the active one tinted */
+html[data-layout="bento"] .sql-query-tab,
+html[data-layout="bento"] .sql-query-output__tabs [role="tab"] { border-bottom-color: transparent !important; border-radius: 999px !important; margin: 4px 2px; }
+html[data-layout="bento"] .sql-query-tab[data-active="true"],
+html[data-layout="bento"] .sql-query-output__tabs [role="tab"][aria-selected="true"] { background: var(--accent-bg) !important; color: var(--accent-color) !important; }
+html[data-layout="bento"] .sql-query-output__tabs [role="tab"] > span[style*="position: absolute"] { display: none; }
+html[data-layout="bento"] .sql-database-row.is-active { box-shadow: var(--b-sel-ring) !important; background: var(--accent-bg) !important; border-radius: var(--b-r-md) !important; }
+html[data-layout="bento"] [data-testid="sql-operation-status"] { margin-top: var(--b-gap) !important; background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-md); box-shadow: var(--b-shadow); }

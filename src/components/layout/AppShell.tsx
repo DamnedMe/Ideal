@@ -10,7 +10,7 @@ interface AppShellProps {
 
 export function AppShell({ titleBar, statusBar, contentPadding = '8px 10px', children }: AppShellProps) {
   return (
-    <div style={{
+    <div data-bento="shell" style={{
       display: 'flex',
       flexDirection: 'column',
       height: '100vh',
@@ -21,7 +21,7 @@ export function AppShell({ titleBar, statusBar, contentPadding = '8px 10px', chi
       fontFamily: 'var(--font-mono)'
     }}>
       {titleBar}
-      <main style={{
+      <main data-bento="main" style={{
         flex: 1,
         minHeight: 0,
         minWidth: 0,

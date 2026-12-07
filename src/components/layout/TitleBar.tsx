@@ -45,7 +45,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
   }, [tabMenu])
 
   return (
-    <div style={{
+    <div data-bento="titlebar" style={{
       position: 'relative',
       zIndex: 300, // above modal overlays (200): window controls stay clickable
       display: 'flex', alignItems: 'stretch', gap: '4px',
@@ -99,8 +99,8 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
 
       {tabs ? (
         <>
-          <div style={{ width: '1px', background: 'var(--border-color)', margin: '8px 6px', flexShrink: 0 }} />
-          <nav aria-label={t('panels')} style={{ ...noDragRegion, display: 'flex', alignItems: 'stretch', gap: '2px', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+          <div data-bento="divider" style={{ width: '1px', background: 'var(--border-color)', margin: '8px 6px', flexShrink: 0 }} />
+          <nav data-bento="tabs" aria-label={t('panels')} style={{ ...noDragRegion, display: 'flex', alignItems: 'stretch', gap: '2px', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
             {tabs.map(tab => {
               const active = tab.id === activeTab
               return (

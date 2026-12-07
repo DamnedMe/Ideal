@@ -134,6 +134,7 @@ export function PullRequestDetail({ project, repo, pr, onClose, onChanged }: Pul
           const active = f.path === selectedFile
           return (
             <div key={f.path} onClick={() => selectFile(f)}
+              data-bento-sel={active ? 'row' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 10px',
                 cursor: 'pointer', fontSize: 'calc(10px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)',

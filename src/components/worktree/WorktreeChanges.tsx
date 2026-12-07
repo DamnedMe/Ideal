@@ -620,7 +620,7 @@ export function WorktreeChanges({ worktreePath, repoPath, checkMarks, onToggleCh
       onMouseEnter={(e) => { if (!busy) e.currentTarget.style.background = 'var(--bg-hover)' }}
       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
     >
-      {busy === id ? <Loader2 size={11} style={{ animation: 'spin 1s linear infinite' }} /> : icon}
+      {busy === id ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : icon}
       {label}
       {tag}
     </button>
@@ -630,11 +630,11 @@ export function WorktreeChanges({ worktreePath, repoPath, checkMarks, onToggleCh
   const ahead = sync?.ahead ?? 0
   const syncButtons = (
     <>
-      {syncBtn('pull', 'Pull', <Download size={11} />, handlePull,
+      {syncBtn('pull', 'Pull', <Download size={12} />, handlePull,
         behind > 1 ? t('{n} commits to pull (since the last fetch)', { n: behind })
           : behind === 1 ? t('1 commit to pull (since the last fetch)') : t('pull the latest changes from the remote into this worktree'),
         behind > 0 && <span style={{ color: 'var(--warning-color)' }}>↓{behind}</span>)}
-      {syncBtn('push', 'Push', <Upload size={11} />, handlePush,
+      {syncBtn('push', 'Push', <Upload size={12} />, handlePush,
         ahead > 1 ? t('{n} commits to push (since the last fetch)', { n: ahead })
           : ahead === 1 ? t('1 commit to push (since the last fetch)') : t('push the local commits of this worktree to the remote'),
         ahead > 0 && <span>↑{ahead}</span>, true)}

@@ -16,7 +16,7 @@ import { RecentReposDialog } from './components/layout/RecentReposDialog'
 import { RecentFoldersMenu } from './components/layout/RecentFoldersMenu'
 import { GitTreeDialog } from './components/git/GitTreeDialog'
 import { X, GitFork, FileCode, GitBranch, Cloud, Rocket, Database } from './components/icons'
-import { useUIStore, useGitStore, useSettingsStore, useRecentReposStore, useSqlStore, useTerminalStore, useEditorStore, useWorktreeStore, useToastStore, useSettingsNavStore, migrateLegacyAdoStorage, effectiveAccent } from './store'
+import { useUIStore, useGitStore, useSettingsStore, useRecentReposStore, useSqlStore, useTerminalStore, useEditorStore, useWorktreeStore, useToastStore, useSettingsNavStore, migrateLegacyAdoStorage, effectiveAccent, effectiveThemeColors } from './store'
 import { useI18n, tr } from './i18n'
 import { hexToRgba } from './utils/color'
 import { basenameOf } from './utils/paths'
@@ -25,6 +25,7 @@ import { defineThemes, THEME_DARK, THEME_LIGHT } from './components/editor/monac
 import './styles/themes/dark.css'
 import './styles/themes/light.css'
 import './styles/themes/ideal.css'
+import './styles/layout-bento.css'
 
 type PanelId = 'worktree' | 'git' | 'ado' | 'release' | 'sql' | 'editor' | 'terminal' | 'settings'
 
@@ -48,6 +49,8 @@ export default function App() {
     const { theme, setTheme } = useUIStore()
   const settingsTheme = useSettingsStore(s => s.settings.theme)
   const themeStyle = useSettingsStore(s => s.settings.themeStyle)
+  const layout = useSettingsStore(s => s.settings.layout)
+  const editorColors = useSettingsStore(s => effectiveThemeColors(s.settings)[s.settings.theme])
   // the user's primary color, or the brand one with the Ideal style
   const accentColor = useSettingsStore(s => effectiveAccent(s.settings))
   const iconSize = useSettingsStore(s => s.settings.iconSize)
@@ -84,6 +87,12 @@ export default function App() {
     if (themeStyle === 'ideal') document.documentElement.setAttribute('data-palette', 'ideal')
     else document.documentElement.removeAttribute('data-palette')
   }, [themeStyle])
+
+  // Settings › Theme › Layout: the bento tiles (styles/layout-bento.css) hang on this attribute
+  useEffect(() => {
+    if (layout === 'bento') document.documentElement.setAttribute('data-layout', 'bento')
+    else document.documentElement.removeAttribute('data-layout')
+  }, [layout])
 
   // The editor must follow an explicitly selected worktree, while keeping the
   // repository folder when the user only changes panels or settings.
@@ -250,9 +259,17 @@ export default function App() {
       activePanel,
       editorNav,
       recentRepos,
-      theme: { mode: settingsTheme, accent: accentColor, palette: themeStyle === 'ideal' ? 'ideal' : undefined }
+      theme: {
+        mode: settingsTheme, accent: accentColor, palette: themeStyle === 'ideal' ? 'ideal' : undefined,
+        layout: layout === 'bento' ? 'bento' : undefined,
+        syntax: {
+          keyword: editorColors.keyword, controlFlow: editorColors.controlFlow, type: editorColors.type,
+          identifier: editorColors.identifier, number: editorColors.number, string: editorColors.string,
+          comment: editorColors.comment, delimiter: editorColors.delimiter, method: editorColors.method
+        }
+      }
     }).catch(() => { /* bridge not active */ })
-  }, [repoPath, selectedWorktree, activePanel, editorNav, recentRepos, settingsTheme, accentColor, themeStyle])
+  }, [repoPath, selectedWorktree, activePanel, editorNav, recentRepos, settingsTheme, accentColor, themeStyle, layout, editorColors])
 
   // SQL connection metadata (sanitised) so paired devices can browse the
   // databases already open on the desktop without ever receiving credentials.

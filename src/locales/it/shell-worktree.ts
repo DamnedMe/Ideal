@@ -234,7 +234,7 @@ export const IT: Record<string, string> = {
   Language: 'Lingua',
   'language of the IDE interface': "lingua dell'interfaccia dell'IDE",
   Theme: 'Tema',
-  'dark or light theme, primary color, side of the side menu and standard theme': 'tema scuro o chiaro, colore primario, lato del menu laterale e tema standard',
+  'dark or light theme, primary color, side of the side menu, layout and standard theme': 'tema scuro o chiaro, colore primario, lato del menu laterale, layout e tema standard',
   'Text and icons': 'Testo e icone',
   'size of the text and icons, interface font': "dimensione del testo e delle icone, font dell'interfaccia",
   Colors: 'Colori',

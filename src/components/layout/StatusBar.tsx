@@ -42,7 +42,7 @@ export function StatusBar({ repoPath, currentBranch, modifiedCount = 0, theme, o
   // the button shows up as soon as there is an agent to talk to
   const canChat = useAgentConfigStore(s => s.configured.length > 0)
   return (
-    <div style={{
+    <div data-bento="statusbar" style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       // grows with the text and icon size settings instead of clipping them
       height: 'max(24px, calc(10px * var(--ui-text-scale, 1) + 12px))',

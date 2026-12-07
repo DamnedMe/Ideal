@@ -583,6 +583,9 @@ export interface AppSettings {
   theme: 'dark' | 'light'
   // Settings › Theme › style: the classic palette or the brand one (Indaco / Lavanda)
   themeStyle: ThemeStyle
+  // Settings › Theme › Layout: 'bento' = rounded tiles with even gaps on every panel (eco_ follows);
+  // 'classic' = the flush layout. Independent of the theme: only shape and spacing change
+  layout: 'classic' | 'bento'
   fontSize: number
   // xterm font size in px, shared by every terminal (Ctrl +/-/0, Ctrl+wheel)
   terminalFontSize: number
@@ -648,6 +651,7 @@ export const SQL_QUERY_TIMEOUTS: readonly number[] = [30, 60, 120, 300, 600]
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   themeStyle: 'classic',
+  layout: 'bento',
   fontSize: 20,
   terminalFontSize: 12,
   iconSize: 28,
@@ -692,6 +696,7 @@ function loadSettings(): AppSettings {
         ...parsed,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         themeStyle: parsed.themeStyle === 'ideal' ? 'ideal' : 'classic',
+        layout: parsed.layout === 'classic' ? 'classic' : 'bento',
         appFont: typeof parsed.appFont === 'string' && parsed.appFont.trim() ? parsed.appFont.trim() : DEFAULT_SETTINGS.appFont,
         terminalFontSize: typeof parsed.terminalFontSize === 'number' && Number.isFinite(parsed.terminalFontSize) ? parsed.terminalFontSize : DEFAULT_SETTINGS.terminalFontSize,
         sqlQueryTimeout: SQL_QUERY_TIMEOUTS.includes(parsed.sqlQueryTimeout) ? parsed.sqlQueryTimeout : DEFAULT_SETTINGS.sqlQueryTimeout,

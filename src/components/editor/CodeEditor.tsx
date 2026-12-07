@@ -1197,6 +1197,7 @@ export function CodeEditor() {
                   title={f.path}
                   data-tip-desc={t('open this file in the editor')}
                   data-tip-delay="1000"
+                  data-bento-sel={isActive ? 'tab' : undefined}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '6px',
                     padding: '5px 8px 5px 12px', fontSize: 'calc(10px * var(--ui-text-scale, 1))',
@@ -1603,7 +1604,7 @@ export function CodeEditor() {
 
   return (
     <PanelContainer>
-      <div style={{
+      <div data-bento="frame" style={{
         height: '100%',
         background: 'var(--bg-card)', border: '1px solid var(--border-color)',
         borderRadius: 'var(--radius-md)', overflow: 'hidden'
@@ -1760,6 +1761,7 @@ function LeftTab(props: { active: boolean; onClick: () => void; title: string; c
       onClick={onClick}
       title={title}
       data-tip-desc={tipDesc}
+      data-bento-sel={active ? 'tab' : undefined}
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '7px 12px', background: 'transparent', border: 'none',

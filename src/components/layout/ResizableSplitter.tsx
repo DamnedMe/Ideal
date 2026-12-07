@@ -16,6 +16,9 @@ interface ResizableSplitterProps {
   /** pins the second pane to this many px and lets the first take the rest (no drag handle);
    * the panes stay mounted, so the normal split comes back as soon as it is cleared */
   secondPaneSize?: number
+  /** Settings › Theme › Layout «bento»: panes become tiles and the handle becomes the gap
+   * between them (false where the panel styles its own panes, e.g. the SQL workbench) */
+  bento?: boolean
   children: [ReactNode, ReactNode]
 }
 
@@ -29,8 +32,10 @@ export function ResizableSplitter({
   collapseAt,
   reverse = false,
   secondPaneSize,
+  bento = true,
   children
 }: ResizableSplitterProps) {
+  const tag = (role: string) => (bento ? { 'data-bento': role } : {})
   const flip = reverse && direction === 'horizontal'
   const [size, setSize] = useState(defaultSize)
   const [isDragging, setIsDragging] = useState(false)
@@ -128,13 +133,14 @@ export function ResizableSplitter({
   return (
     <div
       ref={containerRef}
+      {...tag('split')}
       style={{
         display: 'flex',
         flexDirection: isH ? (flip ? 'row-reverse' : 'row') : 'column',
         height: '100%', width: '100%', overflow: 'hidden'
       }}
     >
-      <div style={{
+      <div {...tag('pane')} style={{
         [isH ? 'width' : 'height']: collapsed ? '0px' : pinned ? 'auto' : `${size}px`,
         ...(pinned ? { flex: 1 } : {}),
         overflow: 'hidden', flexShrink: pinned ? 1 : 0,
@@ -149,6 +155,7 @@ export function ResizableSplitter({
         <div
           // pinned: keeps the gap and the line, but there is nothing to drag
           aria-hidden={pinned || undefined}
+          {...tag('splitter')}
           onMouseDown={handleMouseDown}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -170,7 +177,7 @@ export function ResizableSplitter({
         </div>
       )}
 
-      <div style={{
+      <div {...tag('pane')} style={{
         ...(pinned ? { [isH ? 'width' : 'height']: `${secondPaneSize}px`, flexShrink: 0 } : { flex: 1 }),
         overflow: 'hidden', minWidth: 0, minHeight: 0,
         display: 'flex', flexDirection: 'column'

@@ -463,7 +463,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
   )
 
   const Strip = (
-    <aside aria-label="worktrees" style={{
+    <aside aria-label="worktrees" data-bento="strip" style={{
       width: 'calc(30px * var(--ui-text-scale, 1) + 24px)', flexShrink: 0,
       background: 'var(--bg-sidebar)', [sidebarRight ? 'borderLeft' : 'borderRight']: '1px solid var(--border-color)',
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '10px 0 8px'
@@ -501,7 +501,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
                 transition: 'border-radius 0.15s ease, background 0.15s ease'
               }}>
               {/* at the outer strip edge: the badge sits 7.5px in ((24px - 8px - the strip's 1px border) / 2), plus its 2px border, minus 0.5px of subpixel slack (no horizontal scroll) */}
-              {isSelected && <span style={{ position: 'absolute', [sidebarRight ? 'right' : 'left']: '-9px', top: '25%', bottom: '25%', width: '3px', borderRadius: sidebarRight ? '3px 0 0 3px' : '0 3px 3px 0', background: 'var(--text-primary)' }} />}
+              {isSelected && <span className="wt-badge__mark" style={{ position: 'absolute', [sidebarRight ? 'right' : 'left']: '-9px', top: '25%', bottom: '25%', width: '3px', borderRadius: sidebarRight ? '3px 0 0 3px' : '0 3px 3px 0', background: 'var(--text-primary)' }} />}
               {/* the kind logo, blurred behind the label; it follows the badge size, not the icon-size setting */}
               <KindIcon style={{
                 position: 'absolute', inset: 0, margin: 'auto', width: '74%', height: '74%', zoom: 1,
@@ -557,6 +557,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
     const active = leftTab === id
     return (
       <button onClick={() => setLeftTab(id)} title={t(id)} data-tip-desc={tipDesc} aria-pressed={active}
+        data-bento-sel={active ? 'tab' : undefined}
         style={{
           height: 'calc(12px * var(--ui-text-scale, 1) + 14px)', padding: '0 12px', border: 'none',
           borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0', cursor: 'pointer', whiteSpace: 'nowrap',
@@ -586,7 +587,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
     const parentEntry = info ? entries.find(e => shortRef(e.branch) === info.parent) : undefined
     return (
       <>
-        <div style={{
+        <div data-bento="tile" style={{
           height: 'calc(13px * var(--ui-text-scale, 1) + 20px)', flexShrink: 0, minWidth: 0, overflow: 'hidden',
           display: 'flex', alignItems: 'center', gap: '8px', padding: '0 10px 0 6px',
           borderBottom: '1px solid var(--border-color)', fontFamily: 'var(--font-mono)'
@@ -598,12 +599,12 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
             onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
             onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
             {/* the arrow points where the column goes: on the right it closes towards the right */}
-            {listCollapsed !== sidebarRight ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+            {listCollapsed !== sidebarRight ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}
           </button>
           {/* a long branch truncates (after the PBI title) so pull/push/Completa PR stay on screen */}
           <span title={entry.path} data-tip-desc={overviewSummary(ov, t) || t('folder of this worktree')}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', fontWeight: 700, fontSize: 'calc(13px * var(--ui-text-scale, 1))', color: tone ?? 'var(--text-primary)' }}>
-            <KindIcon size={14} style={{ color: KIND_COLORS[kind], flexShrink: 0 }} />
+            <KindIcon size={12} style={{ color: KIND_COLORS[kind], flexShrink: 0 }} />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{branch || entry.head.substring(0, 7)}</span>
           </span>
           {item ? (
@@ -670,7 +671,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
           </div>
         </div>
         {info && meta && (
-          <div style={{
+          <div data-bento="tile" style={{
             display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0,
             padding: '3px 12px', borderBottom: '1px solid var(--border-color)',
             fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)'
@@ -749,7 +750,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
     <PanelContainer>
       <div style={{ height: '100%', display: 'flex', flexDirection: sidebarRight ? 'row-reverse' : 'row', overflow: 'hidden' }}>
         {Strip}
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div data-bento="stack" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {savedLayout === null && <LayoutNotice />}
           {/* the folder's ADO repository is not clear: ask here, in view (PBI titles and PRs need it);
               'none' (no same-name repository) is only a muted chip in the worktree header, unless a

@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { AdoPullRequest } from '../../types/ado'
 import { GitPullRequest, CheckCheck, CircleDot, ThumbsDown } from '@/components/icons'
 import { useI18n } from '../../i18n'
@@ -6,25 +7,12 @@ interface PullRequestListProps {
   pullRequests: AdoPullRequest[]
   onSelect?: (pr: AdoPullRequest) => void
   selectedId?: number | null
+  /** the DevOps panel tools (new PR, settings, collapse) at the right of the header */
+  actions?: ReactNode
 }
 
-export function PullRequestList({ pullRequests, onSelect, selectedId }: PullRequestListProps) {
+export function PullRequestList({ pullRequests, onSelect, selectedId, actions }: PullRequestListProps) {
   const t = useI18n()
-  if (pullRequests.length === 0) {
-    return (
-      <div style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '6px',
-        padding: '16px',
-        textAlign: 'center',
-        color: 'var(--text-secondary)',
-        fontSize: 'calc(12px * var(--ui-text-scale, 1))'
-      }}>
-        {t('No active pull requests')}
-      </div>
-    )
-  }
 
   const needsApproval = pullRequests.filter(p => p.needsApproval)
   const others = pullRequests.filter(p => !p.needsApproval)
@@ -35,6 +23,7 @@ export function PullRequestList({ pullRequests, onSelect, selectedId }: PullRequ
       <div
         key={pr.id}
         onClick={() => onSelect?.(pr)}
+        data-bento-sel={active ? 'row' : undefined}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -120,7 +109,7 @@ export function PullRequestList({ pullRequests, onSelect, selectedId }: PullRequ
   }
 
   return (
-    <div style={{
+    <div data-bento="tile" style={{
       height: '100%', display: 'flex', flexDirection: 'column',
       background: 'var(--bg-card)',
       border: '1px solid var(--border-color)',
@@ -128,26 +117,34 @@ export function PullRequestList({ pullRequests, onSelect, selectedId }: PullRequ
       overflow: 'hidden', minHeight: 0
     }}>
       <div style={{
-        padding: '8px 12px',
+        padding: actions ? '4px 6px 4px 12px' : '8px 12px',
+        minHeight: 'calc(11px * var(--ui-text-scale, 1) + 22px)', boxSizing: 'border-box',
         borderBottom: '1px solid var(--border-color)',
         fontSize: 'calc(11px * var(--ui-text-scale, 1))', fontWeight: 600,
         color: 'var(--text-secondary)',
         textTransform: 'uppercase', letterSpacing: '0.5px',
-        display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0
+        display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, whiteSpace: 'nowrap'
       }}>
-        Pull Requests ({pullRequests.length})
+        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>Pull Requests ({pullRequests.length})</span>
         {needsApproval.length > 0 && (
-          <span style={{
-            display: 'flex', alignItems: 'center', gap: '3px',
+          // the number alone: the yellow group below already says what it is
+          <span title={t('{n} to approve', { n: needsApproval.length })} style={{
+            display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0,
             padding: '1px 6px', borderRadius: 'var(--radius-sm)',
             background: 'var(--warning-bg)', color: 'var(--warning-color)',
             fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontWeight: 700, fontFamily: 'var(--font-mono)'
           }}>
-            <CircleDot size={9} /> {t('{n} to approve', { n: needsApproval.length })}
+            <CircleDot size={9} /> {needsApproval.length}
           </span>
         )}
+        {actions && <div style={{ display: 'flex', alignItems: 'center', gap: '2px', marginLeft: 'auto', flexShrink: 0 }}>{actions}</div>}
       </div>
       <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+      {pullRequests.length === 0 && (
+        <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 'calc(12px * var(--ui-text-scale, 1))', textTransform: 'none' }}>
+          {t('No active pull requests')}
+        </div>
+      )}
       {needsApproval.length > 0 && (
         <>
           <div style={{

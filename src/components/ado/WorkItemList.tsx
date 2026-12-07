@@ -44,7 +44,7 @@ export function WorkItemList({ workItems, onSelect, selectedId }: WorkItemListPr
   useEffect(() => setPage(0), [search, sortAsc])
 
   return (
-    <div style={{
+    <div data-bento="tile" style={{
       height: '100%', display: 'flex', flexDirection: 'column',
       background: 'var(--bg-card)', border: '1px solid var(--border-color)',
       borderRadius: 'var(--radius-md)', overflow: 'hidden', minHeight: 0
@@ -95,6 +95,7 @@ export function WorkItemList({ workItems, onSelect, selectedId }: WorkItemListPr
           <div
             key={wi.id}
             onClick={() => onSelect(wi.id)}
+            data-bento-sel={selectedId === wi.id ? 'row' : undefined}
             style={{
               display: 'flex', alignItems: 'center', padding: '6px 10px',
               borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer',

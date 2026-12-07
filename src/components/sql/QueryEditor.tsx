@@ -210,7 +210,7 @@ export function QueryEditor({ connectionId, connectionLabel, activeDatabase, han
   useEffect(() => {
     if (monacoRef.current) applyTheme(monacoRef.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.theme, settings.themeColors, settings.fontSize])
+  }, [settings.theme, settings.themeStyle, settings.themeColors, settings.fontSize])
 
   // One global shortcut is enough; Monaco's command handles the focused editor.
   useEffect(() => {

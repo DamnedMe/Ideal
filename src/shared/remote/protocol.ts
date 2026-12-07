@@ -82,8 +82,10 @@ export interface WorkspaceSnapshot {
 
 export interface RemoteTheme {
   mode: 'dark' | 'light'
-  /** Settings › Theme › primary color (#rrggbb). */
+  /** Settings › Theme › primary color (#rrggbb): the brand one with the Ideal style. */
   accent: string
+  /** Settings › Theme › style: 'ideal' = the brand palette (Indaco dark / Lavanda light); absent = classic, and on IDE up to 0.1.12. */
+  palette?: 'ideal'
 }
 
 /**

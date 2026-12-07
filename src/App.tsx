@@ -16,7 +16,7 @@ import { RecentReposDialog } from './components/layout/RecentReposDialog'
 import { RecentFoldersMenu } from './components/layout/RecentFoldersMenu'
 import { GitTreeDialog } from './components/git/GitTreeDialog'
 import { X, GitFork, FileCode, GitBranch, Cloud, Rocket, Database } from './components/icons'
-import { useUIStore, useGitStore, useSettingsStore, useRecentReposStore, useSqlStore, useTerminalStore, useEditorStore, useWorktreeStore, useToastStore, useSettingsNavStore, migrateLegacyAdoStorage } from './store'
+import { useUIStore, useGitStore, useSettingsStore, useRecentReposStore, useSqlStore, useTerminalStore, useEditorStore, useWorktreeStore, useToastStore, useSettingsNavStore, migrateLegacyAdoStorage, effectiveAccent } from './store'
 import { useI18n, tr } from './i18n'
 import { hexToRgba } from './utils/color'
 import { basenameOf } from './utils/paths'
@@ -24,6 +24,7 @@ import { appFontStack, ensureFontLoaded, uiTextScale } from './utils/fonts'
 import { defineThemes, THEME_DARK, THEME_LIGHT } from './components/editor/monaco-theme'
 import './styles/themes/dark.css'
 import './styles/themes/light.css'
+import './styles/themes/ideal.css'
 
 type PanelId = 'worktree' | 'git' | 'ado' | 'release' | 'sql' | 'editor' | 'terminal' | 'settings'
 
@@ -46,7 +47,9 @@ export default function App() {
   const [gitTreeDownloadUrl, setGitTreeDownloadUrl] = useState<string | null>(null)
     const { theme, setTheme } = useUIStore()
   const settingsTheme = useSettingsStore(s => s.settings.theme)
-  const accentColor = useSettingsStore(s => s.settings.accentColor)
+  const themeStyle = useSettingsStore(s => s.settings.themeStyle)
+  // the user's primary color, or the brand one with the Ideal style
+  const accentColor = useSettingsStore(s => effectiveAccent(s.settings))
   const iconSize = useSettingsStore(s => s.settings.iconSize)
   const fontSize = useSettingsStore(s => s.settings.fontSize)
   const appFont = useSettingsStore(s => s.settings.appFont)
@@ -75,6 +78,12 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', t)
     if (t !== theme) setTheme(t)
   }, [settingsTheme])
+
+  // Settings › Theme › style: the Ideal palette (Indaco / Lavanda) overrides the theme's tokens
+  useEffect(() => {
+    if (themeStyle === 'ideal') document.documentElement.setAttribute('data-palette', 'ideal')
+    else document.documentElement.removeAttribute('data-palette')
+  }, [themeStyle])
 
   // The editor must follow an explicitly selected worktree, while keeping the
   // repository folder when the user only changes panels or settings.
@@ -241,9 +250,9 @@ export default function App() {
       activePanel,
       editorNav,
       recentRepos,
-      theme: { mode: settingsTheme, accent: accentColor }
+      theme: { mode: settingsTheme, accent: accentColor, palette: themeStyle === 'ideal' ? 'ideal' : undefined }
     }).catch(() => { /* bridge not active */ })
-  }, [repoPath, selectedWorktree, activePanel, editorNav, recentRepos, settingsTheme, accentColor])
+  }, [repoPath, selectedWorktree, activePanel, editorNav, recentRepos, settingsTheme, accentColor, themeStyle])
 
   // SQL connection metadata (sanitised) so paired devices can browse the
   // databases already open on the desktop without ever receiving credentials.

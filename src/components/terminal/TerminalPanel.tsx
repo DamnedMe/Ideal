@@ -3,7 +3,7 @@ import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 import { PanelContainer } from '../layout/PanelContainer'
-import { useUIStore, useSettingsStore, useTerminalStore } from '../../store'
+import { useUIStore, useSettingsStore, useTerminalStore, effectiveAccent } from '../../store'
 import { hexToRgba } from '../../utils/color'
 import { TERMINAL_FONT_STACK } from '../../utils/fonts'
 import { nextTerminalFontSize, terminalZoomKey, type TerminalZoom } from './terminal-zoom'
@@ -44,9 +44,10 @@ interface Tab {
 // codex, ...) paint their list highlights with these, and the previous neon
 // palette put light text on light backgrounds, making the selected row
 // unreadable. Contrast is additionally enforced by minimumContrastRatio.
-function buildTermTheme(accent: string, dark: boolean) {
-  const fg = dark ? '#f0f0f0' : '#111122'
-  const bg = dark ? '#0a0a0a' : '#ffffff'
+function buildTermTheme(accent: string, dark: boolean, ideal = false) {
+  // the Ideal style (Indaco / Lavanda) keeps the terminal on its own surfaces
+  const fg = ideal ? (dark ? '#eceaf7' : '#1a1530') : (dark ? '#f0f0f0' : '#111122')
+  const bg = ideal ? (dark ? '#0e0c1a' : '#ffffff') : (dark ? '#0a0a0a' : '#ffffff')
   return {
     background: bg,
     foreground: fg,
@@ -89,7 +90,8 @@ export function TerminalPanel({ repoPath }: TerminalPanelProps) {
   const unsubRef = useRef<(() => void) | null>(null)
   const disposedRef = useRef(false)
   let pendingBuffer = ''
-  const accentColor = useSettingsStore(s => s.settings.accentColor)
+  const accentColor = useSettingsStore(s => effectiveAccent(s.settings))
+  const idealStyle = useSettingsStore(s => s.settings.themeStyle === 'ideal')
   const terminalFontSize = useSettingsStore(s => s.settings.terminalFontSize)
   const uiTheme = useUIStore(s => s.theme)
 
@@ -98,9 +100,9 @@ export function TerminalPanel({ repoPath }: TerminalPanelProps) {
   useEffect(() => {
     const t = xtermRef.current
     if (t) {
-      t.options.theme = buildTermTheme(accentColor, uiTheme === 'dark')
+      t.options.theme = buildTermTheme(accentColor, uiTheme === 'dark', idealStyle)
     }
-  }, [accentColor, uiTheme])
+  }, [accentColor, uiTheme, idealStyle])
 
   // one global terminal zoom, persisted: xterm re-measures on the fontSize change,
   // fit() recomputes cols/rows and onResize forwards them to the pty
@@ -147,7 +149,7 @@ export function TerminalPanel({ repoPath }: TerminalPanelProps) {
     const term = new Terminal({
       fontSize: useSettingsStore.getState().settings.terminalFontSize,
       fontFamily: TERMINAL_FONT_STACK,
-      theme: buildTermTheme(accentColor, uiTheme === 'dark'),
+      theme: buildTermTheme(accentColor, uiTheme === 'dark', idealStyle),
       // same default as VS Code: a TUI that paints a coloured background (list
       // selection, banners) must never end up with unreadable text on it
       minimumContrastRatio: 4.5,

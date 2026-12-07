@@ -1,0 +1,130 @@
+/* Ideal brand theme (Settings › Theme › style "ideal"): the logo's indigo → violet.
+   Indaco = dark, Lavanda = light. data-palette="ideal" sits on <html> next to data-theme;
+   the accent derivates are also set inline by App.tsx from IDEAL_ACCENT. */
+[data-theme="dark"][data-palette="ideal"] {
+  --bg-primary: #0b0a14;
+  --bg-secondary: #0e0c1a;
+  --bg-titlebar: #08070f;
+  --bg-sidebar: #0d0b18;
+  --bg-statusbar: #08070f;
+  --bg-card: #14122a;
+  --bg-active: rgba(167, 139, 250, 0.10);
+  --bg-hover: rgba(167, 139, 250, 0.06);
+  --bg-tag: rgba(167, 139, 250, 0.12);
+  --bg-input: #110f22;
+  --bg-subtle: rgba(196, 181, 253, 0.04);
+  --bg-disabled: #1a1830;
+  --bg-error: rgba(248, 113, 113, 0.08);
+  --bg-overlay: rgba(5, 4, 12, 0.8);
+  --bg-tooltip: #1a1830;
+
+  --text-primary: #eceaf7;
+  --text-secondary: #a6a2c6;
+  --text-muted: #8480ac;
+  --text-inverse: #0b0a14;
+
+  --border-color: #221f3b;
+  --border-subtle: #18162c;
+  --border-focus: #a78bfa;
+
+  --accent-color: #a78bfa;
+  --accent-bg: rgba(167, 139, 250, 0.13);
+  --accent-secondary: #818cf8;
+  --accent-line: linear-gradient(90deg, #6366f1, #a855f7);
+  --accent-glow: rgba(167, 139, 250, 0.1);
+  --accent-secondary-glow: rgba(129, 140, 248, 0.08);
+
+  --success-color: #4ade80;
+  --success-bg: rgba(74, 222, 128, 0.08);
+  --warning-color: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.08);
+  --error-color: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.08);
+  --info-color: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.08);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="light"][data-palette="ideal"] {
+  --bg-primary: #fbfaff;
+  --bg-secondary: #f5f3fd;
+  --bg-titlebar: #efecfa;
+  --bg-sidebar: #f3f1fc;
+  --bg-statusbar: #efecfa;
+  --bg-card: #ffffff;
+  --bg-active: rgba(79, 70, 229, 0.07);
+  --bg-hover: rgba(79, 70, 229, 0.04);
+  --bg-tag: rgba(79, 70, 229, 0.08);
+  --bg-input: #f5f3fd;
+  --bg-subtle: rgba(79, 70, 229, 0.025);
+  --bg-disabled: #eae7f6;
+  --bg-error: rgba(220, 38, 38, 0.06);
+  --bg-overlay: rgba(26, 21, 48, 0.3);
+  --bg-tooltip: #1a1530;
+
+  --text-primary: #1a1530;
+  --text-secondary: #57527a;
+  --text-muted: #6e6992;
+  --text-inverse: #ffffff;
+
+  --border-color: #e2ddf3;
+  --border-subtle: #eeeaf8;
+  --border-focus: #4f46e5;
+
+  --accent-color: #4f46e5;
+  --accent-bg: rgba(79, 70, 229, 0.12);
+  --accent-secondary: #9333ea;
+  --accent-line: linear-gradient(90deg, #6366f1, #a855f7);
+  --accent-glow: rgba(79, 70, 229, 0.1);
+  --accent-secondary-glow: rgba(147, 51, 234, 0.08);
+
+  --success-color: #15803d;
+  --success-bg: rgba(21, 128, 61, 0.07);
+  --warning-color: #b45309;
+  --warning-bg: rgba(180, 83, 9, 0.07);
+  --error-color: #dc2626;
+  --error-bg: rgba(220, 38, 38, 0.06);
+  --info-color: #2563eb;
+  --info-bg: rgba(37, 99, 235, 0.06);
+
+  --shadow-sm: 0 1px 2px rgba(26, 21, 48, 0.05);
+  --shadow-md: 0 2px 8px rgba(26, 21, 48, 0.07);
+  --shadow-lg: 0 4px 16px rgba(26, 21, 48, 0.09);
+}
+
+/* The SQL workbench keeps its own surfaces (sql-workbench.css): with the Ideal style they follow
+   the brand too. Higher specificity than [data-theme] .sql-workbench. */
+[data-theme="dark"][data-palette="ideal"] .sql-workbench {
+  --bg-primary: #0b0a14;
+  --bg-secondary: #0e0c1a;
+  --bg-card: #14122a;
+  --bg-input: #110f22;
+  --bg-subtle: rgba(196, 181, 253, 0.04);
+  --border-color: #262243;
+  --border-subtle: #1b1830;
+  --text-primary: #eceaf7;
+  --text-secondary: #a6a2c6;
+  --text-muted: #8480ac;
+  --shadow-sm: 0 1px 2px rgba(5, 4, 12, 0.3);
+  --shadow-md: 0 10px 28px rgba(5, 4, 12, 0.22);
+  --shadow-lg: 0 18px 48px rgba(5, 4, 12, 0.45);
+}
+
+[data-theme="light"][data-palette="ideal"] .sql-workbench {
+  --bg-primary: #f8f7fe;
+  --bg-secondary: #f1eefb;
+  --bg-card: #ffffff;
+  --bg-input: #f5f3fd;
+  --bg-subtle: rgba(79, 70, 229, 0.03);
+  --border-color: #ddd8f0;
+  --border-subtle: #ebe7f7;
+  --text-primary: #1a1530;
+  --text-secondary: #57527a;
+  --text-muted: #6e6992;
+  --shadow-sm: 0 1px 2px rgba(26, 21, 48, 0.06);
+  --shadow-md: 0 10px 28px rgba(26, 21, 48, 0.09);
+  --shadow-lg: 0 18px 48px rgba(26, 21, 48, 0.14);
+}

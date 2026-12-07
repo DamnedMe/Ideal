@@ -38,6 +38,8 @@ export const DiffViewer = forwardRef<DiffViewerHandle, DiffViewerProps>(function
   const monacoRef = useRef<typeof import('monaco-editor') | null>(null)
   const theme = useUIStore(s => s.theme)
   const themeColors = useSettingsStore(s => s.settings.themeColors)
+  // the Ideal style swaps the editor theme too (defineThemes reads it)
+  const themeStyle = useSettingsStore(s => s.settings.themeStyle)
   const appFont = useSettingsStore(s => s.settings.appFont)
   const [mdPreview, setMdPreview] = useState(false)
   const t = useI18n()
@@ -51,7 +53,7 @@ export const DiffViewer = forwardRef<DiffViewerHandle, DiffViewerProps>(function
 
   useEffect(() => {
     if (monacoRef.current) applyEditorTheme(monacoRef.current)
-  }, [theme, themeColors])
+  }, [theme, themeColors, themeStyle])
 
   // @monaco-editor/react disposes the models before the diff widget, so Monaco throws
   // "TextModel got disposed before DiffEditorWidget model got reset" on every file switch:

@@ -381,5 +381,11 @@ export const IT: Record<string, string> = {
   'clear recent repos': 'svuota i repository recenti',
   'remove all recently opened repositories': 'rimuove tutti i repository aperti di recente',
   dismiss: 'chiudi',
-  'dismiss this notification': 'chiude questa notifica'
+  'dismiss this notification': 'chiude questa notifica',
+  style: 'stile',
+  classic: 'classico',
+  'Classic: the usual colors, customizable. Ideal: the logo colors, Indaco when dark and Lavanda when light (eco_ follows)': 'Classico: i colori di sempre, personalizzabili. Ideal: i colori del logo, Indaco col tema scuro e Lavanda col chiaro (eco_ lo segue)',
+  'background, text and borders of the whole IDE · Ideal style: {name}': "sfondo, testo e bordi di tutta l'IDE · stile Ideal: {name}",
+  'set by the Ideal style: choose Classic to use your own primary and editor colors': 'dato dallo stile Ideal: scegli Classico per usare il tuo colore primario e i tuoi colori dell’editor',
+  'the Ideal style uses its own syntax colors: these apply to the Classic style': 'lo stile Ideal usa i suoi colori della sintassi: questi valgono per lo stile Classico'
 }

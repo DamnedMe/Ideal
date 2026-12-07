@@ -39,3 +39,33 @@ test('appearance settings: global font family and size ranges', async ({ page })
   await expect(fontSelect.locator('option[value="Georgia"]')).toHaveCount(0)
   await expect(fontSelect).toHaveValue('Nunito')
 })
+
+// The Ideal style is the brand theme: Indaco when dark, Lavanda when light. It brings its own
+// primary color (the user's one comes back with Classic) and marks <html> for its palette.
+test('appearance settings: the Ideal style switches between Indaco and Lavanda', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTitle('settings', { exact: true }).click()
+  await page.getByRole('navigation', { name: 'settings pages' }).getByRole('button', { name: 'Theme' }).click()
+  const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim().toLowerCase())
+  const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim().toLowerCase())
+  const classicAccent = await accent()
+
+  await page.getByRole('button', { name: 'Ideal', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'ideal')
+  await expect.poll(accent).toBe('#a78bfa')
+  await expect.poll(bg).toBe('#0b0a14')
+  // the primary color picker is replaced by the brand color
+  await expect(page.locator('input[type="color"]')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'light', exact: true }).click()
+  await expect.poll(accent).toBe('#4f46e5')
+  await expect.poll(bg).toBe('#fbfaff')
+
+  // the choice survives a restart
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('damnedide_settings') || '{}').themeStyle)).toBe('ideal')
+
+  await page.getByRole('button', { name: 'classic', exact: true }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-palette', 'ideal')
+  await expect.poll(accent).toBe(classicAccent)
+  await page.getByRole('button', { name: 'dark', exact: true }).click()
+})

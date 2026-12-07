@@ -469,7 +469,7 @@ export function PromotionPanel({ repoPath }: { repoPath: string | null }) {
     const missingRole = !p.source ? roles.from : !p.target ? roles.to : 'prod'
     const running = chainMode ? runningChain(p.repo) : null
     return (
-      <div key={p.side} style={{
+      <div key={p.side} data-bento="tile" style={{
         background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
         padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '8px'
       }}>
@@ -669,7 +669,7 @@ export function PromotionPanel({ repoPath }: { repoPath: string | null }) {
   const renderChain = (chain: ReleaseChain) => {
     const active = isChainActive(chain)
     return (
-      <div key={chain.id} role="group" aria-label={t('chain {repos}', { repos: chain.items.map(i => i.repo).join(', ') })} style={{
+      <div key={chain.id} role="group" data-bento="tile" aria-label={t('chain {repos}', { repos: chain.items.map(i => i.repo).join(', ') })} style={{
         background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
         padding: '8px 12px 10px', display: 'flex', flexDirection: 'column', gap: '6px'
       }}>

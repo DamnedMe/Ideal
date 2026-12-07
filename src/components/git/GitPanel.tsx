@@ -97,13 +97,7 @@ export function GitPanel({ repoPath }: GitPanelProps) {
   const stagedFiles = files.filter(f => f.staged)
 
   return (
-    <PanelContainer
-      actions={
-        <ActionBtn onClick={loadStatus} title={t('refresh')} data-tip-desc={t('reload the current data from the repository')}>
-          <RefreshCw size={13} />
-        </ActionBtn>
-      }
-    >
+    <PanelContainer>
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, minHeight: 0 }}>
           <ResizableSplitter direction="horizontal" defaultSize={220} minSize={160} maxSize={360} reverse={sidebarRight}>
@@ -112,8 +106,13 @@ export function GitPanel({ repoPath }: GitPanelProps) {
               currentBranch={status?.current || ''}
               repoPath={repoPath}
               onBranchChanged={loadStatus}
+              actions={
+                <ActionBtn onClick={loadStatus} title={t('refresh')} data-tip-desc={t('reload the current data from the repository')}>
+                  <RefreshCw size={12} />
+                </ActionBtn>
+              }
             />
-          <div style={{ padding: '0 0 0 0', overflow: 'auto' }}>
+          <div data-bento="stack" style={{ padding: '0 0 0 0', overflow: 'auto' }}>
             <StagingArea
               modifiedFiles={modifiedFiles}
               stagedFiles={stagedFiles}
@@ -147,12 +146,15 @@ function ActionBtn(props: { children: React.ReactNode; onClick: () => void; titl
       style={{
         display: 'flex',
         alignItems: 'center',
-        padding: '5px 8px',
-        height: '30px',
-        background: 'var(--bg-card)',
+        justifyContent: 'center',
+        flexShrink: 0,
+        padding: 0,
+        width: 'calc(12px * var(--ui-text-scale, 1) + 12px)',
+        height: 'calc(12px * var(--ui-text-scale, 1) + 12px)',
+        background: 'transparent',
         color: 'var(--text-secondary)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-md)',
+        border: '1px solid transparent',
+        borderRadius: 'var(--radius-sm)',
         cursor: 'pointer',
         transition: 'all 0.15s ease'
       }}
@@ -162,7 +164,7 @@ function ActionBtn(props: { children: React.ReactNode; onClick: () => void; titl
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.color = 'var(--text-secondary)'
-        e.currentTarget.style.borderColor = 'var(--border-color)'
+        e.currentTarget.style.borderColor = 'transparent'
       }}
     >
       {children}

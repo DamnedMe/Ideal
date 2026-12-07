@@ -86,6 +86,22 @@ export interface RemoteTheme {
   accent: string
   /** Settings › Theme › style: 'ideal' = the brand palette (Indaco dark / Lavanda light); absent = classic, and on IDE up to 0.1.12. */
   palette?: 'ideal'
+  /** Settings › Theme › Layout: 'bento' = rounded tiles with even gaps; absent = classic, and on IDE up to 0.1.13. */
+  layout?: 'bento'
+  /** Syntax colors of the IDE editor for the current theme (#rrggbb), so eco_'s editor matches; absent on IDE up to 0.1.13. */
+  syntax?: RemoteSyntaxColors
+}
+
+export interface RemoteSyntaxColors {
+  keyword: string
+  controlFlow: string
+  type: string
+  identifier: string
+  number: string
+  string: string
+  comment: string
+  delimiter: string
+  method: string
 }
 
 /**

@@ -71,6 +71,7 @@ export function FileDiffList({ files, onStage, onUnstage, onViewDiff, activeDiff
                       untracked: !!f.isNew
                     })
                   } : undefined}
+                  data-bento-sel={isActive ? 'row' : undefined}
                   style={{
                   display: 'flex', flexDirection: 'column', padding: '4px 10px',
                   borderBottom: '1px solid var(--border-subtle)',

@@ -697,6 +697,7 @@ export function DatabaseExplorer({
                   e.preventDefault(); e.stopPropagation()
                   setMenu({ x: e.clientX, y: e.clientY, kind: 'connection', conn })
                 }}
+                data-bento-sel={conn.id === activeConnection ? 'row' : undefined}
                 style={{
                   ...rowStyle,
                   paddingLeft: '8px',
@@ -759,6 +760,7 @@ export function DatabaseExplorer({
                             e.preventDefault(); e.stopPropagation()
                             setMenu({ x: e.clientX, y: e.clientY, kind: 'database', conn, database: db })
                           }}
+                          data-bento-sel={isActiveDb ? 'row' : undefined}
                           style={{
                             ...rowStyle, ...indent(1),
                             background: isActiveDb ? 'var(--bg-active)' : 'transparent',

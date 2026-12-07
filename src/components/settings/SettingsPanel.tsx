@@ -127,7 +127,7 @@ export function SettingsPanel({ repoPath = null }: { repoPath?: string | null } 
             badges={badges}
             compact={compact}
           />
-          <div ref={contentRef} style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'auto' }}>
+          <div ref={contentRef} data-bento="settings-body" style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'auto' }}>
             <div key={page} style={{
               maxWidth: '860px', padding: compact ? '14px 12px 20px' : '18px 22px 24px',
               display: 'flex', flexDirection: 'column', gap: '10px', animation: 'fadeIn 160ms ease'

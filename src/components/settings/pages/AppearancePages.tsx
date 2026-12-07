@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, Columns2, Images, Moon, Palette, Plus, RotateCcw, Save, Sparkles, Sun, Type, X } from '@/components/icons'
+import { ArrowLeft, ArrowRight, ChevronRight, Columns2, Images, LayoutGrid, Moon, Palette, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
 import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS, IDEAL_ACCENT } from '../../../store'
 import type { SettingsPageId, ThemeColorConfig } from '../../../store'
 import { relativeLuminance } from '../../../utils/color'
@@ -72,6 +72,17 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
             </Row>
           </>
         )}
+      </Card>
+
+      <Card title={t('Layout')} icon={<LayoutGrid size={12} />}
+        description={t('arrangement of the panels, independent of the theme: it works with Classic and Ideal, dark and light')}>
+        <Row icon={<LayoutGrid size={13} />} label={t('bento layout')}
+          hint={t('rounded tiles with the same spacing in every section (IDE and eco_). Off: the classic flush layout')}>
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <ThemeBtn icon={<Square size={11} />} label={t('disabled')} active={s.layout !== 'bento'} onClick={() => updateSettings({ layout: 'classic' })} />
+            <ThemeBtn icon={<LayoutGrid size={11} />} label={t('enabled')} active={s.layout === 'bento'} onClick={() => updateSettings({ layout: 'bento' })} />
+          </div>
+        </Row>
       </Card>
 
       <Card title={t('Standard theme')} icon={<Save size={12} />}

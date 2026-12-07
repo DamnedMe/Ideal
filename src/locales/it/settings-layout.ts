@@ -387,5 +387,11 @@ export const IT: Record<string, string> = {
   'Classic: the usual colors, customizable. Ideal: the logo colors, Indaco when dark and Lavanda when light (eco_ follows)': 'Classico: i colori di sempre, personalizzabili. Ideal: i colori del logo, Indaco col tema scuro e Lavanda col chiaro (eco_ lo segue)',
   'background, text and borders of the whole IDE · Ideal style: {name}': "sfondo, testo e bordi di tutta l'IDE · stile Ideal: {name}",
   'set by the Ideal style: choose Classic to use your own primary and editor colors': 'dato dallo stile Ideal: scegli Classico per usare il tuo colore primario e i tuoi colori dell’editor',
-  'the Ideal style uses its own syntax colors: these apply to the Classic style': 'lo stile Ideal usa i suoi colori della sintassi: questi valgono per lo stile Classico'
+  'the Ideal style uses its own syntax colors: these apply to the Classic style': 'lo stile Ideal usa i suoi colori della sintassi: questi valgono per lo stile Classico',
+  'Layout': 'Layout',
+  'arrangement of the panels, independent of the theme: it works with Classic and Ideal, dark and light': 'disposizione dei pannelli, indipendente dal tema: vale con Classico e Ideal, scuro e chiaro',
+  'bento layout': 'layout bento',
+  'rounded tiles with the same spacing in every section (IDE and eco_). Off: the classic flush layout': 'tessere arrotondate con lo stesso spazio in tutte le sezioni (IDE ed eco_). Disattivato: il layout classico a filo',
+  'disabled': 'disattivo',
+  'enabled': 'attivo'
 }

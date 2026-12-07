@@ -740,7 +740,7 @@ export function SqlPanel() {
     >
       <div className="sql-workbench__shell" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative' }}>
         <div className="sql-workbench__main" style={{ flex: 1, minHeight: 0 }}>
-          <ResizableSplitter direction="horizontal" defaultSize={250} minSize={190} maxSize={390} collapsed={sidebarCollapsed} reverse={sidebarRight}>
+          <ResizableSplitter bento={false} direction="horizontal" defaultSize={250} minSize={190} maxSize={390} collapsed={sidebarCollapsed} reverse={sidebarRight}>
             <div className="sql-sidebar" style={{ display: 'flex', flexDirection: 'column', gap: '6px', height: '100%', minHeight: 0 }}>
               <div className="sql-sidebar__actions" style={{ display: 'flex', gap: '6px', flexShrink: 0, flexDirection: sidebarRight ? 'row-reverse' : 'row' }}>
                 {newConnectionButton}
@@ -800,7 +800,7 @@ export function SqlPanel() {
             display: 'flex', flex: 1, width: '100%', height: '100%', minHeight: 0,
             flexDirection: 'column', gap: '0px', overflow: 'hidden', padding: '0 0 0 4px'
           }}>
-            <ResizableSplitter direction="vertical" defaultSize={diagram ? 170 : 240} minSize={140} maxSize={650}
+            <ResizableSplitter bento={false} direction="vertical" defaultSize={diagram ? 170 : 240} minSize={140} maxSize={650}
               secondPaneSize={!diagram && outputCollapsed ? SQL_OUTPUT_BAR_HEIGHT : undefined}>
               <QueryEditor
                 connectionId={activeConnection}

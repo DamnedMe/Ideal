@@ -51,8 +51,8 @@ export const SETTINGS_PAGE_META: SettingsPageMeta[] = [
   },
   {
     id: 'theme', group: 'appearance', label: 'Theme', icon: Sun,
-    description: 'dark or light theme, primary color, side of the side menu and standard theme',
-    keywords: 'tema theme scuro chiaro dark light colore primario accento accent standard menu laterale sidebar sinistra destra left right layout'
+    description: 'dark or light theme, primary color, side of the side menu, layout and standard theme',
+    keywords: 'tema theme scuro chiaro dark light colore primario accento accent standard menu laterale sidebar sinistra destra left right layout bento tessere tiles arrotondato rounded'
   },
   {
     id: 'text', group: 'appearance', label: 'Text and icons', icon: Type,
@@ -247,6 +247,7 @@ export function SettingsNav({ page, onSelect, query, onQuery, onReset, badges, c
         tabIndex={active || (!pages.some(x => x.id === page) && p.id === pages[0]?.id) ? 0 : -1}
         title={t(p.label)}
         data-tip-desc={t(p.description)}
+        data-bento-sel={active ? 'row' : undefined}
         style={{
           display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0,
           width: compact ? 'auto' : '100%', textAlign: 'left',
@@ -314,7 +315,7 @@ export function SettingsNav({ page, onSelect, query, onQuery, onReset, badges, c
   }
 
   return (
-    <aside style={{
+    <aside data-bento="settings-nav" style={{
       width: 'clamp(190px, calc(200px * var(--ui-text-scale, 1)), 300px)', flexShrink: 0,
       display: 'flex', flexDirection: 'column', minHeight: 0,
       background: 'var(--bg-sidebar)', borderRight: '1px solid var(--border-color)'

@@ -550,7 +550,7 @@ function TreeNodeItem({
   return (
     <div>
       <div onClick={handleClick} onContextMenu={handleContextMenu} data-file-path={node.path} ref={nodeRef}
-        title={node.name} data-tip-delay="1000" style={{
+        title={node.name} data-tip-delay="1000" data-bento-sel={isSelected ? 'row' : undefined} style={{
         display: 'flex', alignItems: 'center',
         padding: `3px 8px 3px ${8 + depth * 14}px`,
         cursor: 'pointer', fontSize: 'calc(12px * var(--ui-text-scale, 1))', gap: '4px',

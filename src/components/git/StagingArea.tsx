@@ -60,7 +60,7 @@ function FileSection({ title, files, actionIcon, onAction, accent, accentBg }: {
   if (files.length === 0) return null
 
   return (
-    <div style={{
+    <div data-bento="tile" style={{
       background: 'var(--bg-card)', border: '1px solid var(--border-color)',
       borderRadius: 'var(--radius-md)', overflow: 'hidden'
     }}>

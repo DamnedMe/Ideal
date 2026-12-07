@@ -121,6 +121,33 @@ export function AdoPanel({ repoPath }: { repoPath: string | null }) {
     )
   }
 
+  // DevOps tools: in the pull request list header, or in a slim strip while the lists are collapsed
+  const toolBtn = (onClick: () => void, title: string, tipDesc: string, icon: React.ReactNode, hover = 'var(--accent-color)') => (
+    <button onClick={onClick} title={title} data-tip-desc={tipDesc}
+      style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+        width: 'calc(12px * var(--ui-text-scale, 1) + 12px)', height: 'calc(12px * var(--ui-text-scale, 1) + 12px)',
+        background: 'none', border: 'none', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer'
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.color = hover; e.currentTarget.style.background = 'var(--bg-hover)' }}
+      onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
+      {icon}
+    </button>
+  )
+  const tools = (
+    <>
+      {/* use is sent first, so the dialog's own calls already go to this connection */}
+      {toolBtn(() => { void selectConnection(); setShowCreatePr(true) }, t('new pull request'), t('create a pull request for this branch'), <Plus size={12} />, 'var(--success-color)')}
+      {toolBtn(openAdoSettings, t('Azure DevOps settings'),
+        t('{org} / {project} · repository {repo}: open Settings › Azure DevOps › Connections', { org: connection?.organization ?? '', project, repo }),
+        <Settings size={12} />)}
+      {/* the arrow points where the lists go */}
+      {toolBtn(() => setLeftCollapsed(!leftCollapsed), leftCollapsed ? t('show lists') : t('collapse lists'),
+        t('collapse or expand the pull request and work item lists'),
+        leftCollapsed !== sidebarRight ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />)}
+    </>
+  )
+
   return (
     <PanelContainer>
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -143,52 +170,21 @@ export function AdoPanel({ repoPath }: { repoPath: string | null }) {
         </div>
       )}
       <div style={{ display: 'flex', height: '100%', gap: '4px', overflow: 'hidden', flex: 1, minHeight: 0 }}>
-        {/* tool strip next to the lists — always visible */}
-        <div style={{
-          width: '36px', flexShrink: 0, background: 'var(--bg-card)',
-          border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-          paddingTop: '6px', gap: '4px'
-        }}>
-          <button onClick={() => setLeftCollapsed(!leftCollapsed)}
-            title={leftCollapsed ? t('show lists') : t('collapse lists')} data-tip-desc={t('collapse or expand the pull request and work item lists')}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: '22px', height: '22px', background: 'none', border: 'none',
-              borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
-            {/* the arrow points where the lists go */}
-            {leftCollapsed !== sidebarRight ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
-          </button>
-          {/* use is sent first, so the dialog's own calls already go to this connection */}
-          <button onClick={() => { void selectConnection(); setShowCreatePr(true) }} title={t('new pull request')} data-tip-desc={t('create a pull request for this branch')}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: '22px', height: '22px', background: 'none', border: 'none',
-              borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--success-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
-            <Plus size={14} />
-          </button>
-          <button onClick={openAdoSettings} title={t('Azure DevOps settings')}
-            data-tip-desc={t('{org} / {project} · repository {repo}: open Settings › Azure DevOps › Connections', { org: connection?.organization ?? '', project, repo })}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: '22px', height: '22px', background: 'none', border: 'none',
-              borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
-            <Settings size={13} />
-          </button>
-        </div>
+        {/* the lists hidden: their header (with the tools) is gone, a slim strip brings them back */}
+        {leftCollapsed && (
+          <div data-bento="tile" style={{
+            width: '36px', flexShrink: 0, background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
+            display: 'flex', flexDirection: 'column', alignItems: 'center',
+            paddingTop: '6px', gap: '4px', order: sidebarRight ? 1 : 0
+          }}>
+            {tools}
+          </div>
+        )}
         {/* on the right the lists come first, so the tool strip stays next to them */}
-        <div style={{ flex: 1, minWidth: 0, order: sidebarRight ? -1 : 0 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
         <ResizableSplitter direction="horizontal" defaultSize={380} minSize={220} maxSize={700} collapsed={leftCollapsed} reverse={sidebarRight}>
-          <div ref={leftRef} style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
+          <div ref={leftRef} data-bento="stack" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
             {leftHeight > 0 && (
               <ResizableSplitter
                 direction="vertical"
@@ -196,7 +192,7 @@ export function AdoPanel({ repoPath }: { repoPath: string | null }) {
                 minSize={90}
                 maxSize={Math.max(180, leftHeight - 90)}
               >
-                <PullRequestList pullRequests={pullRequests} onSelect={handleSelectPr} selectedId={selectedPr?.id ?? null} />
+                <PullRequestList pullRequests={pullRequests} onSelect={handleSelectPr} selectedId={selectedPr?.id ?? null} actions={tools} />
                 <WorkItemList
                   workItems={workItems}
                   onSelect={(id) => { setSelectedWorkItemId(id); setSelectedPr(null) }}

@@ -25,15 +25,34 @@ export function motionMs(token: MotionToken): number {
  * Runs a change that repaints the whole window (theme, palette, layout) inside a View
  * Transition, so the old look cross-fades into the new one. Without the API, or with
  * animations off, the change simply happens.
+ *
+ * Two things keep the switch instant:
+ * - the update callback must not wait for a frame: while it is pending Chromium pauses
+ *   rendering, so a requestAnimationFrame there only fires when the browser gives up on
+ *   the transition (4 s later). flushSync already commits the render and runs its effects
+ *   (attributes, CSS variables, Monaco themes), so the new state is ready when it returns.
+ * - during the swap every hover/selection transition is suspended (html[data-theme-swap],
+ *   styles/motion.css): otherwise hundreds of buttons would each start their own colour
+ *   fade on top of the cross-fade.
  */
 export function withViewTransition(update: () => void): void {
-  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void> | void) => unknown }
-  if (!doc.startViewTransition || !motionEnabled()) { update(); return }
-  doc.startViewTransition(async () => {
-    flushSync(update)
-    // the attributes and CSS variables are applied by effects: let them run before the snapshot
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-  })
+  const root = document.documentElement
+  const doc = document as Document & { startViewTransition?: (cb: () => Promise<void> | void) => { finished: Promise<void> } }
+  root.setAttribute('data-theme-swap', '')
+  const done = () => root.removeAttribute('data-theme-swap')
+  if (!doc.startViewTransition || !motionEnabled()) {
+    try { flushSync(update) } finally {
+      // one frame with transitions off, so the new colours are painted directly
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    }
+    return
+  }
+  try {
+    const vt = doc.startViewTransition(() => { flushSync(update) })
+    vt.finished.then(done, done)
+  } catch {
+    try { flushSync(update) } finally { done() }
+  }
 }
 
 /**

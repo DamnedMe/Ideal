@@ -27,7 +27,7 @@ export function Modal({ children, onClose, width = 440, height, label }: ModalPr
       style={{
         position: 'fixed', inset: 0, background: 'var(--bg-overlay)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        zIndex: 200, padding: '32px'
+        zIndex: 200, padding: '32px', animation: 'overlayIn var(--motion-base) var(--motion-ease)'
       }}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
@@ -39,7 +39,7 @@ export function Modal({ children, onClose, width = 440, height, label }: ModalPr
           width: `${width}px`, maxWidth: '100%', maxHeight: '100%',
           height: height ? `${height}px` : undefined,
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
-          fontFamily: 'var(--font-mono)', animation: 'modalIn 220ms ease'
+          fontFamily: 'var(--font-mono)', animation: 'modalIn var(--motion-base) var(--motion-ease)'
         }}
       >
         {children}

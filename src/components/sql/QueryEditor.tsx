@@ -494,7 +494,7 @@ export function QueryEditor({ connectionId, connectionLabel, connectionOnline, l
         <>
           <div onMouseDown={() => setTabMenu(null)} onContextMenu={(event) => { event.preventDefault(); setTabMenu(null) }} style={{ position: 'fixed', inset: 0, zIndex: 299 }} />
           <div role="menu" aria-label={t('query tab actions')} style={{
-            position: 'fixed', left: Math.min(tabMenu.x, window.innerWidth - 190), top: Math.min(tabMenu.y, window.innerHeight - 164), zIndex: 300,
+            position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: Math.min(tabMenu.x, window.innerWidth - 190), top: Math.min(tabMenu.y, window.innerHeight - 164), zIndex: 300,
             width: 180, padding: '4px', background: 'var(--bg-card)', border: '1px solid var(--border-color)',
             borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', fontFamily: 'var(--font-mono)'
           }}>
@@ -522,7 +522,7 @@ export function QueryEditor({ connectionId, connectionLabel, connectionOnline, l
             }
             setRenameTab(null)
           }} style={{
-            position: 'fixed', left: Math.min(renameTab.x, window.innerWidth - 270), top: Math.min(renameTab.y, window.innerHeight - 82), zIndex: 300,
+            position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: Math.min(renameTab.x, window.innerWidth - 270), top: Math.min(renameTab.y, window.innerHeight - 82), zIndex: 300,
             width: 260, padding: 8, display: 'flex', gap: 5, background: 'var(--bg-card)', border: '1px solid var(--border-color)',
             borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)'
           }}>

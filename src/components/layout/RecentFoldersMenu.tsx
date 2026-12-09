@@ -53,7 +53,7 @@ export function RecentFoldersMenu({ anchor, currentPath, onOpen, onBrowse, onClo
         left: Math.max(8, Math.min(anchor.x, window.innerWidth - MENU_WIDTH - 8)),
         width: `${MENU_WIDTH}px`, background: 'var(--bg-card)', border: '1px solid var(--border-color)',
         borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
-        fontFamily: 'var(--font-mono)', animation: 'menuIn 140ms ease'
+        fontFamily: 'var(--font-mono)', animation: 'menuIn var(--motion-fast) var(--motion-ease)'
       }}>
         <div style={{
           padding: '7px 12px', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', fontWeight: 700, textTransform: 'uppercase',

@@ -25,7 +25,7 @@ test('context-menu SELECT remains visible when Monaco finishes loading after the
     await route.continue()
   })
   await page.reload()
-  await expect(page.getByText('SQL Server', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Query editor')).toBeVisible()
 
   await openMockTables(page)
   await page.getByLabel('table dbo.MassiveRows').click({ button: 'right' })

@@ -682,7 +682,7 @@ export function SqlPanel() {
       className="sql-icon-button"
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        width: '30px', height: '30px', background: 'var(--bg-card)',
+        width: 'var(--sql-control-size, 32px)', height: 'var(--sql-control-size, 32px)', background: 'var(--bg-card)',
         border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
         color: 'var(--text-secondary)', cursor: 'pointer'
       }}>
@@ -699,7 +699,7 @@ export function SqlPanel() {
       className="sql-primary-button"
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', flex: 1, minWidth: 0,
-        padding: '5px 10px', height: '30px',
+        padding: '5px 10px', height: 'var(--sql-control-size, 32px)',
         background: 'var(--accent-color)', color: 'var(--text-inverse)',
         border: 'none', borderRadius: 'var(--radius-md)',
         cursor: 'pointer', fontSize: 'calc(11px * var(--ui-text-scale, 1))', fontWeight: 600,
@@ -715,34 +715,12 @@ export function SqlPanel() {
       className="sql-workbench"
       headerClassName="sql-workbench__header"
       contentClassName="sql-workbench__content"
-      title={
-        <div className="sql-page-title">
-          {sidebarCollapsed && sidebarToggle}
-          <span className="sql-page-title__icon"><Database size={16} /></span>
-          <span className="sql-page-title__copy">
-            <strong>SQL Server</strong>
-            <small>{t('Query workspace')}</small>
-          </span>
-          <span className={`sql-active-context ${activeConnectionInfo?.isConnected ? 'is-online' : 'is-offline'}`}>
-            <span className="sql-status-light" role="img" aria-label={activeConnectionInfo?.isConnected ? t('Connection online') : t('Connection offline')} title={activeConnectionInfo?.isConnected ? t('Connection online') : t('Connection offline')} data-tip-desc={t('status of the active SQL connection')} />
-            <span className="sql-active-context__item">
-              <small>{t('Active connection')}</small>
-              <strong>{activeConnectionInfo?.server || t('No connection')}</strong>
-            </span>
-            <span className="sql-active-context__divider" aria-hidden="true" />
-            <span className="sql-active-context__item">
-              <small>Database</small>
-              <strong>{activeDb || t('Not selected')}</strong>
-            </span>
-          </span>
-        </div>
-      }
     >
       <div className="sql-workbench__shell" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative' }}>
         <div className="sql-workbench__main" style={{ flex: 1, minHeight: 0 }}>
           <ResizableSplitter bento={false} direction="horizontal" defaultSize={250} minSize={190} maxSize={390} collapsed={sidebarCollapsed} reverse={sidebarRight}>
             <div className="sql-sidebar" style={{ display: 'flex', flexDirection: 'column', gap: '6px', height: '100%', minHeight: 0 }}>
-              <div className="sql-sidebar__actions" style={{ display: 'flex', gap: '6px', flexShrink: 0, flexDirection: sidebarRight ? 'row-reverse' : 'row' }}>
+              <div className="sql-sidebar__actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, flexDirection: sidebarRight ? 'row-reverse' : 'row' }}>
                 {newConnectionButton}
                 {sidebarToggle}
               </div>
@@ -765,7 +743,7 @@ export function SqlPanel() {
                   </button>
                 ))}
               </div>
-              <div style={{ flex: 1, minHeight: 0, display: sidebarMode === 'database' ? 'flex' : 'none', flexDirection: 'column' }}>
+              <div className="motion-fade" style={{ flex: 1, minHeight: 0, display: sidebarMode === 'database' ? 'flex' : 'none', flexDirection: 'column' }}>
                 <DatabaseExplorer
                   connections={connections}
                   activeConnection={activeConnection}
@@ -790,7 +768,7 @@ export function SqlPanel() {
                 />
               </div>
               {sidebarMode === 'files' && (
-                <div className="sql-surface" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}>
+                <div className="sql-surface motion-fade" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}>
                   <SqlFilesPanel activeFilePath={activeFilePath} onOpenFile={(path) => { void openSqlFile(path) }} />
                 </div>
               )}
@@ -805,6 +783,8 @@ export function SqlPanel() {
               <QueryEditor
                 connectionId={activeConnection}
                 connectionLabel={activeConnectionInfo?.server}
+                connectionOnline={!!activeConnectionInfo?.isConnected}
+                leading={sidebarCollapsed ? sidebarToggle : null}
                 activeDatabase={activeDb}
                 handleRef={queryEditorRef}
                 onExecute={(query, context, tabId) => executeSql(query, context, false, tabId)}
@@ -1095,12 +1075,14 @@ function SqlActivityStrip({ activities }: { activities: SqlActivity[] }) {
   const t = useI18n()
   const [, setTick] = useState(0)
   const running = activities.filter(item => item.status === 'running')
-  const visible = running.length > 0 ? running : activities.slice(-1)
+  const visible = running
   useEffect(() => {
     if (running.length === 0) return
     const timer = window.setInterval(() => setTick(value => value + 1), 250)
     return () => window.clearInterval(timer)
   }, [running.length])
+  // shown only while something runs: the outcome stays in the output bar and in Messages
+  if (running.length === 0) return null
   return (
     <footer role="status" aria-live="polite" data-testid="sql-operation-status" style={{
       height: 27, flexShrink: 0, padding: '0 9px',

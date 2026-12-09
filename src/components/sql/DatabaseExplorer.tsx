@@ -406,7 +406,7 @@ export function DatabaseExplorer({
           position: 'fixed', left: Math.min(menu.x, window.innerWidth - 230), top: Math.min(menu.y, window.innerHeight - 320),
           zIndex: 200, background: 'var(--bg-card)', border: '1px solid var(--border-color)',
           borderRadius: 'var(--radius-md)', padding: '4px 0', minWidth: '210px',
-          boxShadow: 'var(--shadow-lg)', animation: 'menuIn 140ms ease', maxHeight: 'min(480px, calc(100vh - 16px))', overflow: 'auto'
+          boxShadow: 'var(--shadow-lg)', animation: 'menuIn var(--motion-fast) var(--motion-ease)', maxHeight: 'min(480px, calc(100vh - 16px))', overflow: 'auto'
         }}>
           <div style={{
             padding: '6px 12px 4px', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', color: 'var(--text-muted)',

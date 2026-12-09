@@ -202,10 +202,15 @@ export function AdoPanel({ repoPath }: { repoPath: string | null }) {
             )}
           </div>
           <div style={{ minWidth: 0, [sidebarRight ? 'paddingRight' : 'paddingLeft']: '4px', overflow: 'hidden', height: '100%' }}>
+            {/* each opened PR / work item fades in (keyed wrapper: the details keep their own state) */}
             {selectedPr ? (
-              <PullRequestDetail project={project} repo={repo} pr={selectedPr} onClose={() => setSelectedPr(null)} onChanged={handlePrChanged} />
+              <div key={`pr-${selectedPr.id}`} className="motion-fade" style={{ height: '100%' }}>
+                <PullRequestDetail project={project} repo={repo} pr={selectedPr} onClose={() => setSelectedPr(null)} onChanged={handlePrChanged} />
+              </div>
             ) : selectedWorkItemId ? (
-              <WorkItemDetail workItemId={selectedWorkItemId} project={project} />
+              <div key={`wi-${selectedWorkItemId}`} className="motion-fade" style={{ height: '100%' }}>
+                <WorkItemDetail workItemId={selectedWorkItemId} project={project} />
+              </div>
             ) : (
               <div style={{
                 height: '100%', display: 'flex', flexDirection: 'column',

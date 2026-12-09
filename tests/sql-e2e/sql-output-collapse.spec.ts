@@ -15,7 +15,7 @@ test('the query output stays a thin bar until the first run, then opens and can 
   // never run: only the tab bar, the editor takes the rest
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await expect(output.getByRole('tabpanel')).toHaveCount(0)
-  expect((await output.boundingBox())!.height).toBeLessThan(40)
+  expect((await output.boundingBox())!.height).toBeLessThanOrEqual(40)
   const opts = shot('1-idle'); if (opts) await page.screenshot(opts)
 
   // the chevron opens it even before a run

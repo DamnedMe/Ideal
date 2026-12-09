@@ -31,10 +31,28 @@ html[data-layout="bento"] {
 html[data-layout="bento"][data-theme="dark"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 55%, #000); }
 html[data-layout="bento"][data-theme="light"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 90%, var(--accent-color)); }
 
+/* dark themes: on a near-black tray a tile only reads as a tile if it is a clear step lighter and has an
+   edge, so the tray goes darker, the card surface (and every inner surface drawn with --bg-card) one step
+   lighter, plus a 1px hairline and a faint light on the top edge. Derived from the theme's own colors,
+   so it holds for Classic (pure black), Indaco and any primary color. */
+html[data-layout="bento"][data-theme="dark"] {
+  --b-tray: color-mix(in srgb, var(--bg-titlebar) 30%, #000);
+  --b-tile-border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --b-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent), 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+html[data-layout="bento"][data-theme="dark"],
+html[data-layout="bento"][data-theme="dark"] .sql-workbench { --bg-card: color-mix(in srgb, var(--bg-secondary) 92%, var(--text-primary)); }
+/* the code editors paint the page background, which on dark themes is the tray color: give them the tile's */
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor-background,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor .margin,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-diff-editor .diffOverview { background-color: var(--bg-card) !important; }
+
 /* ── window chrome ─────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="shell"] { background: var(--b-tray) !important; padding: var(--b-gap); gap: var(--b-gap); box-sizing: border-box; }
 html[data-layout="bento"] [data-bento="main"] { background: transparent !important; padding: 0 !important; }
-html[data-layout="bento"] [data-bento="main"] > * { background: transparent !important; }
+/* only the panel wrapper: floating layers mounted in main (tooltip, toasts, update banner, dialogs) keep their surface */
+html[data-layout="bento"] [data-bento="main"] > :not([style*="position: fixed"]):not([data-role="app-tooltip"]) { background: transparent !important; }
 
 html[data-layout="bento"] [data-bento="titlebar"] {
   height: 44px !important; padding: 0 6px !important; overflow: hidden;
@@ -45,9 +63,10 @@ html[data-layout="bento"] [data-bento="divider"] { display: none; }
 /* the panel tabs: a pill dock, the active tab takes the logo gradient (or the primary color) */
 html[data-layout="bento"] [data-bento="tabs"] { align-self: center !important; align-items: center !important; gap: 4px !important; height: 34px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--bg-input); }
 html[data-layout="bento"] [data-bento="tabs"] > button { height: 26px; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; }
-html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] { background: var(--accent-line, var(--accent-color)) !important; color: var(--text-inverse) !important; box-shadow: var(--shadow-sm); }
+html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] { background: transparent !important; color: var(--text-inverse) !important; }
+/* the pill behind the active tab is the title bar's sliding mark (TitleBar): it glides from tab to tab */
+html[data-layout="bento"] [data-bento="tab-mark"] { top: 4px; bottom: 4px !important; height: auto !important; border-radius: 999px; box-shadow: var(--shadow-sm); }
 html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] svg { color: var(--text-inverse) !important; }
-html[data-layout="bento"] [data-bento="tabs"] > button > span[aria-hidden] { display: none; }
 
 html[data-layout="bento"] [data-bento="statusbar"] {
   height: 32px !important; padding: 0 10px !important;
@@ -96,6 +115,16 @@ html[data-layout="bento"] [data-bento-sel="tab"] {
   border-radius: 999px !important; box-shadow: var(--b-sel-ring) !important;
 }
 
+/* tab bars at the top of a tile (editor explorer tabs, open files): inset from the tile's
+   rounded corner so the first pill is never clipped into an odd shape, and one pill height */
+html[data-layout="bento"] [data-bento="tabbar"] { padding: 4px !important; gap: 4px !important; align-items: center !important; }
+html[data-layout="bento"] [data-bento="tabbar"] > button,
+html[data-layout="bento"] [data-bento="tabbar"] [data-bento-sel],
+html[data-layout="bento"] [data-bento="tabbar"] > div > div[title] { height: 28px; box-sizing: border-box; border-right-color: transparent !important; padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px !important; }
+
+html[data-layout="bento"] .editor-tool,
+html[data-layout="bento"] .editor-tool-select { border-radius: 999px !important; }
+
 /* ── Settings ──────────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="settings-nav"],
 html[data-layout="bento"] [data-bento="settings-body"] {
@@ -139,6 +168,8 @@ html[data-layout="bento"] .sql-object-explorer__search { background: transparent
 html[data-layout="bento"] .sql-query-editor__chrome { border-bottom: 1px solid var(--border-subtle) !important; }
 html[data-layout="bento"] .sql-query-editor__canvas { background: transparent; }
 html[data-layout="bento"] .sql-primary-button,
+html[data-layout="bento"] .sql-icon-button,
+html[data-layout="bento"] .sql-query-new,
 html[data-layout="bento"] .sql-run-button,
 html[data-layout="bento"] .sql-sidebar__switch,
 html[data-layout="bento"] .sql-sidebar__switch > button,
@@ -147,8 +178,16 @@ html[data-layout="bento"] .sql-object-explorer__tree [role="button"] { border-ra
 /* query tabs and Results / Messages: pills, the active one tinted */
 html[data-layout="bento"] .sql-query-tab,
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"] { border-bottom-color: transparent !important; border-radius: 999px !important; margin: 4px 2px; }
+html[data-layout="bento"] .sql-query-tab { align-self: center; height: var(--sql-control-size, 32px); margin: 0 2px; }
 html[data-layout="bento"] .sql-query-tab[data-active="true"],
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"][aria-selected="true"] { background: var(--accent-bg) !important; color: var(--accent-color) !important; }
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"] > span[style*="position: absolute"] { display: none; }
+/* Results / Messages row: same build as the editor's tab row (40px, 4px inset, 32px pills on one centre line), no inner box */
+html[data-layout="bento"] .sql-query-output__tabs { align-items: center !important; gap: 2px; padding: 0 4px; border: 0 !important; border-bottom: 1px solid var(--border-subtle) !important; box-sizing: border-box; }
+html[data-layout="bento"] .sql-query-output__tabs.is-collapsed { height: 100% !important; border-bottom: 0 !important; }
+html[data-layout="bento"] .sql-query-output__tabs > [role="tab"] { height: var(--sql-control-size, 32px) !important; margin: 0 !important; border-bottom: 0 !important; }
+html[data-layout="bento"] .sql-query-output__status { height: var(--sql-control-size, 32px); border-radius: 999px; }
+html[data-layout="bento"] [data-testid="sql-output-collapse"] { width: var(--sql-control-size, 32px) !important; height: var(--sql-control-size, 32px); border: 0 !important; border-radius: 999px; }
+html[data-layout="bento"] [data-testid="sql-output-collapse"]:hover { color: var(--accent-color) !important; background: var(--bg-hover) !important; }
 html[data-layout="bento"] .sql-database-row.is-active { box-shadow: var(--b-sel-ring) !important; background: var(--accent-bg) !important; border-radius: var(--b-r-md) !important; }
 html[data-layout="bento"] [data-testid="sql-operation-status"] { margin-top: var(--b-gap) !important; background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-md); box-shadow: var(--b-shadow); }

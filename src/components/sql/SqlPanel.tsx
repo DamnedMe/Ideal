@@ -715,28 +715,6 @@ export function SqlPanel() {
       className="sql-workbench"
       headerClassName="sql-workbench__header"
       contentClassName="sql-workbench__content"
-      title={
-        <div className="sql-page-title">
-          {sidebarCollapsed && sidebarToggle}
-          <span className="sql-page-title__icon"><Database size={16} /></span>
-          <span className="sql-page-title__copy">
-            <strong>SQL Server</strong>
-            <small>{t('Query workspace')}</small>
-          </span>
-          <span className={`sql-active-context ${activeConnectionInfo?.isConnected ? 'is-online' : 'is-offline'}`}>
-            <span className="sql-status-light" role="img" aria-label={activeConnectionInfo?.isConnected ? t('Connection online') : t('Connection offline')} title={activeConnectionInfo?.isConnected ? t('Connection online') : t('Connection offline')} data-tip-desc={t('status of the active SQL connection')} />
-            <span className="sql-active-context__item">
-              <small>{t('Active connection')}</small>
-              <strong>{activeConnectionInfo?.server || t('No connection')}</strong>
-            </span>
-            <span className="sql-active-context__divider" aria-hidden="true" />
-            <span className="sql-active-context__item">
-              <small>Database</small>
-              <strong>{activeDb || t('Not selected')}</strong>
-            </span>
-          </span>
-        </div>
-      }
     >
       <div className="sql-workbench__shell" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative' }}>
         <div className="sql-workbench__main" style={{ flex: 1, minHeight: 0 }}>
@@ -805,6 +783,8 @@ export function SqlPanel() {
               <QueryEditor
                 connectionId={activeConnection}
                 connectionLabel={activeConnectionInfo?.server}
+                connectionOnline={!!activeConnectionInfo?.isConnected}
+                leading={sidebarCollapsed ? sidebarToggle : null}
                 activeDatabase={activeDb}
                 handleRef={queryEditorRef}
                 onExecute={(query, context, tabId) => executeSql(query, context, false, tabId)}
@@ -1095,12 +1075,14 @@ function SqlActivityStrip({ activities }: { activities: SqlActivity[] }) {
   const t = useI18n()
   const [, setTick] = useState(0)
   const running = activities.filter(item => item.status === 'running')
-  const visible = running.length > 0 ? running : activities.slice(-1)
+  const visible = running
   useEffect(() => {
     if (running.length === 0) return
     const timer = window.setInterval(() => setTick(value => value + 1), 250)
     return () => window.clearInterval(timer)
   }, [running.length])
+  // shown only while something runs: the outcome stays in the output bar and in Messages
+  if (running.length === 0) return null
   return (
     <footer role="status" aria-live="polite" data-testid="sql-operation-status" style={{
       height: 27, flexShrink: 0, padding: '0 9px',

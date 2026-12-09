@@ -31,10 +31,28 @@ html[data-layout="bento"] {
 html[data-layout="bento"][data-theme="dark"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 55%, #000); }
 html[data-layout="bento"][data-theme="light"] { --b-tray: color-mix(in srgb, var(--bg-titlebar) 90%, var(--accent-color)); }
 
+/* dark themes: on a near-black tray a tile only reads as a tile if it is a clear step lighter and has an
+   edge, so the tray goes darker, the card surface (and every inner surface drawn with --bg-card) one step
+   lighter, plus a 1px hairline and a faint light on the top edge. Derived from the theme's own colors,
+   so it holds for Classic (pure black), Indaco and any primary color. */
+html[data-layout="bento"][data-theme="dark"] {
+  --b-tray: color-mix(in srgb, var(--bg-titlebar) 30%, #000);
+  --b-tile-border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --b-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent), 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+html[data-layout="bento"][data-theme="dark"],
+html[data-layout="bento"][data-theme="dark"] .sql-workbench { --bg-card: color-mix(in srgb, var(--bg-secondary) 92%, var(--text-primary)); }
+/* the code editors paint the page background, which on dark themes is the tray color: give them the tile's */
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor-background,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-editor .margin,
+html[data-layout="bento"][data-theme="dark"] [data-bento] .monaco-diff-editor .diffOverview { background-color: var(--bg-card) !important; }
+
 /* ── window chrome ─────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="shell"] { background: var(--b-tray) !important; padding: var(--b-gap); gap: var(--b-gap); box-sizing: border-box; }
 html[data-layout="bento"] [data-bento="main"] { background: transparent !important; padding: 0 !important; }
-html[data-layout="bento"] [data-bento="main"] > * { background: transparent !important; }
+/* only the panel wrapper: floating layers mounted in main (tooltip, toasts, update banner, dialogs) keep their surface */
+html[data-layout="bento"] [data-bento="main"] > :not([style*="position: fixed"]):not([data-role="app-tooltip"]) { background: transparent !important; }
 
 html[data-layout="bento"] [data-bento="titlebar"] {
   height: 44px !important; padding: 0 6px !important; overflow: hidden;
@@ -96,6 +114,13 @@ html[data-layout="bento"] [data-bento-sel="tab"] {
   background: var(--accent-bg) !important; color: var(--accent-color) !important;
   border-radius: 999px !important; box-shadow: var(--b-sel-ring) !important;
 }
+
+/* tab bars at the top of a tile (editor explorer tabs, open files): inset from the tile's
+   rounded corner so the first pill is never clipped into an odd shape, and one pill height */
+html[data-layout="bento"] [data-bento="tabbar"] { padding: 4px !important; gap: 4px !important; align-items: center !important; }
+html[data-layout="bento"] [data-bento="tabbar"] > button,
+html[data-layout="bento"] [data-bento="tabbar"] [data-bento-sel],
+html[data-layout="bento"] [data-bento="tabbar"] > div > div[title] { height: 28px; box-sizing: border-box; border-right-color: transparent !important; padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px !important; }
 
 /* ── Settings ──────────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="settings-nav"],

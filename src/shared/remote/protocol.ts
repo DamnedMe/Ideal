@@ -88,6 +88,8 @@ export interface RemoteTheme {
   palette?: 'ideal'
   /** Settings › Theme › Layout: 'bento' = rounded tiles with even gaps; absent = classic, and on IDE up to 0.1.13. */
   layout?: 'bento'
+  /** Settings › Theme › Layout › spacing: the gap between bento tiles in px; absent = 12, and on IDE up to 0.1.15. */
+  gap?: number
   /** Syntax colors of the IDE editor for the current theme (#rrggbb), so eco_'s editor matches; absent on IDE up to 0.1.13. */
   syntax?: RemoteSyntaxColors
 }

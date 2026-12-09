@@ -1103,7 +1103,7 @@ export function CodeEditor() {
       height: '100%', display: 'flex', flexDirection: 'column',
       background: 'var(--bg-primary)', overflow: 'hidden'
     }}>
-      <div style={{
+      <div data-bento="tabbar" style={{
         display: 'flex', alignItems: 'center', gap: '2px',
         borderBottom: '1px solid var(--border-subtle)', flexShrink: 0
       }}>
@@ -1179,7 +1179,7 @@ export function CodeEditor() {
       )}
 
       {/* ─── Tabs + Zoom ──────────────────────── */}
-      <div style={{
+      <div data-bento="tabbar" style={{
         display: 'flex', overflow: 'hidden', flexShrink: 0,
         background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-subtle)'
       }}>

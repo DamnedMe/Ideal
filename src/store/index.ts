@@ -591,6 +591,8 @@ export interface AppSettings {
   // Settings › Theme › Layout › animations (styles/motion.css): 'smooth' = view changes slide and
   // fade, panels glide; 'subtle' = shorter and with less travel; 'off' = nothing moves
   motion: MotionLevel
+  // Settings › Theme › Layout › spacing: the one gap between bento tiles (splitters included), eco_ follows
+  bentoGap: BentoGap
   fontSize: number
   // xterm font size in px, shared by every terminal (Ctrl +/-/0, Ctrl+wheel)
   terminalFontSize: number
@@ -652,12 +654,17 @@ function saveThemeDefaults(d: ThemeDefaults) {
 /** Settings › SQL › query timeout choices, in seconds */
 export const SQL_QUERY_TIMEOUTS: readonly number[] = [30, 60, 120, 300, 600]
 
+// Settings › Theme › Layout › spacing between the bento tiles, in px (default = the 12px of the original design)
+export type BentoGap = 'xs' | 'sm' | 'default' | 'lg'
+export const BENTO_GAP_PX: Record<BentoGap, number> = { xs: 4, sm: 8, default: 12, lg: 18 }
+
 // First-install defaults: the configuration chosen as the IDE standard.
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   themeStyle: 'classic',
   layout: 'bento',
   motion: 'smooth',
+  bentoGap: 'default',
   fontSize: 20,
   terminalFontSize: 12,
   iconSize: 28,
@@ -704,6 +711,7 @@ function loadSettings(): AppSettings {
         themeStyle: parsed.themeStyle === 'ideal' ? 'ideal' : 'classic',
         layout: parsed.layout === 'classic' ? 'classic' : 'bento',
         motion: parsed.motion === 'off' || parsed.motion === 'subtle' ? parsed.motion : 'smooth',
+        bentoGap: parsed.bentoGap in BENTO_GAP_PX ? parsed.bentoGap : DEFAULT_SETTINGS.bentoGap,
         appFont: typeof parsed.appFont === 'string' && parsed.appFont.trim() ? parsed.appFont.trim() : DEFAULT_SETTINGS.appFont,
         terminalFontSize: typeof parsed.terminalFontSize === 'number' && Number.isFinite(parsed.terminalFontSize) ? parsed.terminalFontSize : DEFAULT_SETTINGS.terminalFontSize,
         sqlQueryTimeout: SQL_QUERY_TIMEOUTS.includes(parsed.sqlQueryTimeout) ? parsed.sqlQueryTimeout : DEFAULT_SETTINGS.sqlQueryTimeout,

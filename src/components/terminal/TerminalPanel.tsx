@@ -46,8 +46,8 @@ interface Tab {
 // unreadable. Contrast is additionally enforced by minimumContrastRatio.
 function buildTermTheme(accent: string, dark: boolean, ideal = false) {
   // the Ideal style (Indaco / Lavanda) keeps the terminal on its own surfaces
-  const fg = ideal ? (dark ? '#eceaf7' : '#1a1530') : (dark ? '#f0f0f0' : '#111122')
-  const bg = ideal ? (dark ? '#0e0c1a' : '#ffffff') : (dark ? '#0a0a0a' : '#ffffff')
+  const fg = ideal ? (dark ? '#e9e9ec' : '#18181c') : (dark ? '#f0f0f0' : '#111122')
+  const bg = ideal ? (dark ? '#111215' : '#ffffff') : (dark ? '#0a0a0a' : '#ffffff')
   return {
     background: bg,
     foreground: fg,

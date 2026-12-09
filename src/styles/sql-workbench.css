@@ -2,6 +2,8 @@
   --sql-font-ui: var(--app-font, "Segoe UI Variable", "Segoe UI", Arial, sans-serif);
   --sql-radius-panel: 10px;
   --sql-radius-control: 6px;
+  /* one height for the controls on the first row: New connection, collapse, new query tab, query tabs */
+  --sql-control-size: 32px;
   --sql-transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
   font-family: var(--sql-font-ui);
   color: var(--text-primary);
@@ -255,7 +257,7 @@
 }
 
 .sql-primary-button {
-  height: 34px !important;
+  height: var(--sql-control-size) !important;
   padding-inline: 14px !important;
   border: 1px solid color-mix(in srgb, var(--accent-color) 65%, transparent) !important;
   border-radius: 7px !important;
@@ -351,6 +353,7 @@
 
 .sql-query-editor__chrome {
   min-height: 40px !important;
+  align-items: center !important;
   background: var(--bg-secondary) !important;
 }
 
@@ -660,4 +663,15 @@
 
 .sql-files__row:not([data-active="true"]):hover {
   background: var(--bg-hover) !important;
+}
+
+/* the sidebar row (New connection + collapse) shares its centre line with the query tab row:
+   same height as the editor chrome (40px, its bottom border offsets the tile's top one) */
+.sql-sidebar__actions {
+  height: 40px;
+}
+
+.sql-query-tabs,
+.sql-query-action {
+  align-self: stretch;
 }

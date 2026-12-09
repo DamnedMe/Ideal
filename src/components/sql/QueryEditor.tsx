@@ -379,8 +379,8 @@ export function QueryEditor({ connectionId, connectionLabel, activeDatabase, han
       }}>
         <button onClick={() => addTab()} title={t('new query tab')} data-tip-desc={t('open a new query editor tab')} aria-label={t('new query tab')}
           className="sql-query-new"
-          style={{ width: '34px', flexShrink: 0, border: 'none', background: 'var(--accent-color)', color: 'var(--text-inverse)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Plus size={14} strokeWidth={2.6} />
+          style={{ width: 'var(--sql-control-size, 32px)', height: 'var(--sql-control-size, 32px)', alignSelf: 'center', margin: '0 4px', flexShrink: 0, border: 'none', borderRadius: 'var(--radius-md)', background: 'var(--accent-color)', color: 'var(--text-inverse)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Plus size={13} />
         </button>
         <nav className="sql-query-tabs" aria-label={t('Query tabs')} style={{ display: 'flex', flex: 1, overflowX: 'auto', minWidth: 0 }}>
           {tabs.map(tab => (

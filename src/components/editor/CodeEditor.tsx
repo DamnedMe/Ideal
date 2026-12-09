@@ -27,7 +27,7 @@ import {
   PanelLeftClose, PanelLeftOpen, FolderTree, Search,
   ChevronRight, Asterisk, Regex, CaseSensitive, SeparatorHorizontal,
   Play, Hammer, Square, RotateCw, GitCompare,
-  ArrowLeft, ArrowRight, XCircle, AlertTriangle, Eye, Copy, Loader2, Save
+  ArrowLeft, ArrowRight, XCircle, AlertTriangle, Eye, Copy, Loader2, Save, Minus, Plus
 } from '@/components/icons'
 
 type LeftPanel = 'explorer' | 'search' | 'changes'
@@ -1232,199 +1232,96 @@ export function CodeEditor() {
             })}
           </div>
         )}
-        {isMarkdownActive && (
-          <button onClick={() => setMdPreview(p => !p)}
-            title={mdPreview ? t('show source') : t('preview rendered markdown')} data-tip-desc={mdPreview ? t('show the markdown source code') : t('render the markdown preview')}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '4px', padding: '0 8px',
-              background: mdPreview ? 'var(--accent-bg)' : 'transparent',
-              border: 'none', color: mdPreview ? 'var(--accent-color)' : 'var(--text-muted)',
-              cursor: 'pointer', fontSize: 'calc(9px * var(--ui-text-scale, 1))',
-              fontFamily: 'var(--font-mono)', fontWeight: 600, flexShrink: 0
-            }}
-            onMouseEnter={(e) => { if (!mdPreview) e.currentTarget.style.color = 'var(--text-secondary)' }}
-            onMouseLeave={(e) => { if (!mdPreview) e.currentTarget.style.color = 'var(--text-muted)' }}>
-            <Eye size={11} />
-            {mdPreview ? t('source') : t('preview')}
-          </button>
-        )}
-        {rootPath && (
-          <div style={{ display: 'flex', gap: '1px', flexShrink: 0, padding: '0 2px', alignItems: 'center' }}>
-            {projectKind === 'dotnet' && solutionProjects.length > 1 && (
-              <select
-                value={startupProject?.relative ?? ''}
-                onChange={(e) => handleStartupProjectChange(e.target.value)}
-                 title={t('startup project')} data-tip-desc={t('the .NET project used by run; solution build includes every project')}
-                style={{
-                  maxWidth: '140px', padding: '1px 4px', fontSize: 'calc(9px * var(--ui-text-scale, 1))',
-                  fontFamily: 'var(--font-mono)', background: 'var(--bg-input)',
-                  border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)',
-                  color: 'var(--text-secondary)', outline: 'none', boxSizing: 'border-box'
-                }}
-              >
-                {solutionProjects.map(p => (
-                  <option key={p.relative} value={p.relative} title={p.relative}>{p.name}</option>
-                ))}
-              </select>
-            )}
-            {projectKind === 'dotnet' && launchProfiles.length > 0 && (
-              <select
-                value={launchProfile ?? ''}
-                onChange={(e) => handleLaunchProfileChange(e.target.value)}
-                title={t('launch profile')} data-tip-desc={t('the launchSettings.json profile used by run (saved per solution)')}
-                style={{
-                  maxWidth: '140px', padding: '1px 4px', fontSize: 'calc(9px * var(--ui-text-scale, 1))',
-                  fontFamily: 'var(--font-mono)', background: 'var(--bg-input)',
-                  border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)',
-                  color: 'var(--text-secondary)', outline: 'none', boxSizing: 'border-box'
-                }}
-              >
-                {launchProfiles.map(name => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-              </select>
-            )}
-            <button onClick={() => startQuickCmd('build')} disabled={isRunning} title={t('build')} data-tip-desc={t('build the solution or project (dotnet build)')}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '22px', height: '18px', padding: 0,
-                background: 'transparent', border: '1px solid transparent',
-                borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)',
-                cursor: isRunning ? 'not-allowed' : 'pointer',
-                opacity: isRunning ? 0.4 : 1
-              }}
-              onMouseEnter={(e) => { if (!isRunning) e.currentTarget.style.color = 'var(--accent-color)' }}
-              onMouseLeave={(e) => { if (!isRunning) e.currentTarget.style.color = 'var(--text-muted)' }}
-            >
-              <Hammer size={11} />
-            </button>
-            <button onClick={() => startQuickCmd('run')} disabled={isRunning} title={t('run')} data-tip-desc={t('run the startup project with the selected launch profile')}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '22px', height: '18px', padding: 0,
-                background: 'transparent', border: '1px solid transparent',
-                borderRadius: 'var(--radius-sm)', color: 'var(--success-color)',
-                cursor: isRunning ? 'not-allowed' : 'pointer',
-                opacity: isRunning ? 0.4 : 1
-              }}
-              onMouseEnter={(e) => { if (!isRunning) e.currentTarget.style.color = 'var(--accent-color)' }}
-              onMouseLeave={(e) => { if (!isRunning) e.currentTarget.style.color = 'var(--success-color)' }}
-            >
-              <Play size={11} />
-            </button>
-            <button onClick={stopQuickCmd} disabled={!isRunning} title={t('stop')} data-tip-desc={t('stop the running process')}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '22px', height: '18px', padding: 0,
-                background: 'transparent', border: '1px solid transparent',
-                borderRadius: 'var(--radius-sm)', color: 'var(--error-color)',
-                cursor: isRunning ? 'pointer' : 'not-allowed',
-                opacity: isRunning ? 1 : 0.4
-              }}
-              onMouseEnter={(e) => { if (isRunning) e.currentTarget.style.color = 'var(--error-color)' }}
-              onMouseLeave={(e) => { if (isRunning) e.currentTarget.style.color = 'var(--error-color)' }}
-            >
-              <Square size={10} fill="currentColor" />
-            </button>
-            <button onClick={restartQuickCmd} disabled={!isRunning} title={t('restart')} data-tip-desc={t('restart the running process')}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '22px', height: '18px', padding: 0,
-                background: 'transparent', border: '1px solid transparent',
-                borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)',
-                cursor: isRunning ? 'pointer' : 'not-allowed',
-                opacity: isRunning ? 1 : 0.4
-              }}
-              onMouseEnter={(e) => { if (isRunning) e.currentTarget.style.color = 'var(--accent-color)' }}
-              onMouseLeave={(e) => { if (isRunning) e.currentTarget.style.color = 'var(--text-muted)' }}
-            >
-              <RotateCw size={11} />
-            </button>
-          </div>
-        )}
-        {activeFile?.toLowerCase().endsWith('.cs') && roslynStatus !== 'off' && (
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '4px', padding: '0 8px',
-            fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)', flexShrink: 0,
-            color: roslynStatus === 'ready' ? 'var(--success-color)' : 'var(--warning-color)',
-            borderRight: '1px solid var(--border-subtle)'
-          }} title={roslynStatus === 'ready' ? t('C# semantic navigation (Roslyn) active') : t('C# indexing in progress…')} data-tip-desc={t('C# semantic analysis status')}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', display: 'inline-block' }} />
-            {roslynStatus === 'ready' ? 'roslyn' : t('indexing')}
-          </div>
-        )}
-        {activeFile?.toLowerCase().endsWith('.cs') && roslynStatus === 'ready' && (csErrorCount.errors > 0 || csErrorCount.warnings > 0) && (
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '6px', padding: '0 8px',
-            fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)', flexShrink: 0, whiteSpace: 'nowrap',
-            borderRight: '1px solid var(--border-subtle)'
-          }}>
-            {csErrorCount.errors > 0 && (
-              <span style={{ color: 'var(--error-color)', display: 'flex', alignItems: 'center', gap: '3px' }} title={csErrorCount.errors === 1 ? t('1 error') : t('{n} errors', { n: csErrorCount.errors })} data-tip-desc={t('compiler errors in the active file')}>
-                <XCircle size={10} /> {csErrorCount.errors}
+        {/* one toolbar: every control is an .editor-tool (same height, icon size, hover and disabled look) */}
+        <div className="editor-toolbar">
+          {isMarkdownActive && (
+            <>
+              <button className="editor-tool editor-tool--label" data-active={mdPreview || undefined} onClick={() => setMdPreview(p => !p)}
+                title={mdPreview ? t('show source') : t('preview rendered markdown')} data-tip-desc={mdPreview ? t('show the markdown source code') : t('render the markdown preview')}>
+                <Eye size={12} />
+                {mdPreview ? t('source') : t('preview')}
+              </button>
+              <span className="editor-toolbar__sep" />
+            </>
+          )}
+          {rootPath && (
+            <>
+              {projectKind === 'dotnet' && solutionProjects.length > 1 && (
+                <select className="editor-tool-select"
+                  value={startupProject?.relative ?? ''}
+                  onChange={(e) => handleStartupProjectChange(e.target.value)}
+                  title={t('startup project')} data-tip-desc={t('the .NET project used by run; solution build includes every project')}
+                >
+                  {solutionProjects.map(p => (
+                    <option key={p.relative} value={p.relative} title={p.relative}>{p.name}</option>
+                  ))}
+                </select>
+              )}
+              {projectKind === 'dotnet' && launchProfiles.length > 0 && (
+                <select className="editor-tool-select"
+                  value={launchProfile ?? ''}
+                  onChange={(e) => handleLaunchProfileChange(e.target.value)}
+                  title={t('launch profile')} data-tip-desc={t('the launchSettings.json profile used by run (saved per solution)')}
+                >
+                  {launchProfiles.map(name => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+              )}
+              <button className="editor-tool" onClick={() => startQuickCmd('build')} disabled={isRunning} title={t('build')} data-tip-desc={t('build the solution or project (dotnet build)')}>
+                <Hammer size={12} />
+              </button>
+              <button className="editor-tool" data-tone="success" onClick={() => startQuickCmd('run')} disabled={isRunning} title={t('run')} data-tip-desc={t('run the startup project with the selected launch profile')}>
+                <Play size={12} />
+              </button>
+              <button className="editor-tool" data-tone="error" onClick={stopQuickCmd} disabled={!isRunning} title={t('stop')} data-tip-desc={t('stop the running process')}>
+                <Square size={12} />
+              </button>
+              <button className="editor-tool" onClick={restartQuickCmd} disabled={!isRunning} title={t('restart')} data-tip-desc={t('restart the running process')}>
+                <RotateCw size={12} />
+              </button>
+              <span className="editor-toolbar__sep" />
+            </>
+          )}
+          {activeFile?.toLowerCase().endsWith('.cs') && roslynStatus !== 'off' && (
+            <>
+              <span className="editor-tool-chip" style={{ color: roslynStatus === 'ready' ? 'var(--success-color)' : 'var(--warning-color)' }}
+                title={roslynStatus === 'ready' ? t('C# semantic navigation (Roslyn) active') : t('C# indexing in progress…')} data-tip-desc={t('C# semantic analysis status')}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'currentColor', display: 'inline-block' }} />
+                {roslynStatus === 'ready' ? 'roslyn' : t('indexing')}
               </span>
-            )}
-            {csErrorCount.warnings > 0 && (
-              <span style={{ color: 'var(--warning-color)', display: 'flex', alignItems: 'center', gap: '3px' }} title={csErrorCount.warnings === 1 ? t('1 warning') : t('{n} warnings', { n: csErrorCount.warnings })} data-tip-desc={t('compiler warnings in the active file')}>
-                <AlertTriangle size={10} /> {csErrorCount.warnings}
-              </span>
-            )}
-          </div>
-        )}
-        <div style={{ display: 'flex', gap: '1px', flexShrink: 0, padding: '0 2px', borderRight: '1px solid var(--border-subtle)' }}>
-          <button onClick={goBack} disabled={navBackRef.current.length === 0} title={t('back (Ctrl+-)')} data-tip-desc={t('navigate to the previous location (Ctrl+-)')}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: '22px', height: '18px', padding: 0,
-              background: 'transparent', border: '1px solid transparent',
-              borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)',
-              cursor: navBackRef.current.length === 0 ? 'not-allowed' : 'pointer',
-              opacity: navBackRef.current.length === 0 ? 0.4 : 1
-            }}
-            onMouseEnter={(e) => { if (navBackRef.current.length > 0) e.currentTarget.style.color = 'var(--accent-color)' }}
-            onMouseLeave={(e) => { if (navBackRef.current.length > 0) e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <ArrowLeft size={11} />
+              {roslynStatus === 'ready' && csErrorCount.errors > 0 && (
+                <span className="editor-tool-chip" style={{ color: 'var(--error-color)' }} title={csErrorCount.errors === 1 ? t('1 error') : t('{n} errors', { n: csErrorCount.errors })} data-tip-desc={t('compiler errors in the active file')}>
+                  <XCircle size={12} /> {csErrorCount.errors}
+                </span>
+              )}
+              {roslynStatus === 'ready' && csErrorCount.warnings > 0 && (
+                <span className="editor-tool-chip" style={{ color: 'var(--warning-color)' }} title={csErrorCount.warnings === 1 ? t('1 warning') : t('{n} warnings', { n: csErrorCount.warnings })} data-tip-desc={t('compiler warnings in the active file')}>
+                  <AlertTriangle size={12} /> {csErrorCount.warnings}
+                </span>
+              )}
+              <span className="editor-toolbar__sep" />
+            </>
+          )}
+          <button className="editor-tool" onClick={goBack} disabled={navBackRef.current.length === 0} title={t('back (Ctrl+-)')} data-tip-desc={t('navigate to the previous location (Ctrl+-)')}>
+            <ArrowLeft size={12} />
           </button>
-          <button onClick={goForward} disabled={navForwardRef.current.length === 0} title={t('forward (Ctrl+Shift+-)')} data-tip-desc={t('navigate to the next location (Ctrl+Shift+-)')}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: '22px', height: '18px', padding: 0,
-              background: 'transparent', border: '1px solid transparent',
-              borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)',
-              cursor: navForwardRef.current.length === 0 ? 'not-allowed' : 'pointer',
-              opacity: navForwardRef.current.length === 0 ? 0.4 : 1
-            }}
-            onMouseEnter={(e) => { if (navForwardRef.current.length > 0) e.currentTarget.style.color = 'var(--accent-color)' }}
-            onMouseLeave={(e) => { if (navForwardRef.current.length > 0) e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <ArrowRight size={11} />
+          <button className="editor-tool" onClick={goForward} disabled={navForwardRef.current.length === 0} title={t('forward (Ctrl+Shift+-)')} data-tip-desc={t('navigate to the next location (Ctrl+Shift+-)')}>
+            <ArrowRight size={12} />
           </button>
-        </div>
-        {activeFile && (
-          <div style={{ display: 'flex', gap: '1px', flexShrink: 0, padding: '0 2px', borderRight: '1px solid var(--border-subtle)' }}>
-            <button
+          {activeFile && (
+            <button className="editor-tool" data-active={activeFileDirty || undefined}
               onClick={() => saveActiveFileRef.current()}
               disabled={!activeFileDirty}
               title={t('save (Ctrl+S)')}
               data-tip-desc={t('save the active file to disk (Ctrl+S)')}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '22px', height: '18px', padding: 0,
-                background: 'transparent', border: '1px solid transparent',
-                borderRadius: 'var(--radius-sm)',
-                color: activeFileDirty ? 'var(--accent-color)' : 'var(--text-muted)',
-                cursor: activeFileDirty ? 'pointer' : 'not-allowed',
-                opacity: activeFileDirty ? 1 : 0.4
-              }}
-              onMouseEnter={(e) => { if (activeFileDirty) e.currentTarget.style.color = 'var(--accent-color)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = activeFileDirty ? 'var(--accent-color)' : 'var(--text-muted)' }}
             >
-              <Save size={11} />
+              <Save size={12} />
             </button>
-          </div>
-        )}
-        <ZoomControls fontSize={fontSize} onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={zoomReset} />
+          )}
+          <span className="editor-toolbar__sep" />
+          <ZoomControls fontSize={fontSize} onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={zoomReset} />
+        </div>
       </div>
 
       {rootPath && (
@@ -1840,30 +1737,17 @@ export function ZoomControls({ fontSize, onZoomIn, onZoomOut, onReset }: {
   onReset: () => void
 }) {
   const t = useI18n()
-  const btnStyle = {
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    width: '20px', height: '18px', padding: 0,
-    background: 'transparent', border: '1px solid transparent',
-    borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)',
-    cursor: 'pointer', fontFamily: 'var(--font-mono)', fontSize: 'calc(11px * var(--ui-text-scale, 1))',
-    fontWeight: 600, transition: 'color 0.15s ease'
-  }
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: '1px',
-      padding: '3px 6px', flexShrink: 0
-    }}>
-      <button style={btnStyle} onClick={onZoomOut} title={t('zoom out (ctrl+-)')} data-tip-desc={t('decrease the font size (Ctrl+-)')}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}>−</button>
-      <span onClick={onReset} title={t('reset zoom (ctrl+0)')} data-tip-desc={t('reset the font size to default (Ctrl+0)')} style={{
-        fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)',
-        color: 'var(--text-muted)', cursor: 'pointer',
-        minWidth: '28px', textAlign: 'center', userSelect: 'none'
-      }}>{Math.round(fontSize)}px</span>
-      <button style={btnStyle} onClick={onZoomIn} title={t('zoom in (ctrl++)')} data-tip-desc={t('increase the font size (Ctrl++)')}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}>+</button>
+    <div className="editor-zoom">
+      <button className="editor-tool" onClick={onZoomOut} title={t('zoom out (ctrl+-)')} data-tip-desc={t('decrease the font size (Ctrl+-)')}>
+        <Minus size={12} />
+      </button>
+      <button className="editor-tool editor-tool--value" onClick={onReset} title={t('reset zoom (ctrl+0)')} data-tip-desc={t('reset the font size to default (Ctrl+0)')}>
+        {Math.round(fontSize)}px
+      </button>
+      <button className="editor-tool" onClick={onZoomIn} title={t('zoom in (ctrl++)')} data-tip-desc={t('increase the font size (Ctrl++)')}>
+        <Plus size={12} />
+      </button>
     </div>
   )
 }

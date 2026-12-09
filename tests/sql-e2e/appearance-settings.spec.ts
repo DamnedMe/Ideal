@@ -69,3 +69,30 @@ test('appearance settings: the Ideal style switches between Indaco and Lavanda',
   await expect.poll(accent).toBe(classicAccent)
   await page.getByRole('button', { name: 'dark', exact: true }).click()
 })
+
+test('appearance settings: one spacing drives every gap and splitter between the bento tiles', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTitle('settings', { exact: true }).click()
+  await page.getByRole('navigation', { name: 'settings pages' }).getByRole('button', { name: 'Theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-layout', 'bento')
+  const shell = page.locator('[data-bento="shell"]')
+  const spacing = () => shell.evaluate(el => { const s = getComputedStyle(el); return `${s.paddingTop} ${s.rowGap}` })
+  await expect.poll(spacing).toBe('12px 12px')
+
+  const choices = page.getByTestId('bento-gap')
+  for (const [label, px] of [['wide', 18], ['very narrow', 4], ['narrow', 8], ['default spacing', 12]] as const) {
+    await choices.getByRole('button', { name: label, exact: true }).click()
+    await expect.poll(spacing).toBe(`${px}px ${px}px`)
+    // the splitters are the gap too
+    const splitters = page.locator('[data-bento="splitter"][style*="col-resize"]')
+    if (await splitters.count()) await expect.poll(() => splitters.first().evaluate(el => getComputedStyle(el).width)).toBe(`${px}px`)
+  }
+  await choices.getByRole('button', { name: 'wide', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('damnedide_settings') || '{}').bentoGap)).toBe('lg')
+
+  // the classic layout hides the choice (it has no gaps)
+  await page.getByRole('button', { name: 'disabled', exact: true }).click()
+  await expect(page.getByTestId('bento-gap')).toHaveCount(0)
+  await page.getByRole('button', { name: 'enabled', exact: true }).click()
+  await page.getByTestId('bento-gap').getByRole('button', { name: 'default spacing', exact: true }).click()
+})

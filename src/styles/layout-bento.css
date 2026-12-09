@@ -182,5 +182,12 @@ html[data-layout="bento"] .sql-query-tab { align-self: center; height: var(--sql
 html[data-layout="bento"] .sql-query-tab[data-active="true"],
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"][aria-selected="true"] { background: var(--accent-bg) !important; color: var(--accent-color) !important; }
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"] > span[style*="position: absolute"] { display: none; }
+/* Results / Messages row: same build as the editor's tab row (40px, 4px inset, 32px pills on one centre line), no inner box */
+html[data-layout="bento"] .sql-query-output__tabs { align-items: center !important; gap: 2px; padding: 0 4px; border: 0 !important; border-bottom: 1px solid var(--border-subtle) !important; box-sizing: border-box; }
+html[data-layout="bento"] .sql-query-output__tabs.is-collapsed { height: 100% !important; border-bottom: 0 !important; }
+html[data-layout="bento"] .sql-query-output__tabs > [role="tab"] { height: var(--sql-control-size, 32px) !important; margin: 0 !important; border-bottom: 0 !important; }
+html[data-layout="bento"] .sql-query-output__status { height: var(--sql-control-size, 32px); border-radius: 999px; }
+html[data-layout="bento"] [data-testid="sql-output-collapse"] { width: var(--sql-control-size, 32px) !important; height: var(--sql-control-size, 32px); border: 0 !important; border-radius: 999px; }
+html[data-layout="bento"] [data-testid="sql-output-collapse"]:hover { color: var(--accent-color) !important; background: var(--bg-hover) !important; }
 html[data-layout="bento"] .sql-database-row.is-active { box-shadow: var(--b-sel-ring) !important; background: var(--accent-bg) !important; border-radius: var(--b-r-md) !important; }
 html[data-layout="bento"] [data-testid="sql-operation-status"] { margin-top: var(--b-gap) !important; background: var(--b-tile) !important; border: var(--b-tile-border) !important; border-radius: var(--b-r-md); box-shadow: var(--b-shadow); }

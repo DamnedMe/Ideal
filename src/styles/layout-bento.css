@@ -45,9 +45,10 @@ html[data-layout="bento"] [data-bento="divider"] { display: none; }
 /* the panel tabs: a pill dock, the active tab takes the logo gradient (or the primary color) */
 html[data-layout="bento"] [data-bento="tabs"] { align-self: center !important; align-items: center !important; gap: 4px !important; height: 34px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--bg-input); }
 html[data-layout="bento"] [data-bento="tabs"] > button { height: 26px; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; }
-html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] { background: var(--accent-line, var(--accent-color)) !important; color: var(--text-inverse) !important; box-shadow: var(--shadow-sm); }
+html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] { background: transparent !important; color: var(--text-inverse) !important; }
+/* the pill behind the active tab is the title bar's sliding mark (TitleBar): it glides from tab to tab */
+html[data-layout="bento"] [data-bento="tab-mark"] { top: 4px; bottom: 4px !important; height: auto !important; border-radius: 999px; box-shadow: var(--shadow-sm); }
 html[data-layout="bento"] [data-bento="tabs"] > button[aria-current="page"] svg { color: var(--text-inverse) !important; }
-html[data-layout="bento"] [data-bento="tabs"] > button > span[aria-hidden] { display: none; }
 
 html[data-layout="bento"] [data-bento="statusbar"] {
   height: 32px !important; padding: 0 10px !important;

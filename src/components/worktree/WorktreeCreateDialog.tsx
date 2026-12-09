@@ -41,9 +41,11 @@ export function WorktreeCreateDialog({ repoPath, isOpen, onClose, onCreated }: W
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      zIndex: 100
+      zIndex: 100,
+      animation: 'overlayIn var(--motion-base) var(--motion-ease)'
     }}>
       <div style={{
+        animation: 'modalIn var(--motion-base) var(--motion-ease)',
         background: 'var(--bg-primary)',
         border: '1px solid var(--border-color)',
         borderRadius: '8px',

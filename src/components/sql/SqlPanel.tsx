@@ -765,7 +765,7 @@ export function SqlPanel() {
                   </button>
                 ))}
               </div>
-              <div style={{ flex: 1, minHeight: 0, display: sidebarMode === 'database' ? 'flex' : 'none', flexDirection: 'column' }}>
+              <div className="motion-fade" style={{ flex: 1, minHeight: 0, display: sidebarMode === 'database' ? 'flex' : 'none', flexDirection: 'column' }}>
                 <DatabaseExplorer
                   connections={connections}
                   activeConnection={activeConnection}
@@ -790,7 +790,7 @@ export function SqlPanel() {
                 />
               </div>
               {sidebarMode === 'files' && (
-                <div className="sql-surface" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}>
+                <div className="sql-surface motion-fade" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}>
                   <SqlFilesPanel activeFilePath={activeFilePath} onOpenFile={(path) => { void openSqlFile(path) }} />
                 </div>
               )}

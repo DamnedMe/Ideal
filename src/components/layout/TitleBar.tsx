@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Minus, Square, X, Settings, FolderOpen, ChevronDown, ExternalLink, type AppIcon } from '@/components/icons'
 import { useI18n } from '../../i18n'
 
@@ -36,6 +36,27 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
   const noDragRegion = { WebkitAppRegion: 'no-drag' } as React.CSSProperties
   const [tabMenu, setTabMenu] = useState<{ id: string; x: number; y: number } | null>(null)
   const t = useI18n()
+
+  // the active mark is ONE element that slides from tab to tab (underline, or the pill in
+  // the bento dock): measured from the active button, and again when the tabs change size
+  const navRef = useRef<HTMLElement | null>(null)
+  const [mark, setMark] = useState<{ left: number; width: number; slide: boolean } | null>(null)
+  const tabCount = tabs?.length ?? 0
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const measure = () => {
+      const btn = nav.querySelector<HTMLElement>('button[aria-current="page"]')
+      if (!btn) { setMark(null); return }
+      // slides only from a tab to another: the first time (or back from Settings) it fades in place
+      setMark(prev => ({ left: btn.offsetLeft, width: btn.offsetWidth, slide: prev !== null }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(nav)
+    nav.querySelectorAll('button').forEach(b => ro.observe(b))
+    return () => ro.disconnect()
+  }, [activeTab, tabCount])
 
   useEffect(() => {
     if (!tabMenu) return
@@ -100,7 +121,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
       {tabs ? (
         <>
           <div data-bento="divider" style={{ width: '1px', background: 'var(--border-color)', margin: '8px 6px', flexShrink: 0 }} />
-          <nav data-bento="tabs" aria-label={t('panels')} style={{ ...noDragRegion, display: 'flex', alignItems: 'stretch', gap: '2px', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+          <nav ref={navRef} data-bento="tabs" aria-label={t('panels')} style={{ ...noDragRegion, position: 'relative', display: 'flex', alignItems: 'stretch', gap: '2px', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
             {tabs.map(tab => {
               const active = tab.id === activeTab
               return (
@@ -113,7 +134,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
                   style={{
                     display: 'flex', alignItems: 'center', gap: '6px', padding: '0 14px', flexShrink: 0,
                     border: 'none', borderTop: '2px solid transparent',
-                    borderBottom: '2px solid transparent', position: 'relative',
+                    borderBottom: '2px solid transparent', position: 'relative', zIndex: 1,
                     background: 'transparent', cursor: 'pointer', whiteSpace: 'nowrap',
                     color: active ? 'var(--text-primary)' : 'var(--text-muted)',
                     fontFamily: 'var(--font-mono)', fontSize: 'calc(12px * var(--ui-text-scale, 1))',
@@ -124,11 +145,18 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
                 >
                   {tab.icon && <tab.icon size={13} style={{ flexShrink: 0, color: active ? 'var(--accent-color)' : undefined }} />}
                   {tab.label}
-                  {/* the active mark: the primary color, or the logo gradient with the Ideal style */}
-                  {active && <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: '-2px', height: '2px', background: 'var(--accent-line, var(--accent-color))' }} />}
                 </button>
               )
             })}
+            {/* the active mark: the primary color, or the logo gradient with the Ideal style */}
+            {mark && (
+              <span aria-hidden="true" data-bento="tab-mark" className={mark.slide ? undefined : 'motion-appear'} style={{
+                position: 'absolute', left: 0, bottom: 0, height: '2px', zIndex: 0, pointerEvents: 'none',
+                width: `${mark.width}px`, transform: `translateX(${mark.left}px)`,
+                background: 'var(--accent-line, var(--accent-color))',
+                transition: mark.slide ? 'transform var(--motion-base) var(--motion-ease), width var(--motion-base) var(--motion-ease)' : 'none'
+              }} />
+            )}
           </nav>
           {tabMenu && onTabOpenWindow && (
             <>
@@ -138,7 +166,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
                 ...noDragRegion, position: 'fixed', zIndex: 2, top: tabMenu.y + 2,
                 left: Math.max(8, Math.min(tabMenu.x, window.innerWidth - 240)),
                 minWidth: '200px', padding: '4px', background: 'var(--bg-card)', border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', animation: 'menuIn 140ms ease'
+                borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', animation: 'menuIn var(--motion-fast) var(--motion-ease)'
               }}>
                 <button role="menuitem" autoFocus
                   onClick={() => { const id = tabMenu.id; setTabMenu(null); onTabOpenWindow(id) }}

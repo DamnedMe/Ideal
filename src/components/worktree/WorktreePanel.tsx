@@ -723,10 +723,10 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
               </div>
               {/* both tabs stay mounted: the list keeps its filter, the tree its expanded folders */}
               <div style={{ flex: 1, minHeight: 0, background: 'var(--bg-card)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <div style={{ flex: 1, minHeight: 0, display: leftTab === 'changes' ? 'flex' : 'none', flexDirection: 'column' }}>
+                <div className="motion-fade" style={{ flex: 1, minHeight: 0, display: leftTab === 'changes' ? 'flex' : 'none', flexDirection: 'column' }}>
                   {list}
                 </div>
-                <div style={{ flex: 1, minHeight: 0, display: leftTab === 'files' ? 'flex' : 'none', flexDirection: 'column', overflow: 'hidden' }}>
+                <div className="motion-fade" style={{ flex: 1, minHeight: 0, display: leftTab === 'files' ? 'flex' : 'none', flexDirection: 'column', overflow: 'hidden' }}>
                   <FileFilterBar value={fileFilter} onChange={setFileFilter} mode={filterMode} onModeChange={setFilterMode} caseSensitive={filterCaseSensitive} onCaseToggle={() => setFilterCaseSensitive(!filterCaseSensitive)} spaceSensitive={filterSpaceSensitive} onSpaceToggle={() => setFilterSpaceSensitive(!filterSpaceSensitive)} />
                   <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                     <FileTree rootPath={entry.path} onFileSelect={(f) => { setBaseDiffPath(null); changesHandleRef.current?.openFile(f) }} selectedFile={explorerSelectedFile} filter={filter} />
@@ -791,7 +791,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
               position: 'fixed', left: Math.min(stripMenu.x, window.innerWidth - 190), top: stripMenu.y, zIndex: 200,
               background: 'var(--bg-card)', border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-md)', padding: '4px 0', minWidth: '180px',
-              boxShadow: 'var(--shadow-lg)', animation: 'fadeIn 0.1s ease'
+              boxShadow: 'var(--shadow-lg)', animation: 'fadeIn var(--motion-fast) var(--motion-ease)'
             }}>
               {hiddenPaths.has(entry.path) ? (
                 <>

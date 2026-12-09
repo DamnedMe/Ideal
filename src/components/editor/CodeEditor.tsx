@@ -1726,7 +1726,7 @@ function EditorContextMenu({ x, y, lineNumber, symbol, onGoDefinition, onGoImple
 
   return (
     <div ref={menuRef} data-role="editor-ctx-menu" style={{
-      position: 'fixed', left: x, top: y, zIndex: 10001,
+      position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: x, top: y, zIndex: 10001,
       background: 'var(--bg-card)', border: '1px solid var(--border-color)',
       borderRadius: 'var(--radius-md)', boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
       padding: '4px 0', minWidth: '200px', display: 'flex', flexDirection: 'column'

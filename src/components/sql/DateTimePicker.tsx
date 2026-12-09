@@ -115,7 +115,7 @@ export function DateTimePicker({ value, onChange, onClose, allowNull, x, y }: Da
         position: 'fixed', left, top, zIndex: 400, width: '270px',
         background: 'var(--bg-card)', border: '1px solid var(--accent-color)',
         borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)',
-        fontFamily: 'var(--font-mono)', animation: 'menuIn 140ms ease', userSelect: 'none'
+        fontFamily: 'var(--font-mono)', animation: 'menuIn var(--motion-fast) var(--motion-ease)', userSelect: 'none'
       }}
     >
       {/* header: month navigation */}

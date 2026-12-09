@@ -22,7 +22,7 @@ export function RecentConnectionsMenu({ connections, recent, onNew, onOpenRecent
         position: 'fixed', left: Math.min(anchor.x, window.innerWidth - 320), top: anchor.y, zIndex: 300,
         width: '300px', background: 'var(--bg-card)', border: '1px solid var(--border-color)',
         borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
-        fontFamily: 'var(--font-mono)', animation: 'menuIn 140ms ease'
+        fontFamily: 'var(--font-mono)', animation: 'menuIn var(--motion-fast) var(--motion-ease)'
       }}>
         <div style={{
           padding: '7px 12px', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', fontWeight: 700, textTransform: 'uppercase',

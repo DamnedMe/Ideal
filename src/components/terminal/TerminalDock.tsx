@@ -3,6 +3,7 @@ import { TerminalPanel } from './TerminalPanel'
 import { AiChatPanel } from './AiChatPanel'
 import { useTerminalStore } from '../../store'
 import { useI18n } from '../../i18n'
+import { usePresence } from '../../utils/motion'
 
 // Bottom dock: rendered INSIDE a panel's content, below its own internal sections
 // (changes inspector, file viewer, ...). It shows EITHER the terminal or the AI chat
@@ -15,7 +16,9 @@ export function TerminalDock({ repoPath }: { repoPath?: string | null }) {
   const setOpen = useTerminalStore(s => s.setOpen)
   const setHeight = useTerminalStore(s => s.setHeight)
 
-  if (!open) return null
+  // slides up when opened and back down when minimized (styles/motion.css)
+  const { mounted, leaving } = usePresence(open)
+  if (!mounted) return null
 
   const startResize = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -35,7 +38,7 @@ export function TerminalDock({ repoPath }: { repoPath?: string | null }) {
   const isAi = mode === 'ai'
 
   return (
-    <div style={{
+    <div className={leaving ? 'motion-dock-out' : 'motion-dock-in'} style={{
       display: 'flex', flexDirection: 'column', flexShrink: 0,
       background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)',
       marginTop: '6px'

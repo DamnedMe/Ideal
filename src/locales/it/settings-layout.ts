@@ -393,5 +393,10 @@ export const IT: Record<string, string> = {
   'bento layout': 'layout bento',
   'rounded tiles with the same spacing in every section (IDE and eco_). Off: the classic flush layout': 'tessere arrotondate con lo stesso spazio in tutte le sezioni (IDE ed eco_). Disattivato: il layout classico a filo',
   'disabled': 'disattivo',
-  'enabled': 'attivo'
+  'enabled': 'attivo',
+  'animations': 'animazioni',
+  'panel and tab changes, side panels opening and closing, menus and dialogs. Off also when the system asks for reduced motion': 'cambi di pannello e di scheda, pannelli laterali che si aprono e chiudono, menu e finestre. Spente anche quando il sistema chiede movimento ridotto',
+  'off': 'spente',
+  'subtle': 'sobrie',
+  'smooth': 'fluide'
 }

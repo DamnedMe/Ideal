@@ -114,9 +114,9 @@ export function SqlQueryOutput({ execution, messages, running, selected, onSelec
       </div>
 
       {collapsed ? null : selected === 'results' ? (
-        <div role="tabpanel" aria-label={t('Results')} style={{ flex: 1, minHeight: 0, display: 'flex' }}>{children}</div>
+        <div role="tabpanel" aria-label={t('Results')} className="motion-fade" style={{ flex: 1, minHeight: 0, display: 'flex' }}>{children}</div>
       ) : (
-        <div role="tabpanel" aria-label={t('Messages')} style={{
+        <div role="tabpanel" aria-label={t('Messages')} className="motion-fade" style={{
           flex: 1, minHeight: 0, overflow: 'auto', padding: '10px 12px',
           background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '0 0 var(--radius-md) var(--radius-md)',
           fontFamily: 'var(--font-mono)', fontSize: 'calc(10px * var(--ui-text-scale, 1))', lineHeight: 1.65

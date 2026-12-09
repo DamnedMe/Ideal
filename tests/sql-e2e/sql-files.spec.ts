@@ -12,8 +12,8 @@ test('new connection and the sidebar toggle sit at the top of the left column', 
   const actions = page.locator('.sql-sidebar__actions')
   await expect(actions.getByLabel('Connection', { exact: true })).toBeVisible()
   await actions.getByLabel('collapse connections').click()
-  // collapsed: the toggle moves next to the page title, so the sidebar can come back
-  await page.locator('.sql-page-title').getByLabel('show connections').click()
+  // collapsed: the toggle moves to the start of the query tab row, so the sidebar can come back
+  await page.locator('.sql-query-editor__chrome').getByLabel('show connections').click()
   await expect(actions.getByLabel('Connection', { exact: true })).toBeVisible()
 })
 

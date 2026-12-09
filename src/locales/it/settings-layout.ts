@@ -393,5 +393,11 @@ export const IT: Record<string, string> = {
   'bento layout': 'layout bento',
   'rounded tiles with the same spacing in every section (IDE and eco_). Off: the classic flush layout': 'tessere arrotondate con lo stesso spazio in tutte le sezioni (IDE ed eco_). Disattivato: il layout classico a filo',
   'disabled': 'disattivo',
-  'enabled': 'attivo'
+  'enabled': 'attivo',
+  'spacing between tiles': 'spazio tra le card',
+  'one size for every gap and splitter between the tiles, in every theme (IDE and eco_)': 'una sola misura per tutti gli spazi e i divisori tra le card, in ogni tema (IDE ed eco_)',
+  'very narrow': 'molto stretto',
+  'narrow': 'stretto',
+  'default spacing': 'default',
+  'wide': 'largo'
 }

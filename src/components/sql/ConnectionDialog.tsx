@@ -199,7 +199,7 @@ export function ConnectionDialog({ initial, recent, onClose, onTest, onListDatab
                 </button>
               </div>
               {showHistory && (
-                <div style={{ marginTop: '4px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', animation: 'menuIn 140ms ease' }}>
+                <div style={{ marginTop: '4px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', animation: 'menuIn var(--motion-fast) var(--motion-ease)' }}>
                   {history.length === 0 && (
                     <div style={{ padding: '8px 10px', fontSize: 'calc(10px * var(--ui-text-scale, 1))', color: 'var(--text-muted)' }}>{t('no recent connections')}</div>
                   )}

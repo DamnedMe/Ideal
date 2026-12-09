@@ -165,11 +165,11 @@ export function MergeTool({ repoPath, filePath, onClose, onResolved }: MergeTool
 
   return (
     <div style={{
-      position: 'fixed', inset: 0, background: 'var(--bg-overlay)',
+      position: 'fixed', inset: 0, background: 'var(--bg-overlay)', animation: 'overlayIn var(--motion-base) var(--motion-ease)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 300, backdropFilter: 'blur(2px)'
     }}>
-      <div style={{
+      <div style={{ animation: 'modalIn var(--motion-base) var(--motion-ease)',
         width: '96%', height: '94%', display: 'flex', flexDirection: 'column',
         background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
         borderRadius: 'var(--radius-lg)', overflow: 'hidden',

@@ -579,6 +579,8 @@ export function effectiveThemeColors(s: Pick<AppSettings, 'themeStyle' | 'themeC
   return s.themeStyle === 'ideal' ? { dark: IDEAL_DARK_COLORS, light: IDEAL_LIGHT_COLORS } : s.themeColors
 }
 
+export type MotionLevel = 'off' | 'subtle' | 'smooth'
+
 export interface AppSettings {
   theme: 'dark' | 'light'
   // Settings › Theme › style: the classic palette or the brand one (Indaco / Lavanda)
@@ -586,6 +588,9 @@ export interface AppSettings {
   // Settings › Theme › Layout: 'bento' = rounded tiles with even gaps on every panel (eco_ follows);
   // 'classic' = the flush layout. Independent of the theme: only shape and spacing change
   layout: 'classic' | 'bento'
+  // Settings › Theme › Layout › animations (styles/motion.css): 'smooth' = view changes slide and
+  // fade, panels glide; 'subtle' = shorter and with less travel; 'off' = nothing moves
+  motion: MotionLevel
   // Settings › Theme › Layout › spacing: the one gap between bento tiles (splitters included), eco_ follows
   bentoGap: BentoGap
   fontSize: number
@@ -658,6 +663,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   themeStyle: 'classic',
   layout: 'bento',
+  motion: 'smooth',
   bentoGap: 'default',
   fontSize: 20,
   terminalFontSize: 12,
@@ -704,6 +710,7 @@ function loadSettings(): AppSettings {
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         themeStyle: parsed.themeStyle === 'ideal' ? 'ideal' : 'classic',
         layout: parsed.layout === 'classic' ? 'classic' : 'bento',
+        motion: parsed.motion === 'off' || parsed.motion === 'subtle' ? parsed.motion : 'smooth',
         bentoGap: parsed.bentoGap in BENTO_GAP_PX ? parsed.bentoGap : DEFAULT_SETTINGS.bentoGap,
         appFont: typeof parsed.appFont === 'string' && parsed.appFont.trim() ? parsed.appFont.trim() : DEFAULT_SETTINGS.appFont,
         terminalFontSize: typeof parsed.terminalFontSize === 'number' && Number.isFinite(parsed.terminalFontSize) ? parsed.terminalFontSize : DEFAULT_SETTINGS.terminalFontSize,

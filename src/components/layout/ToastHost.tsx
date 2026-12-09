@@ -22,7 +22,7 @@ export function ToastHost() {
             background: 'var(--bg-card)', border: `1px solid ${color}`,
             borderRadius: 'var(--radius-md)', padding: '10px 12px',
             boxShadow: 'var(--shadow-lg)', fontFamily: 'var(--font-mono)',
-            animation: 'fadeIn 0.15s ease'
+            animation: 'fadeIn var(--motion-fast) var(--motion-ease)'
           }}>
             <Icon size={14} style={{ color, flexShrink: 0, marginTop: '1px' }} />
             <span style={{ flex: 1, fontSize: 'calc(11px * var(--ui-text-scale, 1))', color: 'var(--text-primary)', lineHeight: 1.4 }}>{toast.message}</span>

@@ -139,6 +139,8 @@ html[data-layout="bento"] .sql-object-explorer__search { background: transparent
 html[data-layout="bento"] .sql-query-editor__chrome { border-bottom: 1px solid var(--border-subtle) !important; }
 html[data-layout="bento"] .sql-query-editor__canvas { background: transparent; }
 html[data-layout="bento"] .sql-primary-button,
+html[data-layout="bento"] .sql-icon-button,
+html[data-layout="bento"] .sql-query-new,
 html[data-layout="bento"] .sql-run-button,
 html[data-layout="bento"] .sql-sidebar__switch,
 html[data-layout="bento"] .sql-sidebar__switch > button,
@@ -147,6 +149,7 @@ html[data-layout="bento"] .sql-object-explorer__tree [role="button"] { border-ra
 /* query tabs and Results / Messages: pills, the active one tinted */
 html[data-layout="bento"] .sql-query-tab,
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"] { border-bottom-color: transparent !important; border-radius: 999px !important; margin: 4px 2px; }
+html[data-layout="bento"] .sql-query-tab { align-self: center; height: var(--sql-control-size, 32px); margin: 0 2px; }
 html[data-layout="bento"] .sql-query-tab[data-active="true"],
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"][aria-selected="true"] { background: var(--accent-bg) !important; color: var(--accent-color) !important; }
 html[data-layout="bento"] .sql-query-output__tabs [role="tab"] > span[style*="position: absolute"] { display: none; }

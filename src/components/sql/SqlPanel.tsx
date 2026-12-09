@@ -682,7 +682,7 @@ export function SqlPanel() {
       className="sql-icon-button"
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        width: '30px', height: '30px', background: 'var(--bg-card)',
+        width: 'var(--sql-control-size, 32px)', height: 'var(--sql-control-size, 32px)', background: 'var(--bg-card)',
         border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
         color: 'var(--text-secondary)', cursor: 'pointer'
       }}>
@@ -699,7 +699,7 @@ export function SqlPanel() {
       className="sql-primary-button"
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', flex: 1, minWidth: 0,
-        padding: '5px 10px', height: '30px',
+        padding: '5px 10px', height: 'var(--sql-control-size, 32px)',
         background: 'var(--accent-color)', color: 'var(--text-inverse)',
         border: 'none', borderRadius: 'var(--radius-md)',
         cursor: 'pointer', fontSize: 'calc(11px * var(--ui-text-scale, 1))', fontWeight: 600,
@@ -742,7 +742,7 @@ export function SqlPanel() {
         <div className="sql-workbench__main" style={{ flex: 1, minHeight: 0 }}>
           <ResizableSplitter bento={false} direction="horizontal" defaultSize={250} minSize={190} maxSize={390} collapsed={sidebarCollapsed} reverse={sidebarRight}>
             <div className="sql-sidebar" style={{ display: 'flex', flexDirection: 'column', gap: '6px', height: '100%', minHeight: 0 }}>
-              <div className="sql-sidebar__actions" style={{ display: 'flex', gap: '6px', flexShrink: 0, flexDirection: sidebarRight ? 'row-reverse' : 'row' }}>
+              <div className="sql-sidebar__actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0, flexDirection: sidebarRight ? 'row-reverse' : 'row' }}>
                 {newConnectionButton}
                 {sidebarToggle}
               </div>

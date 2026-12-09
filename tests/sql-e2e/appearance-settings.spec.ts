@@ -52,14 +52,14 @@ test('appearance settings: the Ideal style switches between Indaco and Lavanda',
 
   await page.getByRole('button', { name: 'Ideal', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ideal')
-  await expect.poll(accent).toBe('#a78bfa')
-  await expect.poll(bg).toBe('#0b0a14')
+  await expect.poll(accent).toBe('#8f91f8')
+  await expect.poll(bg).toBe('#0d0e10')
   // the primary color picker is replaced by the brand color
   await expect(page.locator('input[type="color"]')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'light', exact: true }).click()
   await expect.poll(accent).toBe('#4f46e5')
-  await expect.poll(bg).toBe('#fbfaff')
+  await expect.poll(bg).toBe('#f8f8f9')
 
   // the choice survives a restart
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('damnedide_settings') || '{}').themeStyle)).toBe('ideal')

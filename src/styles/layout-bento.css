@@ -121,6 +121,9 @@ html[data-layout="bento"] [data-bento="tabbar"] > button,
 html[data-layout="bento"] [data-bento="tabbar"] [data-bento-sel],
 html[data-layout="bento"] [data-bento="tabbar"] > div > div[title] { height: 28px; box-sizing: border-box; border-right-color: transparent !important; padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px !important; }
 
+html[data-layout="bento"] .editor-tool,
+html[data-layout="bento"] .editor-tool-select { border-radius: 999px !important; }
+
 /* ── Settings ──────────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="settings-nav"],
 html[data-layout="bento"] [data-bento="settings-body"] {

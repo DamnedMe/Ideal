@@ -1,0 +1,135 @@
+/*
+ * Motion: one set of durations and curves for every animation of the IDE
+ * (Settings › Theme › Layout › animations, html[data-motion] set in App.tsx).
+ *
+ *   smooth (default)   view changes slide + fade, panels glide open/closed, menus pop
+ *   subtle             same moves, shorter and with less travel
+ *   off                no animation at all (also what prefers-reduced-motion gives)
+ *
+ * Classes for the components (inline styles cannot hold keyframes):
+ *   .motion-view       a panel / page that replaces another (App, Settings); --motion-dir -1 | 0 | 1
+ *                      says where it comes from (left, below, right)
+ *   .motion-fade       a section that appears in place (inner tabs, detail views, docks)
+ *   .motion-pop        a menu or popover that opens from its anchor
+ *   .motion-appear     opacity only (an element placed with an inline transform)
+ *
+ * Every animation only uses opacity and transform and never stays applied once finished
+ * (no fill mode), so a position:fixed menu inside an animated view is placed normally.
+ */
+
+:root {
+  --motion-fast: 140ms;   /* hover, press, menus */
+  --motion-base: 200ms;   /* panels opening/closing, sliding marks */
+  --motion-slow: 240ms;   /* whole views */
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);       /* ease-out (quint): fast start, soft landing */
+  --motion-ease-inout: cubic-bezier(0.65, 0, 0.35, 1); /* for things that move both ways */
+  --motion-shift: 10px;   /* how far a view travels */
+  --motion-rise: 6px;     /* how far a section rises */
+  --motion-scale: 0.97;   /* where a menu starts */
+}
+
+html[data-motion="subtle"] {
+  --motion-fast: 100ms;
+  --motion-base: 150ms;
+  --motion-slow: 170ms;
+  --motion-shift: 4px;
+  --motion-rise: 3px;
+  --motion-scale: 0.99;
+}
+
+/* the panel that replaces another one: from the side of the tab it comes from */
+.motion-view {
+  animation: motionViewIn var(--motion-slow) var(--motion-ease);
+}
+@keyframes motionViewIn {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--motion-dir, 0) * var(--motion-shift)), calc((1 - var(--motion-dir, 0) * var(--motion-dir, 0)) * var(--motion-rise)), 0);
+  }
+  to { opacity: 1; transform: none; }
+}
+
+.motion-fade {
+  animation: motionFadeIn var(--motion-base) var(--motion-ease);
+}
+@keyframes motionFadeIn {
+  from { opacity: 0; transform: translate3d(0, var(--motion-rise), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.motion-pop {
+  transform-origin: top left;
+  animation: motionPopIn var(--motion-fast) var(--motion-ease);
+}
+@keyframes motionPopIn {
+  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(var(--motion-scale)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* only fades (for things placed with an inline transform, e.g. the title bar's tab mark) */
+.motion-appear { animation: overlayIn var(--motion-base) var(--motion-ease); }
+
+/* the bottom dock (terminal / AI): slides up from the status bar, and back down */
+.motion-dock-in { animation: motionDockIn var(--motion-base) var(--motion-ease); }
+.motion-dock-out { animation: motionDockOut var(--motion-fast) var(--motion-ease-inout) forwards; pointer-events: none; }
+@keyframes motionDockIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motionDockOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(0, 16px, 0); }
+}
+
+/* a splitter pane gliding open/closed (ResizableSplitter): its content keeps its size and is clipped */
+[data-motion-pane="h"] > * { flex-shrink: 0; width: var(--motion-pane-size); min-width: var(--motion-pane-size); }
+[data-motion-pane="v"] > * { flex-shrink: 0; height: var(--motion-pane-size); min-height: var(--motion-pane-size); }
+
+/* hover and selection changes fade instead of snapping (inline transitions still win) */
+:where(button, [role="tab"], [role="menuitem"], [role="option"], [role="treeitem"]):not(.monaco-editor *, .xterm *) {
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, opacity var(--motion-fast) ease;
+}
+
+/* the shared keyframes used by inline styles (menus, toasts, dialogs) follow the same curve */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate3d(0, -3px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(var(--motion-scale)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menuIn {
+  from { opacity: 0; transform: translate3d(0, -4px, 0) scale(var(--motion-scale)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* theme, palette and layout changes cross-fade the whole window (View Transitions, App.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--motion-ease-inout);
+}
+
+/* off: nothing moves (loading spinners keep turning). Reduced motion: see global.css */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after { transition-duration: 0.01ms !important; }
+html[data-motion="off"] :is(.motion-view, .motion-fade, .motion-appear, .motion-pop, .motion-dock-in, .motion-dock-out),
+html[data-motion="off"] [style*="menuIn"],
+html[data-motion="off"] [style*="fadeIn"],
+html[data-motion="off"] [style*="modalIn"],
+html[data-motion="off"] [style*="overlayIn"] { animation: none !important; }
+html[data-motion="off"]::view-transition-group(*),
+html[data-motion="off"]::view-transition-old(*),
+html[data-motion="off"]::view-transition-new(*) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

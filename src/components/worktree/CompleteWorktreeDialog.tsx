@@ -288,11 +288,11 @@ export function CompleteWorktreeDialog({ worktreePath, branch, repoPath, basePat
 
   return (
     <div style={{
-      position: 'fixed', inset: 0, background: 'var(--bg-overlay)',
+      position: 'fixed', inset: 0, background: 'var(--bg-overlay)', animation: 'overlayIn var(--motion-base) var(--motion-ease)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 100, backdropFilter: 'blur(2px)'
     }}>
-      <div style={{
+      <div style={{ animation: 'modalIn var(--motion-base) var(--motion-ease)',
         background: 'var(--bg-primary)', border: '1px solid var(--border-color)',
         borderRadius: 'var(--radius-lg)', width: '520px', maxHeight: '90vh',
         padding: '22px', fontFamily: 'var(--font-mono)', overflow: 'auto'

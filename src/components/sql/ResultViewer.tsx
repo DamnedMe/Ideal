@@ -464,7 +464,7 @@ function GridFilterDialog({ column, dataType, x, y, initial, onApply, onClose }:
       : [['eq', t('equals')], ['neq', t('not equal')], ['contains', t('contains')], ['startsWith', t('starts with')], ['isNull', t('is NULL')], ['isNotNull', t('is not NULL')]]
   return (
     <div role="dialog" aria-label={t('filter {column}', { column })} style={{
-      position: 'fixed', left: Math.min(x, window.innerWidth - 270), top: Math.min(y, window.innerHeight - 215), zIndex: 180,
+      position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: Math.min(x, window.innerWidth - 270), top: Math.min(y, window.innerHeight - 215), zIndex: 180,
       width: 255, padding: 10, background: 'var(--bg-card)', border: '1px solid var(--border-color)',
       borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', fontFamily: 'var(--font-mono)'
     }} onKeyDown={event => { if (event.key === 'Escape') onClose() }}>
@@ -1100,7 +1100,7 @@ export function ResultViewer({ execution, onJoinRequest, onFilterRequest, onClea
           <>
             <div style={{ position: 'fixed', inset: 0, zIndex: 998 }} onClick={() => setMultiExport(null)} />
             <div role="menu" aria-label={t('export several result sets')} style={{
-              position: 'fixed', left: Math.min(multiExport.x, window.innerWidth - 290), top: multiExport.y, zIndex: 999,
+              position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: Math.min(multiExport.x, window.innerWidth - 290), top: multiExport.y, zIndex: 999,
               background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)',
               boxShadow: 'var(--shadow-lg)', padding: '4px 0', minWidth: '270px', maxHeight: '70vh', overflow: 'auto', fontFamily: 'var(--font-mono)'
             }}>
@@ -1184,7 +1184,7 @@ export function ResultViewer({ execution, onJoinRequest, onFilterRequest, onClea
           maxHeight: 'calc(100vh - 16px)', overflowY: 'auto',
           zIndex: 200, background: 'var(--bg-card)', border: '1px solid var(--border-color)',
           borderRadius: 'var(--radius-md)', padding: '4px 0', minWidth: '230px',
-          boxShadow: 'var(--shadow-lg)', animation: 'menuIn 140ms ease', fontFamily: 'var(--font-mono)'
+          boxShadow: 'var(--shadow-lg)', animation: 'menuIn var(--motion-fast) var(--motion-ease)', fontFamily: 'var(--font-mono)'
         }}>
           <div style={{
             padding: '5px 12px', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', color: 'var(--text-muted)',
@@ -1360,7 +1360,7 @@ export function ResultViewer({ execution, onJoinRequest, onFilterRequest, onClea
             <>
               <div style={{ position: 'fixed', inset: 0, zIndex: 998 }} onClick={() => setExportMenu(null)} />
               <div role="menu" aria-label={t('export format')} style={{
-                position: 'fixed', left: Math.min(exportMenu.x, window.innerWidth - 200), top: exportMenu.y, zIndex: 999,
+                position: 'fixed', animation: 'menuIn var(--motion-fast) var(--motion-ease)', left: Math.min(exportMenu.x, window.innerWidth - 200), top: exportMenu.y, zIndex: 999,
                 background: 'var(--bg-card)', border: '1px solid var(--border-color)',
                 borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', padding: '4px 0', minWidth: '180px'
               }}>
@@ -1651,11 +1651,11 @@ export function ResultViewer({ execution, onJoinRequest, onFilterRequest, onClea
           aria-label={t('review insert')}
           onMouseDown={(e) => { if (e.target === e.currentTarget && !inserting) setInsertPreview(null) }}
           style={{
-            position: 'fixed', inset: 0, background: 'var(--bg-overlay)', zIndex: 350,
+            position: 'fixed', inset: 0, background: 'var(--bg-overlay)', animation: 'overlayIn var(--motion-base) var(--motion-ease)', zIndex: 350,
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px'
           }}
         >
-          <div style={{
+          <div style={{ animation: 'modalIn var(--motion-base) var(--motion-ease)',
             width: '620px', maxWidth: '94vw', maxHeight: '80vh', display: 'flex', flexDirection: 'column',
             background: 'var(--bg-primary)', border: '1px solid var(--accent-color)',
             borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)', fontFamily: 'var(--font-mono)', overflow: 'hidden'

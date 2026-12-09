@@ -171,7 +171,7 @@ export function TooltipHost() {
       border: '1px solid var(--accent-color)',
       borderRadius: 'var(--radius-sm)', padding: '6px 10px',
       boxShadow: 'var(--shadow-lg)', fontFamily: 'var(--font-mono)',
-      animation: 'menuIn 0.12s ease'
+      animation: 'menuIn var(--motion-fast) var(--motion-ease)'
     }}>
       <div style={{ fontSize: 'calc(11px * var(--ui-text-scale, 1))', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.4 }}>
         {tip.text}

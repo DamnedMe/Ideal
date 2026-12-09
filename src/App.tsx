@@ -21,11 +21,15 @@ import { useI18n, tr } from './i18n'
 import { hexToRgba } from './utils/color'
 import { basenameOf } from './utils/paths'
 import { appFontStack, ensureFontLoaded, uiTextScale } from './utils/fonts'
+import { withViewTransition } from './utils/motion'
 import { defineThemes, THEME_DARK, THEME_LIGHT } from './components/editor/monaco-theme'
 import './styles/themes/dark.css'
 import './styles/themes/light.css'
 import './styles/themes/ideal.css'
 import './styles/layout-bento.css'
+
+// order of the title-bar tabs: a new panel slides in from the side of its tab (Settings sits left of them)
+const PANEL_ORDER: PanelId[] = ['settings', 'worktree', 'editor', 'sql', 'git', 'ado', 'release', 'terminal']
 
 type PanelId = 'worktree' | 'git' | 'ado' | 'release' | 'sql' | 'editor' | 'terminal' | 'settings'
 
@@ -50,6 +54,7 @@ export default function App() {
   const settingsTheme = useSettingsStore(s => s.settings.theme)
   const themeStyle = useSettingsStore(s => s.settings.themeStyle)
   const layout = useSettingsStore(s => s.settings.layout)
+  const motion = useSettingsStore(s => s.settings.motion)
   const editorColors = useSettingsStore(s => effectiveThemeColors(s.settings)[s.settings.theme])
   // the user's primary color, or the brand one with the Ideal style
   const accentColor = useSettingsStore(s => effectiveAccent(s.settings))
@@ -93,6 +98,11 @@ export default function App() {
     if (layout === 'bento') document.documentElement.setAttribute('data-layout', 'bento')
     else document.documentElement.removeAttribute('data-layout')
   }, [layout])
+
+  // Settings › Theme › Layout › animations: durations and the «off» switch in styles/motion.css
+  useEffect(() => {
+    document.documentElement.setAttribute('data-motion', motion)
+  }, [motion])
 
   // The editor must follow an explicitly selected worktree, while keeping the
   // repository folder when the user only changes panels or settings.
@@ -319,8 +329,18 @@ export default function App() {
   const toggleTheme = () => {
     // the settings store drives data-theme (and syncs the editors), so the
     // status-bar toggle must write there, not only to the UI store
-    updateSettings({ theme: settingsTheme === 'dark' ? 'light' : 'dark' })
+    // the whole window cross-fades into the other theme
+    withViewTransition(() => updateSettings({ theme: settingsTheme === 'dark' ? 'light' : 'dark' }))
   }
+
+  // where the new panel comes from: -1 from the left, 1 from the right (styles/motion.css)
+  const prevPanelRef = useRef(activePanel)
+  const panelDir = useMemo(() => {
+    const from = PANEL_ORDER.indexOf(prevPanelRef.current)
+    const to = PANEL_ORDER.indexOf(activePanel)
+    return from === to ? 0 : to > from ? 1 : -1
+  }, [activePanel])
+  useEffect(() => { prevPanelRef.current = activePanel }, [activePanel])
 
   // Remember the last active panel at startup.
   useEffect(() => {
@@ -420,7 +440,9 @@ export default function App() {
         statusBar={null}
         contentPadding="6px 8px"
       >
-        {renderPanel(activePanel === 'settings' ? 'settings' : detachedPanel)}
+        <div key={activePanel === 'settings' ? 'settings' : detachedPanel} className="motion-view" style={{ flex: 1, minHeight: 0 }}>
+          {renderPanel(activePanel === 'settings' ? 'settings' : detachedPanel)}
+        </div>
         <ToastHost />
         <TooltipHost />
       </AppShell>
@@ -458,7 +480,8 @@ export default function App() {
         />
       }
     >
-      <div style={{ flex: 1, minHeight: 0 }}>
+      {/* keyed: each panel change replays the entrance (the panels remount anyway) */}
+      <div key={activePanel} className="motion-view" style={{ flex: 1, minHeight: 0, ['--motion-dir' as string]: panelDir }}>
         {renderPanel(activePanel)}
       </div>
       <ToastHost />

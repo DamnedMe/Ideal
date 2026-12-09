@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, Columns2, Images, LayoutGrid, Moon, Palette, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
+import { ArrowLeft, ArrowRight, Ban, ChevronRight, Columns2, Images, LayoutGrid, Moon, MousePointer2, Palette, Play, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
 import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS, IDEAL_ACCENT } from '../../../store'
 import type { SettingsPageId, ThemeColorConfig } from '../../../store'
 import { relativeLuminance } from '../../../utils/color'
 import { APP_FONT_CHOICES, DEFAULT_APP_FONT } from '../../../utils/fonts'
 import { useI18n } from '../../../i18n'
+import { withViewTransition } from '../../../utils/motion'
 import { Btn, Card, CardBody, ColorInput, RangeInput, Row, SelectInput, ThemeBtn, inputStyle, px } from '../ui'
 
 // ─── Tema: dark/light, primary color, the saved "standard theme" ───
@@ -34,16 +35,16 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
       <Card>
         <Row icon={<Sparkles size={13} />} label={t('style')} hint={t('Classic: the usual colors, customizable. Ideal: the logo colors, Indaco when dark and Lavanda when light (eco_ follows)')}>
           <div style={{ display: 'flex', gap: '4px' }}>
-            <ThemeBtn icon={<Palette size={11} />} label={t('classic')} active={!ideal} onClick={() => updateSettings({ themeStyle: 'classic' })} />
-            <ThemeBtn icon={<Sparkles size={11} />} label="Ideal" active={ideal} onClick={() => updateSettings({ themeStyle: 'ideal' })} />
+            <ThemeBtn icon={<Palette size={11} />} label={t('classic')} active={!ideal} onClick={() => withViewTransition(() => updateSettings({ themeStyle: 'classic' }))} />
+            <ThemeBtn icon={<Sparkles size={11} />} label="Ideal" active={ideal} onClick={() => withViewTransition(() => updateSettings({ themeStyle: 'ideal' }))} />
           </div>
         </Row>
         <Row icon={<Sun size={13} />} label={t('theme')} hint={ideal
           ? t('background, text and borders of the whole IDE · Ideal style: {name}', { name: s.theme === 'dark' ? 'Indaco' : 'Lavanda' })
           : t('background, text and borders of the whole IDE')}>
           <div style={{ display: 'flex', gap: '4px' }}>
-            <ThemeBtn icon={<Moon size={11} />} label={t('dark')} active={s.theme === 'dark'} onClick={() => updateSettings({ theme: 'dark' })} />
-            <ThemeBtn icon={<Sun size={11} />} label={t('light')} active={s.theme === 'light'} onClick={() => updateSettings({ theme: 'light' })} />
+            <ThemeBtn icon={<Moon size={11} />} label={t('dark')} active={s.theme === 'dark'} onClick={() => withViewTransition(() => updateSettings({ theme: 'dark' }))} />
+            <ThemeBtn icon={<Sun size={11} />} label={t('light')} active={s.theme === 'light'} onClick={() => withViewTransition(() => updateSettings({ theme: 'light' }))} />
           </div>
         </Row>
         <Row icon={<Columns2 size={13} />} label={t('side menu')} hint={t('side of worktree, explorer, branches, DevOps lists and SQL explorer')}>
@@ -79,8 +80,16 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
         <Row icon={<LayoutGrid size={13} />} label={t('bento layout')}
           hint={t('rounded tiles with the same spacing in every section (IDE and eco_). Off: the classic flush layout')}>
           <div style={{ display: 'flex', gap: '4px' }}>
-            <ThemeBtn icon={<Square size={11} />} label={t('disabled')} active={s.layout !== 'bento'} onClick={() => updateSettings({ layout: 'classic' })} />
-            <ThemeBtn icon={<LayoutGrid size={11} />} label={t('enabled')} active={s.layout === 'bento'} onClick={() => updateSettings({ layout: 'bento' })} />
+            <ThemeBtn icon={<Square size={11} />} label={t('disabled')} active={s.layout !== 'bento'} onClick={() => withViewTransition(() => updateSettings({ layout: 'classic' }))} />
+            <ThemeBtn icon={<LayoutGrid size={11} />} label={t('enabled')} active={s.layout === 'bento'} onClick={() => withViewTransition(() => updateSettings({ layout: 'bento' }))} />
+          </div>
+        </Row>
+        <Row icon={<Play size={13} />} label={t('animations')}
+          hint={t('panel and tab changes, side panels opening and closing, menus and dialogs. Off also when the system asks for reduced motion')}>
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <ThemeBtn icon={<Ban size={11} />} label={t('off')} active={s.motion === 'off'} onClick={() => updateSettings({ motion: 'off' })} />
+            <ThemeBtn icon={<MousePointer2 size={11} />} label={t('subtle')} active={s.motion === 'subtle'} onClick={() => updateSettings({ motion: 'subtle' })} />
+            <ThemeBtn icon={<Sparkles size={11} />} label={t('smooth')} active={s.motion === 'smooth'} onClick={() => updateSettings({ motion: 'smooth' })} />
           </div>
         </Row>
       </Card>

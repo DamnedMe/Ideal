@@ -1,5 +1,6 @@
-import { useState, useCallback, useRef, useEffect, ReactNode } from 'react'
+import { useState, useCallback, useRef, useEffect, useLayoutEffect, ReactNode } from 'react'
 import { dragSplitSize } from './splitter-math'
+import { motionMs } from '../../utils/motion'
 
 interface ResizableSplitterProps {
   direction: 'horizontal' | 'vertical'
@@ -127,8 +128,37 @@ export function ResizableSplitter({
     }
   }, [isDragging, direction, minSize, maxSize, collapseAt, onCollapse, flip])
 
+  // Collapsing / reopening glides the first pane to 0 and back (styles/motion.css durations):
+  // 'start' paints it at 0 for one frame, then 'opening' grows it with a transition.
+  // Its content keeps its width meanwhile (data-motion-pane), so nothing reflows while it moves.
+  const [phase, setPhase] = useState<'open' | 'closing' | 'closed' | 'start' | 'opening'>(collapsed ? 'closed' : 'open')
+  const mountedRef = useRef(false)
+  useLayoutEffect(() => {
+    if (!mountedRef.current) { mountedRef.current = true; return }
+    const ms = secondPaneSize === undefined ? motionMs('base') : 0
+    if (!ms) { setPhase(collapsed ? 'closed' : 'open'); return }
+    let timer = 0
+    let frame = 0
+    if (collapsed) {
+      setPhase('closing')
+      timer = window.setTimeout(() => setPhase('closed'), ms)
+    } else {
+      setPhase('start')
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          setPhase('opening')
+          timer = window.setTimeout(() => setPhase('open'), ms)
+        })
+      })
+    }
+    return () => { window.clearTimeout(timer); cancelAnimationFrame(frame) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collapsed])
+
   const isH = direction === 'horizontal'
   const pinned = secondPaneSize !== undefined && !collapsed
+  const sizing = phase === 'closing' || phase === 'start' || phase === 'opening'
+  const atZero = phase === 'closing' || phase === 'start' || phase === 'closed'
 
   return (
     <div
@@ -140,18 +170,28 @@ export function ResizableSplitter({
         height: '100%', width: '100%', overflow: 'hidden'
       }}
     >
-      <div {...tag('pane')} style={{
-        [isH ? 'width' : 'height']: collapsed ? '0px' : pinned ? 'auto' : `${size}px`,
-        ...(pinned ? { flex: 1 } : {}),
-        overflow: 'hidden', flexShrink: pinned ? 1 : 0,
-        minWidth: 0, minHeight: 0,
-        display: collapsed ? 'none' : 'flex',
-        flexDirection: 'column'
-      }}>
+      <div {...tag('pane')}
+        data-motion-pane={sizing ? (isH ? 'h' : 'v') : undefined}
+        style={{
+          [isH ? 'width' : 'height']: atZero ? '0px' : pinned ? 'auto' : `${size}px`,
+          ...(pinned ? { flex: 1 } : {}),
+          overflow: 'hidden', flexShrink: pinned ? 1 : 0,
+          minWidth: 0, minHeight: 0,
+          display: phase === 'closed' ? 'none' : 'flex',
+          flexDirection: 'column',
+          // a pane on the right keeps its content against the splitter while it slides
+          ...(sizing && flip ? { alignItems: 'flex-end' } : {}),
+          ...(sizing ? {
+            ['--motion-pane-size' as string]: `${size}px`,
+            opacity: atZero ? 0.4 : 1,
+            transition: phase === 'start' ? 'none'
+              : `${isH ? 'width' : 'height'} var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease)`
+          } : {})
+        }}>
         {children[0]}
       </div>
 
-      {!collapsed && (
+      {phase !== 'closed' && (
         <div
           // pinned: keeps the gap and the line, but there is nothing to drag
           aria-hidden={pinned || undefined}
@@ -162,7 +202,7 @@ export function ResizableSplitter({
           style={{
             [isH ? 'width' : 'height']: '5px',
             cursor: isH ? 'col-resize' : 'row-resize',
-            pointerEvents: pinned ? 'none' : undefined,
+            pointerEvents: pinned || collapsed ? 'none' : undefined,
             flexShrink: 0, position: 'relative', zIndex: 10,
             display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}

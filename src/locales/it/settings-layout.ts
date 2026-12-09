@@ -398,5 +398,11 @@ export const IT: Record<string, string> = {
   'panel and tab changes, side panels opening and closing, menus and dialogs. Off also when the system asks for reduced motion': 'cambi di pannello e di scheda, pannelli laterali che si aprono e chiudono, menu e finestre. Spente anche quando il sistema chiede movimento ridotto',
   'off': 'spente',
   'subtle': 'sobrie',
-  'smooth': 'fluide'
+  'smooth': 'fluide',
+  'spacing between tiles': 'spazio tra le card',
+  'one size for every gap and splitter between the tiles, in every theme (IDE and eco_)': 'una sola misura per tutti gli spazi e i divisori tra le card, in ogni tema (IDE ed eco_)',
+  'very narrow': 'molto stretto',
+  'narrow': 'stretto',
+  'default spacing': 'default',
+  'wide': 'largo'
 }

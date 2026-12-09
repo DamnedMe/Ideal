@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Ban, ChevronRight, Columns2, Images, LayoutGrid, Moon, MousePointer2, Palette, Play, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
 import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS, IDEAL_ACCENT } from '../../../store'
-import type { SettingsPageId, ThemeColorConfig } from '../../../store'
+import type { BentoGap, SettingsPageId, ThemeColorConfig } from '../../../store'
 import { relativeLuminance } from '../../../utils/color'
 import { APP_FONT_CHOICES, DEFAULT_APP_FONT } from '../../../utils/fonts'
 import { useI18n } from '../../../i18n'
@@ -84,6 +84,16 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
             <ThemeBtn icon={<LayoutGrid size={11} />} label={t('enabled')} active={s.layout === 'bento'} onClick={() => withViewTransition(() => updateSettings({ layout: 'bento' }))} />
           </div>
         </Row>
+        {s.layout === 'bento' && (
+          <Row icon={<Columns2 size={13} />} label={t('spacing between tiles')}
+            hint={t('one size for every gap and splitter between the tiles, in every theme (IDE and eco_)')}>
+            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }} data-testid="bento-gap">
+              {BENTO_GAPS.map(([id, label]) => (
+                <ThemeBtn key={id} icon={null} label={t(label)} active={s.bentoGap === id} onClick={() => updateSettings({ bentoGap: id })} />
+              ))}
+            </div>
+          </Row>
+        )}
         <Row icon={<Play size={13} />} label={t('animations')}
           hint={t('panel and tab changes, side panels opening and closing, menus and dialogs. Off also when the system asks for reduced motion')}>
           <div style={{ display: 'flex', gap: '4px' }}>
@@ -213,6 +223,9 @@ export function TextPage() {
 }
 
 // ─── Colori: syntax colors of the active theme ───
+
+// Settings › Theme › Layout › spacing choices (sizes in BENTO_GAP_PX)
+const BENTO_GAPS: [BentoGap, string][] = [['xs', 'very narrow'], ['sm', 'narrow'], ['default', 'default spacing'], ['lg', 'wide']]
 
 const COLOR_ENTRIES: { key: keyof ThemeColorConfig; label: string }[] = [
   { key: 'keyword', label: 'keywords / declarations' },

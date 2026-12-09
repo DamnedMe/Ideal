@@ -535,7 +535,7 @@ export const test = base.extend({
   page: async ({ page }, use) => {
     await installElectronMock(page)
     await page.goto('/#/panel/sql')
-    await expect(page.getByText('SQL Server', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Query editor')).toBeVisible()
     await use(page)
   }
 })

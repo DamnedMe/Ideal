@@ -6,9 +6,13 @@ test('SQL workbench keeps a clear hierarchy with a large result set', async ({ p
   await page.getByText('select top 1000 rows', { exact: true }).click()
   await expect(page.getByText('250000 rows', { exact: true })).toBeVisible({ timeout: 10_000 })
 
-  const activeContext = page.locator('.sql-active-context')
+  // no page header: connection, database and status light live in the editor's chip
+  const activeContext = page.locator('.sql-context-chip')
   await expect(activeContext).toContainText('mock-sql-server')
   await expect(activeContext).toContainText('massive_mock_db')
+  await expect(activeContext.getByRole('img', { name: 'Connection online' })).toBeVisible()
+  await expect(page.locator('.sql-workbench__header')).toHaveCount(0)
+  await expect(page.getByTestId('sql-operation-status')).toHaveCount(0)
   await expect(page.locator('.sql-active-db-label')).toHaveText('active')
   const lightAnimation = await page.locator('.sql-status-light--explorer').first().evaluate(element =>
     getComputedStyle(element, '::after').animationName
@@ -47,7 +51,7 @@ test('SQL controls inherit the application accent color', async ({ page }) => {
 
   const runButton = page.getByRole('button', { name: 'Run', exact: true })
   await expect(runButton).toHaveCSS('background-color', 'rgb(216, 111, 69)')
-  await expect(page.locator('.sql-page-title__icon')).toHaveCSS('color', 'rgb(216, 111, 69)')
+  await expect(page.getByLabel('new query tab')).toHaveCSS('background-color', 'rgb(216, 111, 69)')
 })
 
 test('workspace drawer is readable without covering its own navigation', async ({ page }, testInfo) => {

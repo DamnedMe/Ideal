@@ -19,6 +19,10 @@ export interface QueryExecutionContext {
 interface QueryEditorProps {
   connectionId: string | null
   connectionLabel?: string
+  /** drives the status light in the connection chip */
+  connectionOnline?: boolean
+  /** shown before the new-tab button (the connections toggle, when the sidebar is collapsed) */
+  leading?: React.ReactNode
   activeDatabase?: string
   handleRef?: React.MutableRefObject<QueryEditorHandle | null>
   onExecute: (query: string, context?: QueryExecutionContext, tabId?: string) => Promise<boolean>
@@ -54,7 +58,7 @@ const newTab = (index: number, query = '', context?: QueryExecutionContext): Que
   dirty: query.trim().length > 0
 })
 
-export function QueryEditor({ connectionId, connectionLabel, activeDatabase, handleRef, onExecute, onActiveTabChange, onTabClosed, restoredWorkspace, onWorkspaceChange, onOpenWorkspace, onQueryChanged }: QueryEditorProps) {
+export function QueryEditor({ connectionId, connectionLabel, connectionOnline, leading, activeDatabase, handleRef, onExecute, onActiveTabChange, onTabClosed, restoredWorkspace, onWorkspaceChange, onOpenWorkspace, onQueryChanged }: QueryEditorProps) {
   const firstTab = useRef(newTab(1))
   const [tabs, setTabs] = useState<QueryTab[]>([firstTab.current])
   const [activeTabId, setActiveTabId] = useState(firstTab.current.id)
@@ -377,6 +381,7 @@ export function QueryEditor({ connectionId, connectionLabel, activeDatabase, han
         display: 'flex', alignItems: 'stretch', minHeight: '30px',
         borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-secondary)'
       }}>
+        {leading && <span className="sql-query-editor__leading" style={{ display: 'inline-flex', alignItems: 'center', paddingLeft: 4 }}>{leading}</span>}
         <button onClick={() => addTab()} title={t('new query tab')} data-tip-desc={t('open a new query editor tab')} aria-label={t('new query tab')}
           className="sql-query-new"
           style={{ width: 'var(--sql-control-size, 32px)', height: 'var(--sql-control-size, 32px)', alignSelf: 'center', margin: '0 4px', flexShrink: 0, border: 'none', borderRadius: 'var(--radius-md)', background: 'var(--accent-color)', color: 'var(--text-inverse)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -425,6 +430,9 @@ export function QueryEditor({ connectionId, connectionLabel, activeDatabase, han
         <div className="sql-query-editor__actions" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0 8px' }}>
           {shownDatabase && connectionId && (
             <span className="sql-context-chip" title={`${connectionLabel || connectionId} / ${shownDatabase}`} data-tip-desc={t('active connection and database')} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--accent-color)', fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)' }}>
+              <span className={`sql-status-light ${connectionOnline ? 'is-online' : 'is-offline'}`} role="img"
+                aria-label={connectionOnline ? t('Connection online') : t('Connection offline')} title={connectionOnline ? t('Connection online') : t('Connection offline')}
+                style={{ width: 7, height: 7, marginRight: 4 }} />
               <Server size={10} />
               <span className="sql-context-chip__server">{connectionLabel || connectionId}</span>
               <ChevronRight size={9} aria-hidden="true" />

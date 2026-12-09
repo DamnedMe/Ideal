@@ -109,6 +109,12 @@ html[data-motion="subtle"] {
   to { opacity: 1; }
 }
 
+/* while a theme / palette / layout change is applied (withViewTransition) nothing fades
+   on its own: the window cross-fades once, instead of every button starting a colour transition */
+html[data-theme-swap] *,
+html[data-theme-swap] *::before,
+html[data-theme-swap] *::after { transition: none !important; }
+
 /* theme, palette and layout changes cross-fade the whole window (View Transitions, App.tsx) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

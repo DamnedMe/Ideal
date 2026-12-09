@@ -59,6 +59,8 @@ export interface WorktreeChangesParts {
   statusError: string | null
   /** pull ↓n / push ↑n, gated by the running git operation */
   syncButtons: ReactNode
+  /** stage all, commit, transfer, refresh (icon buttons) */
+  listActions: ReactNode
 }
 
 export interface WorktreeChangesHandle {
@@ -641,69 +643,68 @@ export function WorktreeChanges({ worktreePath, repoPath, checkMarks, onToggleCh
     </>
   )
 
+  // stage all / commit / transfer / refresh: the caller puts them in its tab row (no row of their own)
+  const listActions = (
+    <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
+      <button
+        onClick={handleStageAll}
+        title={t('stage all changes')} data-tip-desc={t('stage every modified file at once')}
+        style={{
+          display: 'flex', background: 'none', border: 'none',
+          color: 'var(--text-muted)', cursor: 'pointer', padding: '1px'
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--success-color)' }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}
+      >
+        <ListPlus size={11} />
+      </button>
+      <button
+        onClick={() => setIsCommitOpen(o => !o)}
+        title="commit" data-tip-desc={t('commit the staged changes of this worktree; tick commit & push to also push')}
+        style={{
+          display: 'flex', background: 'none', border: 'none',
+          color: isCommitOpen ? 'var(--accent-color)' : 'var(--text-muted)',
+          cursor: 'pointer', padding: '1px'
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
+        onMouseLeave={(e) => { if (!isCommitOpen) e.currentTarget.style.color = 'var(--text-muted)' }}
+      >
+        <GitCommitHorizontal size={11} />
+      </button>
+      <button
+        onClick={toggleTransfer}
+        title={t('transfer changes')} data-tip-desc={t('move or copy the pending changes to another worktree via a shared stash (optionally only the staged ones)')}
+        style={{
+          display: 'flex', background: 'none', border: 'none',
+          color: isMoveOpen ? 'var(--accent-color)' : 'var(--text-muted)',
+          cursor: 'pointer', padding: '1px'
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
+        onMouseLeave={(e) => { if (!isMoveOpen) e.currentTarget.style.color = 'var(--text-muted)' }}
+      >
+        <ArrowRightLeft size={11} />
+      </button>
+      <button
+        onClick={() => loadStatus()}
+        title={t('refresh')} data-tip-desc={t('reload the current data from the repository')}
+        style={{
+          display: 'flex', background: 'none', border: 'none',
+          color: 'var(--text-muted)', cursor: 'pointer', padding: '1px'
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}
+      >
+        <RefreshCw size={11} />
+      </button>
+    </div>
+  )
+
   const fileListPane = (
     <div style={{
       height: '100%', display: 'flex', flexDirection: 'column',
       background: 'var(--bg-card)', overflow: 'hidden'
     }}>
-      {/* the count lives in the caller's tab label; pull/push in its header (syncButtons) */}
-      <div style={{
-        padding: '5px 10px', borderBottom: '1px solid var(--border-subtle)',
-        display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0
-      }}>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '4px', alignItems: 'center' }}>
-          <button
-            onClick={handleStageAll}
-            title={t('stage all changes')} data-tip-desc={t('stage every modified file at once')}
-            style={{
-              display: 'flex', background: 'none', border: 'none',
-              color: 'var(--text-muted)', cursor: 'pointer', padding: '2px'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--success-color)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <ListPlus size={11} />
-          </button>
-          <button
-            onClick={() => setIsCommitOpen(o => !o)}
-            title="commit" data-tip-desc={t('commit the staged changes of this worktree; tick commit & push to also push')}
-            style={{
-              display: 'flex', background: 'none', border: 'none',
-              color: isCommitOpen ? 'var(--accent-color)' : 'var(--text-muted)',
-              cursor: 'pointer', padding: '2px'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
-            onMouseLeave={(e) => { if (!isCommitOpen) e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <GitCommitHorizontal size={11} />
-          </button>
-          <button
-            onClick={toggleTransfer}
-            title={t('transfer changes')} data-tip-desc={t('move or copy the pending changes to another worktree via a shared stash (optionally only the staged ones)')}
-            style={{
-              display: 'flex', background: 'none', border: 'none',
-              color: isMoveOpen ? 'var(--accent-color)' : 'var(--text-muted)',
-              cursor: 'pointer', padding: '2px'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
-            onMouseLeave={(e) => { if (!isMoveOpen) e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <ArrowRightLeft size={11} />
-          </button>
-          <button
-            onClick={() => loadStatus()}
-            title={t('refresh')} data-tip-desc={t('reload the current data from the repository')}
-            style={{
-              display: 'flex', background: 'none', border: 'none',
-              color: 'var(--text-muted)', cursor: 'pointer', padding: '2px'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)' }}
-          >
-            <RefreshCw size={10} />
-          </button>
-        </div>
-      </div>
+      {/* the count lives in the caller's tab label; pull/push in its header (syncButtons), the actions in its tab row (listActions) */}
       {isCommitOpen && (
         <div style={{
           padding: '6px 10px', borderBottom: '1px solid var(--border-subtle)',
@@ -1143,7 +1144,7 @@ export function WorktreeChanges({ worktreePath, repoPath, checkMarks, onToggleCh
 
   return (
     <>
-      {layout({ list: statusPane ?? fileListPane, diff: diffPane, count: files.length, conflicts: unmergedFiles.length, statusError: error, syncButtons })}
+      {layout({ list: statusPane ?? fileListPane, diff: diffPane, count: files.length, conflicts: unmergedFiles.length, statusError: error, syncButtons, listActions })}
 
       {isDiffFullscreen && diffFile && (
         <div style={{

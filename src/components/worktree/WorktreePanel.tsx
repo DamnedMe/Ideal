@@ -559,8 +559,10 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
       <button onClick={() => setLeftTab(id)} title={t(id)} data-tip-desc={tipDesc} aria-pressed={active}
         data-bento-sel={active ? 'tab' : undefined}
         style={{
-          height: 'calc(12px * var(--ui-text-scale, 1) + 14px)', padding: '0 12px', border: 'none',
+          height: 'calc(12px * var(--ui-text-scale, 1) + 14px)', padding: '0 10px', border: 'none',
           borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0', cursor: 'pointer', whiteSpace: 'nowrap',
+          // a narrow column shortens the labels, never the git actions beside them
+          minWidth: 0, flexShrink: 1, overflow: 'hidden', textOverflow: 'ellipsis',
           background: active ? 'var(--bg-card)' : 'transparent',
           boxShadow: active ? 'inset 0 2px 0 var(--accent-color)' : 'none',
           color: active ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -572,7 +574,7 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
   }
 
   /** Main column of the selected worktree: header, stack row, changes|files column, diff and terminal. */
-  const renderMain = (entry: WorktreeEntry) => ({ list, diff, count, conflicts, statusError, syncButtons }: WorktreeChangesParts) => {
+  const renderMain = (entry: WorktreeEntry) => ({ list, diff, count, conflicts, statusError, syncButtons, listActions }: WorktreeChangesParts) => {
     const branch = shortRef(entry.branch)
     const ov = overview[entry.path]
     const tone = toneColor(worktreeTone(ov))
@@ -585,6 +587,17 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
     const info = stack[branch]
     const meta = info ? STACK_LABELS[info.state] : null
     const parentEntry = info ? entries.find(e => shortRef(e.branch) === info.parent) : undefined
+    /** collapses / shows the changes | files column: in its tab row while open, in the header once collapsed */
+    const collapseBtn = (size: number) => (
+      <button onClick={() => setListCollapsed(c => !c)}
+        title={listCollapsed ? t('show panel') : t('collapse panel')} data-tip-desc={t('collapse or expand the changes / files column')}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, width: `calc(${size}px * var(--ui-text-scale, 1) + 8px)`, height: `calc(${size}px * var(--ui-text-scale, 1) + 8px)`, background: 'none', border: 'none', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer' }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
+        {/* the arrow points where the column goes: on the right it closes towards the right */}
+        {listCollapsed !== sidebarRight ? <PanelLeftOpen size={size} /> : <PanelLeftClose size={size} />}
+      </button>
+    )
     return (
       <>
         <div data-bento="tile" style={{
@@ -592,15 +605,8 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
           display: 'flex', alignItems: 'center', gap: '8px', padding: '0 10px 0 6px',
           borderBottom: '1px solid var(--border-color)', fontFamily: 'var(--font-mono)'
         }}>
-          {/* a collapsed column has no splitter handle: this is the only way back */}
-          <button onClick={() => setListCollapsed(c => !c)}
-            title={listCollapsed ? t('show panel') : t('collapse panel')} data-tip-desc={t('collapse or expand the changes / files column')}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, width: 'calc(14px * var(--ui-text-scale, 1) + 10px)', height: 'calc(14px * var(--ui-text-scale, 1) + 10px)', background: 'none', border: 'none', borderRadius: 'var(--radius-sm)', color: 'var(--text-muted)', cursor: 'pointer' }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; e.currentTarget.style.background = 'var(--bg-hover)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'none' }}>
-            {/* the arrow points where the column goes: on the right it closes towards the right */}
-            {listCollapsed !== sidebarRight ? <PanelLeftOpen size={12} /> : <PanelLeftClose size={12} />}
-          </button>
+          {/* a collapsed column has no splitter handle (nor its tab row): this is the only way back */}
+          {listCollapsed && collapseBtn(12)}
           {/* a long branch truncates (after the PBI title) so pull/push/Completa PR stay on screen */}
           <span title={entry.path} data-tip-desc={overviewSummary(ov, t) || t('folder of this worktree')}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', fontWeight: 700, fontSize: 'calc(13px * var(--ui-text-scale, 1))', color: tone ?? 'var(--text-primary)' }}>
@@ -709,9 +715,9 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
           </div>
         )}
         <div style={{ flex: 1, minHeight: 0 }}>
-          <ResizableSplitter direction="horizontal" defaultSize={300} minSize={180} maxSize={600} collapsed={listCollapsed} onCollapse={() => setListCollapsed(true)} reverse={sidebarRight}>
+          <ResizableSplitter direction="horizontal" defaultSize={330} minSize={180} maxSize={600} collapsed={listCollapsed} onCollapse={() => setListCollapsed(true)} reverse={sidebarRight}>
             <div style={{ height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-              <div style={{ display: 'flex', gap: '2px', padding: '6px 8px 0', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2px', padding: '6px 8px 0', flexShrink: 0, minWidth: 0 }}>
                 {/* the status error and the conflicts stay visible from the File tab */}
                 {tabBtn('changes', (
                   <>
@@ -720,6 +726,12 @@ export function WorktreePanel({ repoPath, onRepoSelected }: WorktreePanelProps) 
                   </>
                 ), statusError || t('pending changes of this worktree: stage, commit, transfer, diff'))}
                 {tabBtn('files', t('Files'), t('every file of this worktree: open one to view or edit it'))}
+                {/* git actions and collapse sit in the free space of the tab row: no row of their own */}
+                <div style={{ flex: 1 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}>
+                  {leftTab === 'changes' && !statusError && listActions}
+                  {collapseBtn(11)}
+                </div>
               </div>
               {/* both tabs stay mounted: the list keeps its filter, the tree its expanded folders */}
               <div style={{ flex: 1, minHeight: 0, background: 'var(--bg-card)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>

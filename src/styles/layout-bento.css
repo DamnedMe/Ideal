@@ -34,7 +34,8 @@ html[data-layout="bento"][data-theme="light"] { --b-tray: color-mix(in srgb, var
 /* ── window chrome ─────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="shell"] { background: var(--b-tray) !important; padding: var(--b-gap); gap: var(--b-gap); box-sizing: border-box; }
 html[data-layout="bento"] [data-bento="main"] { background: transparent !important; padding: 0 !important; }
-html[data-layout="bento"] [data-bento="main"] > * { background: transparent !important; }
+/* only the panel wrapper: floating layers mounted in main (tooltip, toasts, update banner, dialogs) keep their surface */
+html[data-layout="bento"] [data-bento="main"] > :not([style*="position: fixed"]):not([data-role="app-tooltip"]) { background: transparent !important; }
 
 html[data-layout="bento"] [data-bento="titlebar"] {
   height: 44px !important; padding: 0 6px !important; overflow: hidden;

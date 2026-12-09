@@ -13,7 +13,7 @@ test('query tabs and executed query history survive a reload', async ({ page }) 
   await expect(page.getByRole('button', { name: /MassiveRows/ }).first()).toBeVisible()
 
   await page.reload()
-  await expect(page.getByText('SQL Server', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Query editor')).toBeVisible()
   await expect(page.getByTitle('Query 2')).toBeVisible()
   await page.getByTitle('Query 2').click()
   await expect(page.locator('.monaco-editor .view-lines')).toContainText('MassiveRows')

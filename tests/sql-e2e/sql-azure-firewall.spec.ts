@@ -33,7 +33,7 @@ async function blockedAzureServer(page: Page) {
     sql.azureFirewallCancel = async () => undefined
   }, { server: SERVER, label: LABEL })
   await page.reload()
-  await expect(page.getByText('SQL Server', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Query editor')).toBeVisible()
 }
 
 const fw = (page: Page) => page.evaluate(() => (window as unknown as { __fw: { allowed: boolean; allowCalls: unknown[][]; connects: number } }).__fw)

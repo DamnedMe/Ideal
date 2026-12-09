@@ -32,8 +32,8 @@ interface SqlQueryOutputProps {
   children: ReactNode
 }
 
-/** px of the collapsed output: the tab bar alone (sql-workbench.css sets it to 36px) */
-export const SQL_OUTPUT_BAR_HEIGHT = 36
+/** px of the collapsed output: the tab bar alone (sql-workbench.css sets it to 40px, like the editor's tab row) */
+export const SQL_OUTPUT_BAR_HEIGHT = 40
 
 function tabStyle(active: boolean): React.CSSProperties {
   return {

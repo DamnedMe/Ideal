@@ -96,6 +96,13 @@ html[data-layout="bento"] [data-bento-sel="tab"] {
   border-radius: 999px !important; box-shadow: var(--b-sel-ring) !important;
 }
 
+/* tab bars at the top of a tile (editor explorer tabs, open files): inset from the tile's
+   rounded corner so the first pill is never clipped into an odd shape, and one pill height */
+html[data-layout="bento"] [data-bento="tabbar"] { padding: 4px !important; gap: 4px !important; align-items: center !important; }
+html[data-layout="bento"] [data-bento="tabbar"] > button,
+html[data-layout="bento"] [data-bento="tabbar"] [data-bento-sel],
+html[data-layout="bento"] [data-bento="tabbar"] > div > div[title] { height: 28px; box-sizing: border-box; border-right-color: transparent !important; padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px !important; }
+
 /* ── Settings ──────────────────────────────────────────────────────────── */
 html[data-layout="bento"] [data-bento="settings-nav"],
 html[data-layout="bento"] [data-bento="settings-body"] {

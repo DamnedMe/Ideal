@@ -537,36 +537,36 @@ export const DEFAULT_LIGHT_COLORS: ThemeColorConfig = {
 // Its primary color and syntax colors are fixed; the user's own ones apply to "classic".
 export type ThemeStyle = 'classic' | 'ideal'
 
-export const IDEAL_ACCENT = { dark: '#a78bfa', light: '#4f46e5' } as const
+export const IDEAL_ACCENT = { dark: '#8f91f8', light: '#4f46e5' } as const
 
 export const IDEAL_DARK_COLORS: ThemeColorConfig = {
-  keyword: '#c4b5fd',
-  controlFlow: '#f472b6',
-  linq: '#f472b6',
-  type: '#7dd3fc',
-  identifier: '#e4e1f5',
-  namespace: '#a5b4fc',
-  number: '#f0abfc',
-  string: '#a7f3d0',
-  comment: '#7c78a3',
-  delimiter: '#f9a8d4',
-  method: '#fde68a',
-  staticClass: '#a5b4fc'
+  keyword: '#9ea2ff',
+  controlFlow: '#9ea2ff',
+  linq: '#9ea2ff',
+  type: '#7cc7e8',
+  identifier: '#dfe0e4',
+  namespace: '#dfe0e4',
+  number: '#f0b37e',
+  string: '#c3d89a',
+  comment: '#6e727b',
+  delimiter: '#8d9099',
+  method: '#dfe0e4',
+  staticClass: '#7cc7e8'
 }
 
 export const IDEAL_LIGHT_COLORS: ThemeColorConfig = {
-  keyword: '#6d28d9',
-  controlFlow: '#be185d',
-  linq: '#be185d',
-  type: '#0e7490',
-  identifier: '#1a1530',
-  namespace: '#4338ca',
-  number: '#a21caf',
-  string: '#047857',
-  comment: '#7a7596',
-  delimiter: '#be185d',
-  method: '#b45309',
-  staticClass: '#4338ca'
+  keyword: '#4f46e5',
+  controlFlow: '#4f46e5',
+  linq: '#4f46e5',
+  type: '#0e6f96',
+  identifier: '#18181c',
+  namespace: '#18181c',
+  number: '#b45318',
+  string: '#4e7a1e',
+  comment: '#8a8c95',
+  delimiter: '#62646d',
+  method: '#18181c',
+  staticClass: '#0e6f96'
 }
 
 /** Primary color actually shown: the brand one with the Ideal style, else the user's. */

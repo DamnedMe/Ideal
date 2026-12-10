@@ -325,8 +325,8 @@ export function QueryEditor({ connectionId, connectionLabel, connectionOnline, l
     if (sqlFiles.length < files.length) showToast(tr('only .sql files can be opened here'), 'info')
     for (const file of sqlFiles) {
       try {
-        // Electron (≤ 31) exposes the file's path on File; a browser only has its name
-        const filePath = (file as File & { path?: string }).path || file.name
+        // Electron gives the file's path through webUtils (preload); a browser only has its name
+        const filePath = window.electronAPI?.shell?.pathForFile?.(file) || file.name
         openFile(filePath, await file.text())
       } catch (error) {
         showToast(tr('could not open {file}: {error}', { file: file.name, error: (error as Error).message }), 'error')

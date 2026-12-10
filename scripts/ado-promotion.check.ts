@@ -62,8 +62,8 @@ assert.equal(promotionTitle('develop', 'qa', 'BE', new Date(2026, 10, 4)), 'Rele
 assert.equal(promotionTitle('qa', 'main', 'FE', new Date(2027, 0, 9)), 'Release qa → main · FE · 2027-01-09')
 
 // ── promotionConfigKey ────────────────────────────────────────────────────
-assert.equal(promotionConfigKey('Contoso', 'Northwind_Platform'), 'Contoso/northwind_platform')
-assert.equal(promotionConfigKey(' Contoso ', 'Northwind_Platform'), promotionConfigKey('Contoso', 'northwind_platform'))
+assert.equal(promotionConfigKey('Contoso', 'Northwind_Platform'), 'contoso/northwind_platform')
+assert.equal(promotionConfigKey(' contoso ', 'Northwind_Platform'), promotionConfigKey('CONTOSO', 'northwind_platform'))
 
 // ── promotionDescription ──────────────────────────────────────────────────
 const small = promotionDescription(

@@ -22,10 +22,6 @@ extraResources:
 # afterPack hook: labels the package for electron-updater (only when the
 # DAMNED_PACKAGE_TYPE env var is set — used for the pacman-only build)
 afterPack: scripts/after-pack.cjs
-# beforePack hook: node-pty's Linux prebuilds are named node.abi*.node only; it copies them to the
-# electron.abi<N>.node name node-pty looks for inside Electron (N-API binaries), before app.asar is
-# written. Without it the Linux IDE died at startup, before opening a window.
-beforePack: scripts/before-pack.cjs
 publish:
   provider: github
   owner: DamnedMe
@@ -44,8 +40,8 @@ asarUnpack:
   - "**/*.node"
   - "**/*.dll"
   - "ide-services/**/*"
-# node-pty has no prebuilt for electron ABI 119 and source builds fail on Windows;
-# dev and packaged run the same Electron 28, so reuse the compiled binaries as-is
+# node-pty ships N-API prebuilds (prebuilds/<platform>-<arch>/pty.node) that load in any
+# Electron version; source builds fail on Windows, so the binaries are used as-is
 npmRebuild: false
 nsis:
   oneClick: false

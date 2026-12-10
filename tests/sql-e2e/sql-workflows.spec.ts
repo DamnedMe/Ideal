@@ -116,6 +116,9 @@ test('diagram zoom responds to Ctrl plus, Ctrl minus and Ctrl wheel', async ({ p
 
   const zoom = page.getByTestId('diagram-zoom-level')
   const readZoom = async () => Number((await zoom.textContent())?.replace('%', '') || 0)
+  // the diagram opens at 100% and fits itself to the viewport a moment later: wait for that first
+  let previous = -1
+  await expect.poll(async () => { const now = await readZoom(); const settled = now === previous; previous = now; return settled }, { intervals: [250] }).toBe(true)
   const initial = await readZoom()
   await page.keyboard.down('Control')
   await page.keyboard.press('+')

@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import simpleGit from 'simple-git'
+import { simpleGit } from 'simple-git'
 import {
   WorktreeService, readStackLink, writeStackLink, revParseCommit
 } from '../electron/services/git/worktree.service.ts'

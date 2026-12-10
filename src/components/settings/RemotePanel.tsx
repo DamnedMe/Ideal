@@ -210,6 +210,11 @@ export function RemotePanel() {
             </PrimaryButton>
           </div>
         </div>
+        {lan && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--warning-color)', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)' }}>
+            <AlertTriangle size={11} /> {t('LAN: the bridge listens on every network of this PC without encryption. Use it only on networks you trust (not public Wi-Fi); Tailscale encrypts the traffic.')}
+          </div>
+        )}
         {status?.warning && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--warning-color)', fontSize: 'calc(9.5px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)' }}>
             <AlertTriangle size={11} /> {status.warning}

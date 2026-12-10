@@ -1,4 +1,4 @@
-import simpleGit from 'simple-git'
+import { simpleGit } from 'simple-git'
 import type { SimpleGit } from 'simple-git'
 import { rm, mkdir, rename, readdir } from 'fs/promises'
 import { existsSync, realpathSync } from 'fs'

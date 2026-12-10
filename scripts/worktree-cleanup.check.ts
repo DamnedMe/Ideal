@@ -15,7 +15,7 @@ import {
 } from '../src/components/worktree/worktree-cleanup.ts'
 import type { CleanupInput } from '../src/components/worktree/worktree-cleanup.ts'
 import { IT } from '../src/locales/it/shell-worktree.ts'
-import simpleGit from 'simple-git'
+import { simpleGit } from 'simple-git'
 
 // ─── pure rules ──────────────────────────────────────────────────────────────
 assert.deepEqual(parseTrack('ahead 2, behind 3'), { ahead: 2, behind: 3, gone: false })

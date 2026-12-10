@@ -32,7 +32,7 @@ test('query tab context menu renames and saves the SQL file', async ({ page }) =
   await expect(page.getByTitle('Answer query')).toBeVisible()
 
   await page.getByTitle('Answer query').click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Save query' }).click()
+  await page.getByRole('menuitem', { name: 'Save query', exact: true }).click()
   await expect.poll(async () => page.evaluate(() => {
     const saved = (window as unknown as { __sqlMock: { savedQueries: Array<{ defaultName: string; content: string }> } }).__sqlMock.savedQueries
     return saved.at(-1)

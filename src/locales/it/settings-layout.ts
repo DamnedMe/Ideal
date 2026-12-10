@@ -397,7 +397,6 @@ export const IT: Record<string, string> = {
   'enabled': 'attivo',
   'animations': 'animazioni',
   'panel and tab changes, side panels opening and closing, menus and dialogs. Off also when the system asks for reduced motion': 'cambi di pannello e di scheda, pannelli laterali che si aprono e chiudono, menu e finestre. Spente anche quando il sistema chiede movimento ridotto',
-  'off': 'spente',
   'subtle': 'sobrie',
   'smooth': 'fluide',
   'spacing between tiles': 'spazio tra le card',

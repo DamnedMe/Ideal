@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove connection strings, server names, tokens and other private data before posting.
+  - type: input
+    id: version
+    attributes:
+      label: Ideal version
+      description: Settings › General › Updates
+      placeholder: 0.1.18
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux (AppImage), Linux (deb), Linux (pacman), Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Error messages, or the tail of logs/updater.log for update problems.
+      render: text

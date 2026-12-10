@@ -1,4 +1,4 @@
-import simpleGit, { SimpleGit } from 'simple-git'
+import { simpleGit, type SimpleGit } from 'simple-git'
 import { NO_OPTIONAL_LOCKS } from './git.service'
 
 export class DiffService {

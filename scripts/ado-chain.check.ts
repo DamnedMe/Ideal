@@ -29,7 +29,7 @@ registerHooks({
 const { PromotionChainService } = await import('../electron/services/ado/promotion-chain.service.ts')
 
 const branches = { dev: 'develop', qa: 'qa', prod: 'main' }
-const conn = { id: 'c1', organization: 'Contoso', project: 'Themis' }
+const conn = { id: 'c1', organization: 'Contoso', project: 'Northwind' }
 const T0 = 1_000
 
 // ── the release stage is saved with the release config ────────────────────
@@ -42,17 +42,17 @@ const input: ChainStartInput = {
   connectionId: 'c1',
   autoComplete: true,
   items: [
-    { side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 501, url: 'https://x/501' } },
-    { side: 'FE', repo: 'Themis-Frontend', branches, qaPr: null }
+    { side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 501, url: 'https://x/501' } },
+    { side: 'FE', repo: 'Northwind-Frontend', branches, qaPr: null }
   ]
 }
 const chain = buildChain(input, conn, [], 'k1', T0)
 assert.deepEqual(chain, {
-  id: 'k1', connectionId: 'c1', organization: 'Contoso', project: 'Themis', autoComplete: true, createdAt: T0,
+  id: 'k1', connectionId: 'c1', organization: 'Contoso', project: 'Northwind', autoComplete: true, createdAt: T0,
   items: [
-    { side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 501, url: 'https://x/501' }, status: 'waiting-qa', updatedAt: T0 },
+    { side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 501, url: 'https://x/501' }, status: 'waiting-qa', updatedAt: T0 },
     // nothing to promote to qa: the item starts at qa → prod
-    { side: 'FE', repo: 'Themis-Frontend', branches, status: 'creating-prod', updatedAt: T0 }
+    { side: 'FE', repo: 'Northwind-Frontend', branches, status: 'creating-prod', updatedAt: T0 }
   ]
 })
 assert.throws(() => buildChain({ ...input, items: [] }, conn, [], 'k', T0), /nessuna repository da rilasciare/)
@@ -61,12 +61,12 @@ assert.throws(() => buildChain({ ...input, items: [{ side: 'BE', repo: 'X', bran
 assert.throws(() => buildChain({ ...input, items: [input.items[0], { ...input.items[0], repo: 'Other' }] }, conn, [], 'k', T0), /BE ripetuto/)
 assert.throws(() => buildChain({ ...input, items: [{ side: 'XX' as 'BE', repo: 'X', branches }] }, conn, [], 'k', T0), /non valida/)
 // one running chain per repository and project (case-insensitive)
-assert.throws(() => buildChain({ ...input, items: [{ side: 'BE', repo: 'themis-api', branches }] }, { ...conn, organization: 'contoso' }, [chain], 'k2', T0),
-  /già in corso per themis-api/)
-assert.equal(buildChain({ ...input, items: [{ side: 'BE', repo: 'Themis-API', branches }] }, { ...conn, project: 'Other' }, [chain], 'k2', T0).items.length, 1,
+assert.throws(() => buildChain({ ...input, items: [{ side: 'BE', repo: 'northwind-api', branches }] }, { ...conn, organization: 'contoso' }, [chain], 'k2', T0),
+  /già in corso per northwind-api/)
+assert.equal(buildChain({ ...input, items: [{ side: 'BE', repo: 'Northwind-API', branches }] }, { ...conn, project: 'Other' }, [chain], 'k2', T0).items.length, 1,
   'the same repository name in another project is another repository')
-assert.equal(activeChainItem([chain], 'contoso', 'THEMIS', 'themis-frontend')?.item.side, 'FE')
-assert.equal(activeChainItem([cancelChain(chain, T0)], 'Contoso', 'Themis', 'Themis-API'), null, 'a cancelled chain no longer holds the repository')
+assert.equal(activeChainItem([chain], 'contoso', 'NORTHWIND', 'northwind-frontend')?.item.side, 'FE')
+assert.equal(activeChainItem([cancelChain(chain, T0)], 'Contoso', 'Northwind', 'Northwind-API'), null, 'a cancelled chain no longer holds the repository')
 // the develop → qa auto-complete that Azure DevOps did not take is kept, only with a qaPr
 {
   const noAc = buildChain({
@@ -110,7 +110,7 @@ assert.equal(prodFlaky.lastError, 'errore Azure DevOps 500')
 assert.equal(afterProdState(prodFlaky, 'active', 9).lastError, undefined, 'an answer clears the last error')
 assert.equal(afterProdState(prodFlaky, 'completed', 9).lastError, undefined)
 assert.equal(isActiveStatus('waiting-prod'), true)
-assert.equal(activeChainItem([{ ...chain, items: [prodWaiting] }], 'Contoso', 'Themis', 'Themis-Frontend')?.item.status, 'waiting-prod',
+assert.equal(activeChainItem([{ ...chain, items: [prodWaiting] }], 'Contoso', 'Northwind', 'Northwind-Frontend')?.item.status, 'waiting-prod',
   'a repository whose qa → prod PR is open is still in its chain')
 const cancelled = cancelChain({ ...chain, items: [chain.items[0], { ...chain.items[1], status: 'done' }] }, 8)
 assert.deepEqual(cancelled.items.map(i => i.status), ['cancelled', 'done'], 'only running items are cancelled')
@@ -159,9 +159,9 @@ assert.deepEqual(messy[1].items.map(i => i.side), ['BE'], 'bad items and a repea
 
 // ── chainConnection ───────────────────────────────────────────────────────
 assert.equal(chainConnection(chain, [{ id: 'c9', organization: 'x', project: 'y' }, conn])?.id, 'c1')
-assert.equal(chainConnection(chain, [{ id: 'c2', organization: 'contoso', project: 'themis' }])?.id, 'c2', 'removed and added again: same org/project')
+assert.equal(chainConnection(chain, [{ id: 'c2', organization: 'contoso', project: 'northwind' }])?.id, 'c2', 'removed and added again: same org/project')
 assert.equal(chainConnection(chain, [{ id: 'c1', organization: 'Contoso', project: 'Renamed' }]), undefined, 'the id now points at another project')
-assert.equal(chainProjectKey(' Contoso ', 'Themis'), 'contoso/themis')
+assert.equal(chainProjectKey(' Contoso ', 'Northwind'), 'contoso/northwind')
 
 // ── the service, with a fake Azure DevOps ─────────────────────────────────
 interface Call { name: string; args: unknown[] }
@@ -251,11 +251,11 @@ try {
   assert.equal(onDisk.status, 'done', 'waiting-prod never reaches the file')
   assert.equal(onDisk.prodDone, undefined)
   assert.deepEqual(calls.find(c => c.name === 'use')?.args, ['Contoso', 'pat-1'], 'a dedicated client on the chain connection')
-  assert.deepEqual(calls.find(c => c.name === 'state')?.args, ['Themis', 'Themis-API', 501])
-  assert.deepEqual(calls.find(c => c.name === 'commits')?.args, ['Themis', 'Themis-Frontend', 'qa', 'main', { strict: true }], 'commits read strictly: an error is not "nothing to promote"')
-  assert.deepEqual(calls.find(c => c.name === 'workItems')?.args, ['Themis', [5444, 5445]])
+  assert.deepEqual(calls.find(c => c.name === 'state')?.args, ['Northwind', 'Northwind-API', 501])
+  assert.deepEqual(calls.find(c => c.name === 'commits')?.args, ['Northwind', 'Northwind-Frontend', 'qa', 'main', { strict: true }], 'commits read strictly: an error is not "nothing to promote"')
+  assert.deepEqual(calls.find(c => c.name === 'workItems')?.args, ['Northwind', [5444, 5445]])
   const create = calls.find(c => c.name === 'create')
-  assert.equal(create?.args[1], 'Themis-Frontend')
+  assert.equal(create?.args[1], 'Northwind-Frontend')
   const opts = create?.args[2] as Record<string, unknown>
   assert.equal(opts.sourceRef, 'qa')
   assert.equal(opts.targetRef, 'main')
@@ -268,7 +268,7 @@ try {
   assert.equal(opts.forceComplete, false, 'no policy bypass')
   // the fake answers mode 'open': Azure DevOps did not take the auto-complete the chain asked for
   assert.equal(itemOf(a, 'FE')?.prodNoAutoComplete, true, 'auto-complete not armed: recorded on the item')
-  assert.deepEqual(notes, ['PR qa → main creata per Themis-Frontend (auto-complete non armato)'])
+  assert.deepEqual(notes, ['PR qa → main creata per Northwind-Frontend (auto-complete non armato)'])
 
   // B is not the owner: its polls never call Azure DevOps
   calls.length = 0
@@ -303,7 +303,7 @@ try {
   const create2 = calls.find(c => c.name === 'create')?.args[2] as Record<string, unknown>
   assert.equal(create2.workItemIds, undefined, 'work items not readable: the PR is created without links')
   assert.doesNotMatch(String(create2.description), /## Work item/)
-  assert.equal(notes.at(-1), 'PR qa → main creata per Themis-API')
+  assert.equal(notes.at(-1), 'PR qa → main creata per Northwind-API')
   assert.equal(itemOf(b, 'BE')?.prodNoAutoComplete, undefined, 'auto-complete armed: no warning')
   // the flag survives the chains file (sanitizeChains)
   assert.equal(itemOf(b, 'FE')?.prodNoAutoComplete, true)
@@ -322,7 +322,7 @@ try {
     assert.equal(itemOf(b, side)?.prodDone, true)
     assert.equal(itemOf(b, side)?.updatedAt, 30_000)
   }
-  assert.deepEqual(notes.slice(-2), ['rilascio in main completato per Themis-API', 'rilascio in main completato per Themis-Frontend'])
+  assert.deepEqual(notes.slice(-2), ['rilascio in main completato per Northwind-API', 'rilascio in main completato per Northwind-Frontend'])
   assert.equal(isChainActive(b.list()[0]), false, 'every item finished')
   // a finished chain is not polled any more
   calls.length = 0
@@ -337,8 +337,8 @@ try {
   const c2 = b.start({
     connectionId: 'c1', autoComplete: false,
     items: [
-      { side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 601, url: 'u601' } },
-      { side: 'FE', repo: 'Themis-Frontend', branches, qaPr: { id: 602, url: 'u602' } }
+      { side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 601, url: 'u601' } },
+      { side: 'FE', repo: 'Northwind-Frontend', branches, qaPr: { id: 602, url: 'u602' } }
     ]
   }, conn)
   await b.tick()
@@ -360,8 +360,8 @@ try {
   assert.equal(itemOf(second, 'FE')?.error, 'PR qa → main abbandonata')
   assert.equal(itemOf(second, 'FE')?.prodDone, undefined)
   assert.deepEqual(notes.slice(-2), [
-    'catena interrotta per Themis-API: PR develop → qa abbandonata',
-    'catena interrotta per Themis-Frontend: PR qa → main abbandonata'
+    'catena interrotta per Northwind-API: PR develop → qa abbandonata',
+    'catena interrotta per Northwind-Frontend: PR qa → main abbandonata'
   ])
   second.remove(c2.id)
 
@@ -395,25 +395,25 @@ try {
 
   // a chain written by 0.0.23 / 0.0.24 (done right after creating qa → prod): settled at the next poll
   writeFileSync(join(dir, 'ado-chains.json'), JSON.stringify({ chains: [{
-    id: 'legacy', connectionId: 'c1', organization: 'Contoso', project: 'Themis', autoComplete: true, createdAt: T0,
-    items: [{ side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 4420, url: '' }, prodPr: { id: 4422, url: '' }, status: 'done', updatedAt: T0 }]
+    id: 'legacy', connectionId: 'c1', organization: 'Contoso', project: 'Northwind', autoComplete: true, createdAt: T0,
+    items: [{ side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 4420, url: '' }, prodPr: { id: 4422, url: '' }, status: 'done', updatedAt: T0 }]
   }] }))
   world.prState[4422] = 'completed'
   assert.equal(itemOf(second, 'BE')?.status, 'waiting-prod', 'read as still waiting for its qa → prod PR')
   await second.tick()
   assert.equal(itemOf(second, 'BE')?.status, 'done')
   assert.equal(itemOf(second, 'BE')?.prodDone, true)
-  assert.equal(notes.at(-1), 'rilascio in main completato per Themis-API')
+  assert.equal(notes.at(-1), 'rilascio in main completato per Northwind-API')
   second.remove('legacy')
   second.stop()
 
   // the connection is gone: the item waits with the reason
-  const lost = make(300, () => 'connessione Contoso/Themis non trovata')
+  const lost = make(300, () => 'connessione Contoso/Northwind non trovata')
   world.prState[701] = 'completed'
   lost.start({ connectionId: 'c1', autoComplete: false, items: [{ side: 'BE', repo: 'R5', branches, qaPr: { id: 701, url: '' } }] }, conn)
   await lost.tick()
   assert.equal(itemOf(lost, 'BE')?.status, 'waiting-qa')
-  assert.equal(itemOf(lost, 'BE')?.lastError, 'connessione Contoso/Themis non trovata')
+  assert.equal(itemOf(lost, 'BE')?.lastError, 'connessione Contoso/Northwind non trovata')
   lost.cancel(lost.list()[0].id)
   lost.stop()
 
@@ -445,21 +445,21 @@ try {
   ado.use('contoso', 'pat')
 
   reply = () => json({ pullRequestId: 501, status: 'completed' })
-  assert.deepEqual(await ado.getPullRequestState('My Project', 'Themis-API', 501),
-    { id: 501, status: 'completed', url: 'https://dev.azure.com/contoso/My%20Project/_git/Themis-API/pullrequest/501' })
-  assert.equal(urls.at(-1), 'https://dev.azure.com/contoso/My%20Project/_apis/git/repositories/Themis-API/pullrequests/501?api-version=7.0')
+  assert.deepEqual(await ado.getPullRequestState('My Project', 'Northwind-API', 501),
+    { id: 501, status: 'completed', url: 'https://dev.azure.com/contoso/My%20Project/_git/Northwind-API/pullrequest/501' })
+  assert.equal(urls.at(-1), 'https://dev.azure.com/contoso/My%20Project/_apis/git/repositories/Northwind-API/pullrequests/501?api-version=7.0')
 
   reply = () => json({ value: [{ pullRequestId: 77 }] })
-  assert.deepEqual(await ado.findActivePullRequest('Themis', 'Themis-API', 'qa', 'main'),
-    { id: 77, url: 'https://dev.azure.com/contoso/Themis/_git/Themis-API/pullrequest/77' })
-  assert.equal(urls.at(-1), 'https://dev.azure.com/contoso/Themis/_apis/git/repositories/Themis-API/pullrequests?searchCriteria.status=active&searchCriteria.sourceRefName=refs%2Fheads%2Fqa&searchCriteria.targetRefName=refs%2Fheads%2Fmain&api-version=7.0')
+  assert.deepEqual(await ado.findActivePullRequest('Northwind', 'Northwind-API', 'qa', 'main'),
+    { id: 77, url: 'https://dev.azure.com/contoso/Northwind/_git/Northwind-API/pullrequest/77' })
+  assert.equal(urls.at(-1), 'https://dev.azure.com/contoso/Northwind/_apis/git/repositories/Northwind-API/pullrequests?searchCriteria.status=active&searchCriteria.sourceRefName=refs%2Fheads%2Fqa&searchCriteria.targetRefName=refs%2Fheads%2Fmain&api-version=7.0')
   reply = () => json({ value: [] })
-  assert.equal(await ado.findActivePullRequest('Themis', 'Themis-API', 'qa', 'main'), null)
+  assert.equal(await ado.findActivePullRequest('Northwind', 'Northwind-API', 'qa', 'main'), null)
 
   reply = () => json({ value: [{ commitId: 'a', comment: 'fix #1', author: { name: 'x' } }] })
-  assert.deepEqual(await ado.getCommitsBetween('Themis', 'Themis-API', 'qa', 'main', { strict: true }), [{ commitId: 'a', message: 'fix #1', author: 'x' }])
+  assert.deepEqual(await ado.getCommitsBetween('Northwind', 'Northwind-API', 'qa', 'main', { strict: true }), [{ commitId: 'a', message: 'fix #1', author: 'x' }])
   // commits of qa missing on main: ADO wants the target as itemVersion, the source as compareVersion
-  // (swapped, Themis-API listed the 660 commits quality has and develop lacks)
+  // (swapped, Northwind-API listed the 660 commits quality has and develop lacks)
   {
     const q = new URL(urls.at(-1)!).searchParams
     assert.equal(q.get('searchCriteria.itemVersion.version'), 'main', 'target branch is itemVersion')
@@ -467,18 +467,18 @@ try {
   }
   // not strict (the Release panel): an error still reads as no commit
   reply = () => new Response('', { status: 500 })
-  assert.deepEqual(await ado.getCommitsBetween('Themis', 'Themis-API', 'qa', 'main'), [])
+  assert.deepEqual(await ado.getCommitsBetween('Northwind', 'Northwind-API', 'qa', 'main'), [])
   // strict: every failure is a readable error, never "nothing to promote"
-  await assert.rejects(ado.getCommitsBetween('Themis', 'Themis-API', 'qa', 'main', { strict: true }), /^Error: errore Azure DevOps 500$/)
+  await assert.rejects(ado.getCommitsBetween('Northwind', 'Northwind-API', 'qa', 'main', { strict: true }), /^Error: errore Azure DevOps 500$/)
   reply = () => new Response('', { status: 401 })
-  await assert.rejects(ado.getPullRequestState('Themis', 'R', 1), /PAT non valido, scaduto o senza permesso Code \(Read\)/)
+  await assert.rejects(ado.getPullRequestState('Northwind', 'R', 1), /PAT non valido, scaduto o senza permesso Code \(Read\)/)
   reply = () => new Response('<html>sign in</html>', { status: 203 })
-  await assert.rejects(ado.getPullRequestState('Themis', 'R', 1), /PAT non valido o scaduto/)
+  await assert.rejects(ado.getPullRequestState('Northwind', 'R', 1), /PAT non valido o scaduto/)
   reply = () => new Response('<html>sign in</html>', { status: 200 })
-  await assert.rejects(ado.findActivePullRequest('Themis', 'R', 'qa', 'main'), /PAT non valido o scaduto/)
+  await assert.rejects(ado.findActivePullRequest('Northwind', 'R', 'qa', 'main'), /PAT non valido o scaduto/)
   reply = () => new Response('', { status: 404 })
-  await assert.rejects(ado.getPullRequestState('Themis', 'R', 1), /non trovato in Azure DevOps/)
+  await assert.rejects(ado.getPullRequestState('Northwind', 'R', 1), /non trovato in Azure DevOps/)
   reply = () => Object.assign(new TypeError('fetch failed'), { cause: new Error('getaddrinfo ENOTFOUND dev.azure.com') })
-  await assert.rejects(ado.getPullRequestState('Themis', 'R', 1), /Azure DevOps non raggiungibile: getaddrinfo ENOTFOUND dev\.azure\.com/)
+  await assert.rejects(ado.getPullRequestState('Northwind', 'R', 1), /Azure DevOps non raggiungibile: getaddrinfo ENOTFOUND dev\.azure\.com/)
 }
 console.log('ok — ado-chain')

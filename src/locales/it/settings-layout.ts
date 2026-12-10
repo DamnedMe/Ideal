@@ -96,6 +96,7 @@ export const IT: Record<string, string> = {
   'copy address': 'copia indirizzo',
   'opens the webapp in the browser of this PC, already paired after you confirm': 'apre la webapp nel browser di questo PC, associata appena confermi',
   'open and pair on this PC': 'apri e associa su questo PC',
+  'LAN: the bridge listens on every network of this PC without encryption. Use it only on networks you trust (not public Wi-Fi); Tailscale encrypts the traffic.': 'LAN: il bridge ascolta su tutte le reti di questo PC senza cifratura. Usalo solo su reti di cui ti fidi (non Wi-Fi pubblici); Tailscale invece cifra il traffico.',
   'Device on the home network without Tailscale? Tick LAN above.': 'Dispositivo sulla rete di casa senza Tailscale? Spunta LAN qui sopra.',
   'Frame this code with the phone camera app: it opens the webapp already paired in the browser. From the home-screen app: «Scan QR» and take a photo of it. From a computer: copy the link and open it in the browser.': "Inquadra questo codice con l'app Fotocamera del telefono: apre nel browser la webapp già associata. Dall'app sulla schermata Home: «Scansiona QR» e fotografalo. Da un computer: copia il link e aprilo nel browser.",
   'copy webapp link with pairing': 'copia link webapp con associazione',

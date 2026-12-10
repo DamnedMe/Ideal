@@ -6,8 +6,8 @@ import { test, expect, seedAdo, adoCalls } from './sql.fixture'
 // BE/FE choices, all saved through the main-process adoSettings API (in memory
 // in sql.fixture).
 
-const REPO = 'C:/repos/Themis-API'
-const FOLDER_KEY = 'c:/repos/themis-api'
+const REPO = 'C:/repos/Northwind-API'
+const FOLDER_KEY = 'c:/repos/northwind-api'
 
 const settingsNav = (page: Page) => page.getByRole('navigation', { name: 'settings pages' })
 const navPage = (page: Page, label: string) => settingsNav(page).getByRole('button', { name: label, exact: true })
@@ -76,7 +76,7 @@ test('settings: grouped navigation, search and the remembered page', async ({ pa
 
 test('settings: adding a connection verifies it, keeps the PAT write-only and clears it after saving', async ({ page }) => {
   // the new connection's project has a repository named like the open folder
-  await seedAdo(page, { newRepos: ['Themis-API', 'Themis-Frontend'] })
+  await seedAdo(page, { newRepos: ['Northwind-API', 'Northwind-Frontend'] })
   await openRepo(page, 'ado')
 
   // nothing configured: the DevOps panel says so and opens Settings › Azure DevOps › Connessioni
@@ -86,7 +86,7 @@ test('settings: adding a connection verifies it, keeps the PAT write-only and cl
 
   // with no connection the add form is the page
   const org = page.getByPlaceholder('contoso', { exact: true })
-  const project = page.getByPlaceholder('Themis', { exact: true })
+  const project = page.getByPlaceholder('Northwind', { exact: true })
   const pat = page.getByPlaceholder('paste the PAT', { exact: true })
   const save = page.getByRole('button', { name: 'verify and save' })
   await expect(pat).toHaveAttribute('type', 'password')
@@ -102,9 +102,9 @@ test('settings: adding a connection verifies it, keeps the PAT write-only and cl
   expect(await page.evaluate(() => (window as unknown as { __adoMock: { settings: { connections: unknown[] } } }).__adoMock.settings.connections)).toEqual([])
 
   // a project URL pasted into Organization fills both fields
-  await org.fill('https://dev.azure.com/contoso/Themis/_git/Themis-API')
+  await org.fill('https://dev.azure.com/contoso/Northwind/_git/Northwind-API')
   await expect(org).toHaveValue('contoso')
-  await expect(project).toHaveValue('Themis')
+  await expect(project).toHaveValue('Northwind')
   await pat.fill('secret-pat')
   await save.click()
 
@@ -112,7 +112,7 @@ test('settings: adding a connection verifies it, keeps the PAT write-only and cl
   await expect(page.getByText('2 repositories').first()).toBeVisible()
   expect(await adoCalls(page, 'saveConnection')).toEqual([
     [{ organization: 'bad', project: 'Shop', token: 'wrong-pat' }],
-    [{ organization: 'contoso', project: 'Themis', token: 'secret-pat' }]
+    [{ organization: 'contoso', project: 'Northwind', token: 'secret-pat' }]
   ])
 
   // the PAT never comes back: the form is gone, a new one starts empty, an edit only says it is saved
@@ -129,9 +129,9 @@ test('settings: adding a connection verifies it, keeps the PAT write-only and cl
 
   // back to DevOps: the only repository named like the folder is used and remembered
   await page.getByTitle('settings', { exact: true }).click()
-  await expect.poll(() => adoCalls(page, 'setFolder')).toEqual([[FOLDER_KEY, { connectionId: 'c1', repository: 'Themis-API' }]])
+  await expect.poll(() => adoCalls(page, 'setFolder')).toEqual([[FOLDER_KEY, { connectionId: 'c1', repository: 'Northwind-API' }]])
   await expect(page.getByTitle('Azure DevOps settings')).toBeVisible()
-  await expect.poll(() => adoCalls(page, 'pullRequests')).toContainEqual(['Themis', 'Themis-API'])
+  await expect.poll(() => adoCalls(page, 'pullRequests')).toContainEqual(['Northwind', 'Northwind-API'])
 })
 
 test('DevOps panel: two connections with a repository named like the folder ask which one to use', async ({ page }) => {
@@ -139,32 +139,32 @@ test('DevOps panel: two connections with a repository named like the folder ask 
     connections: [{ id: 'c1', organization: 'org1', project: 'p1' }, { id: 'c2', organization: 'org2', project: 'p2' }],
     tokens: { c1: true, c2: true },
     catalog: {
-      c1: { ok: true, repos: ['Themis-API', 'Themis-Frontend'] },
-      c2: { ok: true, repos: ['Other', 'themis-api'] }
+      c1: { ok: true, repos: ['Northwind-API', 'Northwind-Frontend'] },
+      c2: { ok: true, repos: ['Other', 'northwind-api'] }
     }
   })
   await openRepo(page, 'ado')
 
-  await expect(page.getByText('several Azure DevOps repositories are named «Themis-API»: choose the one to use for this folder')).toBeVisible()
+  await expect(page.getByText('several Azure DevOps repositories are named «Northwind-API»: choose the one to use for this folder')).toBeVisible()
   const select = page.getByLabel('Azure DevOps repository')
   await expect(select.locator('optgroup')).toHaveCount(2)
-  await expect(select.locator('optgroup[label="org1 / p1"] option')).toHaveText(['Themis-API'])
-  await expect(select.locator('optgroup[label="org2 / p2"] option')).toHaveText(['themis-api'])
+  await expect(select.locator('optgroup[label="org1 / p1"] option')).toHaveText(['Northwind-API'])
+  await expect(select.locator('optgroup[label="org2 / p2"] option')).toHaveText(['northwind-api'])
   const remember = page.getByRole('button', { name: 'use and remember' })
   await expect(remember).toBeDisabled()
   // nothing is used or saved before the choice
   expect(await adoCalls(page, 'setFolder')).toEqual([])
   expect(await adoCalls(page, 'use')).toEqual([])
 
-  await select.selectOption({ value: 'c2\nthemis-api' })
+  await select.selectOption({ value: 'c2\nnorthwind-api' })
   await expect(remember).toBeEnabled()
   await remember.click()
 
-  await expect.poll(() => adoCalls(page, 'setFolder')).toEqual([[FOLDER_KEY, { connectionId: 'c2', repository: 'themis-api' }]])
+  await expect.poll(() => adoCalls(page, 'setFolder')).toEqual([[FOLDER_KEY, { connectionId: 'c2', repository: 'northwind-api' }]])
   // ready: the panel works on the chosen connection and repository
   await expect(page.getByTitle('Azure DevOps settings')).toBeVisible()
   await expect(page.getByLabel('Azure DevOps repository')).toHaveCount(0)
-  await expect.poll(() => adoCalls(page, 'pullRequests')).toContainEqual(['p2', 'themis-api'])
+  await expect.poll(() => adoCalls(page, 'pullRequests')).toContainEqual(['p2', 'northwind-api'])
   expect((await adoCalls(page, 'use')).map(([id]) => id)).toContain('c2')
   expect((await adoCalls(page, 'use')).every(([id]) => id === 'c2')).toBe(true)
   expect((await adoCalls(page, 'workItems')).every(([p]) => p === 'p2')).toBe(true)
@@ -181,34 +181,34 @@ test('Release panel: BE and FE dropdowns save the choice through setRelease', as
     connections: [{ id: 'c1', organization: 'Org1', project: 'P1' }],
     tokens: { c1: true },
     folders: {
-      [FOLDER_KEY]: { connectionId: 'c1', repository: 'Themis-API' },
-      'c:/repos/themis-frontend': { connectionId: 'c1', repository: 'Themis-Frontend' }
+      [FOLDER_KEY]: { connectionId: 'c1', repository: 'Northwind-API' },
+      'c:/repos/northwind-frontend': { connectionId: 'c1', repository: 'Northwind-Frontend' }
     },
-    release: { 'org1/p1': { branches: { 'Themis-API': { qa: 'qa' } } } },
-    catalog: { c1: { ok: true, repos: ['Other', 'Themis-API', 'Themis-Frontend'] } }
+    release: { 'org1/p1': { branches: { 'Northwind-API': { qa: 'qa' } } } },
+    catalog: { c1: { ok: true, repos: ['Other', 'Northwind-API', 'Northwind-Frontend'] } }
   })
   await openRepo(page, 'release')
 
   const be = page.getByLabel('BE repository')
   const fe = page.getByLabel('FE repository')
   // defaults: BE = the folder's repository, FE = the repository of another folder of the project
-  await expect(be).toHaveValue('Themis-API')
-  await expect(be.locator('option:checked')).toHaveText('Themis-API (this folder)')
-  await expect(fe).toHaveValue('Themis-Frontend')
+  await expect(be).toHaveValue('Northwind-API')
+  await expect(be.locator('option:checked')).toHaveText('Northwind-API (this folder)')
+  await expect(fe).toHaveValue('Northwind-Frontend')
   // FE never offers the BE
-  await expect(fe.locator('option')).toHaveText(['—', 'Other', 'Themis-Frontend'])
+  await expect(fe.locator('option')).toHaveText(['—', 'Other', 'Northwind-Frontend'])
   await expect(page.getByText('saved in')).toBeVisible()
 
   await be.selectOption('Other')
   await expect.poll(() => adoCalls(page, 'setRelease'))
-    .toEqual([['org1/p1', { branches: { 'Themis-API': { qa: 'qa' } }, beRepo: 'Other' }]])
+    .toEqual([['org1/p1', { branches: { 'Northwind-API': { qa: 'qa' } }, beRepo: 'Other' }]])
   await expect(be).toHaveValue('Other')
-  await expect(fe.locator('option')).toHaveText(['—', 'Themis-API', 'Themis-Frontend'])
+  await expect(fe.locator('option')).toHaveText(['—', 'Northwind-API', 'Northwind-Frontend'])
 
-  await fe.selectOption('Themis-API')
+  await fe.selectOption('Northwind-API')
   await expect.poll(async () => (await adoCalls(page, 'setRelease'))[1])
-    .toEqual(['org1/p1', { branches: { 'Themis-API': { qa: 'qa' } }, beRepo: 'Other', feRepo: 'Themis-API' }])
-  await expect(fe).toHaveValue('Themis-API')
+    .toEqual(['org1/p1', { branches: { 'Northwind-API': { qa: 'qa' } }, beRepo: 'Other', feRepo: 'Northwind-API' }])
+  await expect(fe).toHaveValue('Northwind-API')
 
   // every call went to the folder's connection, the new BE is previewed
   expect((await adoCalls(page, 'use')).every(([id]) => id === 'c1')).toBe(true)
@@ -218,12 +218,12 @@ test('Release panel: BE and FE dropdowns save the choice through setRelease', as
   await page.getByRole('button', { name: 'Settings › Azure DevOps › Release' }).click()
   await expect(navPage(page, 'Release')).toHaveAttribute('aria-current', 'page')
   await expect(page.getByTitle('backend repository')).toHaveValue('Other')
-  await expect(page.getByTitle('frontend repository')).toHaveValue('Themis-API')
+  await expect(page.getByTitle('frontend repository')).toHaveValue('Northwind-API')
 })
 
 test('startup: the old localStorage Azure DevOps configuration moves to the main process', async ({ page }) => {
-  const legacy = { [FOLDER_KEY]: { organization: 'org1', project: 'p1', repository: 'Themis-API', token: 'legacy-pat', isConnected: true } }
-  const promotion = { 'org1/p1': { feRepo: 'Themis-Frontend' } }
+  const legacy = { [FOLDER_KEY]: { organization: 'org1', project: 'p1', repository: 'Northwind-API', token: 'legacy-pat', isConnected: true } }
+  const promotion = { 'org1/p1': { feRepo: 'Northwind-Frontend' } }
   await page.addInitScript(({ legacy, promotion }) => {
     localStorage.setItem('damnedide_ado_connections', JSON.stringify(legacy))
     localStorage.setItem('damnedide_ado_promotion', JSON.stringify(promotion))

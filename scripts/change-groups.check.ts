@@ -6,28 +6,28 @@ import { CHANGE_GROUPS, classifyChange, dirOf, fileNameOf, groupChanges } from '
 const cases: [string, string][] = [
   // the rows of the reported screenshot
   ['docs/tecnica/impersonation/impersonation.md', 'docs'],
-  ['Themis.Application/Services/StoreManagerService.cs', 'service'],
-  ['Themis.Tests/Controllers/UsersControllerEntityInfoTests.cs', 'test'],
-  ['Themis.Tests/StoreManagerServiceTests.cs', 'test'],
-  ['ThemisAPI/Controllers/UsersController.cs', 'controller'],
+  ['Northwind.Application/Services/StoreManagerService.cs', 'service'],
+  ['Northwind.Tests/Controllers/UsersControllerEntityInfoTests.cs', 'test'],
+  ['Northwind.Tests/StoreManagerServiceTests.cs', 'test'],
+  ['NorthwindAPI/Controllers/UsersController.cs', 'controller'],
   // DB
-  ['Themis.Infrastructure/Migrations/20240101_Init.cs', 'db'],
-  ['Migrations/ThemisDbContextModelSnapshot.cs', 'db'],
-  ['Data/ThemisDbContext.cs', 'db'],
-  ['Themis.Infrastructure/Persistence/AppContext.cs', 'db'],
+  ['Northwind.Infrastructure/Migrations/20240101_Init.cs', 'db'],
+  ['Migrations/NorthwindDbContextModelSnapshot.cs', 'db'],
+  ['Data/NorthwindDbContext.cs', 'db'],
+  ['Northwind.Infrastructure/Persistence/AppContext.cs', 'db'],
   ['Persistence/Configurations/UserConfiguration.cs', 'db'],
   ['scripts/seed.sql', 'db'],
   // backend layers
-  ['Themis.Domain/DTOs/UserDto.cs', 'model'],
-  ['Themis.Api/Requests/CreateUserRequest.cs', 'model'],
-  ['Themis.Application/Interfaces/IStoreService.cs', 'contract'],
-  ['Themis.Application/IUserRepository.cs', 'contract'],
-  ['Themis.Infrastructure/Repositories/UserRepository.cs', 'repository'],
+  ['Northwind.Domain/DTOs/UserDto.cs', 'model'],
+  ['Northwind.Api/Requests/CreateUserRequest.cs', 'model'],
+  ['Northwind.Application/Interfaces/IStoreService.cs', 'contract'],
+  ['Northwind.Application/IUserRepository.cs', 'contract'],
+  ['Northwind.Infrastructure/Repositories/UserRepository.cs', 'repository'],
   ['Helpers/DateHelper.cs', 'helper'],
   ['src/app/core/functions/date-only.functions.ts', 'helper'],
   ['src/app/core/validators/phone.validator.ts', 'helper'],
   ['src/app/core/functions/date-only.functions.spec.ts', 'test'],
-  ['Themis.Application/StringExtensions.cs', 'helper'],
+  ['Northwind.Application/StringExtensions.cs', 'helper'],
   // frontend
   ['src/app/x/x.component.ts', 'ui'],
   ['src/app/x/x.component.html', 'ui'],
@@ -46,16 +46,16 @@ const cases: [string, string][] = [
   ['src/environments/environment.prod.ts', 'config'],
   ['e2e/login.ts', 'test'],
   // config / docs / other
-  ['ThemisAPI/appsettings.Development.json', 'config'],
-  ['ThemisAPI/ThemisAPI.csproj', 'config'],
-  ['ThemisAPI/Properties/launchSettings.json', 'config'],
+  ['NorthwindAPI/appsettings.Development.json', 'config'],
+  ['NorthwindAPI/NorthwindAPI.csproj', 'config'],
+  ['NorthwindAPI/Properties/launchSettings.json', 'config'],
   ['.github/workflows/release.yml', 'config'],
   ['Dockerfile', 'config'],
   ['README.md', 'docs'],
-  ['ThemisAPI/Program.cs', 'other'],
+  ['NorthwindAPI/Program.cs', 'other'],
   // Windows separators, any case
-  ['Themis.Tests\\Controllers\\UsersControllerEntityInfoTests.cs', 'test'],
-  ['ThemisAPI\\CONTROLLERS\\Home.cs', 'controller']
+  ['Northwind.Tests\\Controllers\\UsersControllerEntityInfoTests.cs', 'test'],
+  ['NorthwindAPI\\CONTROLLERS\\Home.cs', 'controller']
 ]
 for (const [path, expected] of cases) assert.equal(classifyChange(path), expected, path)
 
@@ -74,10 +74,10 @@ assert.equal(dirOf('.worktrees/feat-1/'), '.worktrees')
 // only the non-empty groups, in CHANGE_GROUPS order; inside, by file name then path
 const files = [
   'README.md',
-  'Themis.Tests/StoreManagerServiceTests.cs',
-  'ThemisAPI/Controllers/UsersController.cs',
-  'Themis.Application/Services/StoreManagerService.cs',
-  'Themis.Tests/Controllers/UsersControllerEntityInfoTests.cs',
+  'Northwind.Tests/StoreManagerServiceTests.cs',
+  'NorthwindAPI/Controllers/UsersController.cs',
+  'Northwind.Application/Services/StoreManagerService.cs',
+  'Northwind.Tests/Controllers/UsersControllerEntityInfoTests.cs',
   'b/Services/AService.cs',
   'a/Services/AService.cs'
 ].map(path => ({ path }))
@@ -85,10 +85,10 @@ const groups = groupChanges(files)
 assert.deepEqual(groups.map(g => g.id), ['controller', 'service', 'test', 'docs'])
 assert.deepEqual(groups.map(g => g.label), ['Controller', 'Service', 'Test', 'Documentation'])
 assert.deepEqual(groups[1].files.map(f => f.path), [
-  'a/Services/AService.cs', 'b/Services/AService.cs', 'Themis.Application/Services/StoreManagerService.cs'
+  'a/Services/AService.cs', 'b/Services/AService.cs', 'Northwind.Application/Services/StoreManagerService.cs'
 ])
 assert.deepEqual(groups[2].files.map(f => f.path), [
-  'Themis.Tests/StoreManagerServiceTests.cs', 'Themis.Tests/Controllers/UsersControllerEntityInfoTests.cs'
+  'Northwind.Tests/StoreManagerServiceTests.cs', 'Northwind.Tests/Controllers/UsersControllerEntityInfoTests.cs'
 ])
 assert.equal(groups.reduce((n, g) => n + g.files.length, 0), files.length, 'every file in one group')
 assert.deepEqual(groupChanges([]), [])

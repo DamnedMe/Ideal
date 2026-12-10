@@ -52,7 +52,7 @@ async function main() {
   check('listDatabases contains test db', dbs.includes(testDb), JSON.stringify(dbs))
 
   // 5) hyphenated database name (regression for "Incorrect syntax near '-'")
-  const hypDb = 'themis-db'
+  const hypDb = 'northwind-db'
   await svc.executeQuery(connId, `IF DB_ID('${hypDb}') IS NULL CREATE DATABASE [${hypDb}]`)
   const tablesHyp = await svc.listTables(connId, hypDb)
   check('listTables on hyphen db (bracketed)', Array.isArray(tablesHyp), JSON.stringify(tablesHyp))

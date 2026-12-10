@@ -26,9 +26,9 @@ assert.ok(quoted.includes("N'D:\\it''s.bak'"), quoted)
 assert.ok(quoted.includes('WITH STATS = 10, COPY_ONLY'), quoted)
 
 // ─── file names ──────────────────────────────────────────────────────────────
-assert.equal(defaultBackupFileName('Themis', date), 'Themis_20260925_103005.bak')
-assert.equal(dataTierTargetName('Themis', 'extract', date), 'Themis_20260925_103005.dacpac')
-assert.equal(dataTierTargetName('Themis', 'export', date), 'Themis_20260925_103005.bacpac')
+assert.equal(defaultBackupFileName('Northwind', date), 'Northwind_20260925_103005.bak')
+assert.equal(dataTierTargetName('Northwind', 'extract', date), 'Northwind_20260925_103005.dacpac')
+assert.equal(dataTierTargetName('Northwind', 'export', date), 'Northwind_20260925_103005.bacpac')
 
 // ─── server path join ────────────────────────────────────────────────────────
 assert.equal(joinServerPath('C:\\Backup\\', 'db.bak'), 'C:\\Backup\\db.bak')
@@ -56,8 +56,8 @@ assert.deepEqual(dataTierArgs('import', 'Server=.;', 'C:\\t\\x.bacpac', 'NewDb')
   '/TargetConnectionString:Server=.;',
   '/TargetDatabaseName:NewDb'
 ])
-assert.equal(suggestedImportDatabaseName('Themis', 'bak'), 'Themis_restore')
-assert.equal(suggestedImportDatabaseName('Themis', 'bacpac'), 'Themis_import')
+assert.equal(suggestedImportDatabaseName('Northwind', 'bak'), 'Northwind_restore')
+assert.equal(suggestedImportDatabaseName('Northwind', 'bacpac'), 'Northwind_import')
 
 // ─── RESTORE from .bak ───────────────────────────────────────────────────────
 assert.equal(buildFileListStatement("C:\\b\\it's.bak"), "RESTORE FILELISTONLY FROM DISK = N'C:\\b\\it''s.bak'")

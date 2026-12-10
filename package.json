@@ -48,6 +48,7 @@
     "test:release-remote": "node --experimental-strip-types scripts/release-remote.check.ts",
     "test:mcp-server": "node --experimental-strip-types scripts/mcp-server.check.ts",
     "test:gittree": "node --experimental-strip-types scripts/gittree.check.ts",
+    "test:external-url": "node --experimental-strip-types scripts/external-url.check.ts",
     "test:shared-storage": "node --experimental-strip-types scripts/shared-storage.check.ts",
     "test:instance-lock": "node --experimental-strip-types scripts/instance-lock.check.ts",
     "test:i18n": "node --experimental-strip-types scripts/i18n.check.ts",

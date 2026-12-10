@@ -137,7 +137,7 @@ export function ConnectionsPage({ onOpenPage }: { onOpenPage: (page: SettingsPag
             </FieldLabel>
             <FieldLabel grow label="Project">
               <input value={cur.project} onChange={(e) => setField('project', e.target.value)} onKeyDown={onEnter}
-                placeholder="Themis" spellCheck={false} autoComplete="off"
+                placeholder="Northwind" spellCheck={false} autoComplete="off"
                 title={t('Azure DevOps project')} data-tip-desc={t('the project that holds the repositories')}
                 style={inputStyle} />
             </FieldLabel>

@@ -251,7 +251,7 @@ function extractTables(query: string): { schema: string; name: string }[] {
     .replace(/--[^\r\n]*/g, ' ')
     .replace(/'[^']*'/g, ' ')
   const tables: { schema: string; name: string }[] = []
-  // Bracketed parts may contain hyphens/spaces (`[themis-masterdb-dev]`); bare
+  // Bracketed parts may contain hyphens/spaces (`[northwind-masterdb-dev]`); bare
   // identifiers stay alphanumeric. Handles `Table`, `schema.Table`, `[db].[schema].[Table]`.
   const ident = '(?:\\[[^\\]]+\\]|[A-Za-z0-9_]+)'
   const strip = (s: string) => s.replace(/^\[|\]$/g, '')

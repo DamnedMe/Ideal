@@ -1,7 +1,7 @@
 import { test, expect } from './sql.fixture'
 import type { Page } from '@playwright/test'
 
-const SERVER = 'prod-azure-sql-dbserver.database.windows.net'
+const SERVER = 'contoso-sql-prod.database.windows.net'
 const LABEL = `${SERVER}/devops`
 
 // The connection points at Azure SQL, whose firewall refuses this IP (error 40615, in Italian as
@@ -13,7 +13,7 @@ async function blockedAzureServer(page: Page) {
     }]))
     const state = { allowed: false, allowCalls: [] as unknown[][], connects: 0 }
     ;(window as unknown as { __fw: typeof state }).__fw = state
-    const error = () => new Error("Error invoking remote method 'sql:connect': Error: Impossibile aprire il server 'prod-azure-sql-dbserver' richiesto dal login. Il client con indirizzo IP '78.210.67.42' non può accedere al server. Per abilitare l'accesso, utilizza il Portale di Gestione Azure o esegui sp_set_firewall_rule sul database master per creare una regola firewall per questo indirizzo IP o intervallo di indirizzi.")
+    const error = () => new Error("Error invoking remote method 'sql:connect': Error: Impossibile aprire il server 'contoso-sql-prod' richiesto dal login. Il client con indirizzo IP '203.0.113.42' non può accedere al server. Per abilitare l'accesso, utilizza il Portale di Gestione Azure o esegui sp_set_firewall_rule sul database master per creare una regola firewall per questo indirizzo IP o intervallo di indirizzi.")
     const sql = (window as unknown as { electronAPI: { sql: Record<string, unknown> } }).electronAPI.sql
     sql.connect = async (config: { connectionId?: string }) => {
       state.connects++
@@ -26,7 +26,7 @@ async function blockedAzureServer(page: Page) {
       await new Promise(resolve => setTimeout(resolve, 150))
       state.allowed = true
       return {
-        ruleName: 'Ideal_PC', serverName: 'prod-azure-sql-dbserver', subscriptionId: 's', resourceGroup: 'rg',
+        ruleName: 'Ideal_PC', serverName: 'contoso-sql-prod', subscriptionId: 's', resourceGroup: 'rg',
         portalUrl: 'https://portal.azure.com/#resource/x/networking', via: 'browser'
       }
     }
@@ -44,11 +44,11 @@ test('a connection refused by the Azure SQL firewall offers to authorize the IP,
 
   const dialog = page.getByRole('dialog', { name: 'Azure SQL firewall' })
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('78.210.67.42')
+  await expect(dialog).toContainText('203.0.113.42')
 
   await dialog.getByRole('button', { name: 'authorize IP' }).click()
   await expect(dialog).toBeHidden()
-  expect((await fw(page)).allowCalls).toEqual([[SERVER, '78.210.67.42']])
+  expect((await fw(page)).allowCalls).toEqual([[SERVER, '203.0.113.42']])
   await expect(page.getByLabel(`expand connection ${LABEL}`)).toBeVisible()
 })
 
@@ -58,7 +58,7 @@ test('the connection menu authorizes the IP on demand', async ({ page }) => {
   await page.getByText('authorize my IP on the Azure firewall…', { exact: true }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Azure SQL firewall' })
-  await expect(dialog).toContainText('78.210.67.42')
+  await expect(dialog).toContainText('203.0.113.42')
   await dialog.getByRole('button', { name: 'authorize IP' }).click()
   await expect(dialog).toBeHidden()
   expect((await fw(page)).allowed).toBe(true)

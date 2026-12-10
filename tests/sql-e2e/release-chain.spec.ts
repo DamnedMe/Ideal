@@ -7,18 +7,18 @@ import type { AdoMockSeed } from './sql.fixture'
 // (adoChain.start, in memory in sql.fixture), which creates each qa → prod PR
 // once its develop → qa PR is completed; the project's chains are listed below.
 
-const REPO = 'C:/repos/Themis-API'
-const FOLDER_KEY = 'c:/repos/themis-api'
+const REPO = 'C:/repos/Northwind-API'
+const FOLDER_KEY = 'c:/repos/northwind-api'
 const branches = { dev: 'develop', qa: 'qa', prod: 'main' }
 
 const base: AdoMockSeed = {
   connections: [{ id: 'c1', organization: 'Org1', project: 'P1' }],
   tokens: { c1: true },
   folders: {
-    [FOLDER_KEY]: { connectionId: 'c1', repository: 'Themis-API' },
-    'c:/repos/themis-frontend': { connectionId: 'c1', repository: 'Themis-Frontend' }
+    [FOLDER_KEY]: { connectionId: 'c1', repository: 'Northwind-API' },
+    'c:/repos/northwind-frontend': { connectionId: 'c1', repository: 'Northwind-Frontend' }
   },
-  catalog: { c1: { ok: true, repos: ['Other', 'Themis-API', 'Themis-Frontend'] } }
+  catalog: { c1: { ok: true, repos: ['Other', 'Northwind-API', 'Northwind-Frontend'] } }
 }
 
 const settingsNav = (page: Page) => page.getByRole('navigation', { name: 'settings pages' })
@@ -38,12 +38,12 @@ test('Release panel: develop → qa → prod asks one confirmation, creates deve
   await seedAdo(page, {
     ...base,
     commits: {
-      'Themis-API:develop->qa': [
+      'Northwind-API:develop->qa': [
         { commitId: 'a1b2c3d4e5', message: 'Merged PR 12: #5444 login', author: 'Dev' },
         { commitId: 'f6a7b8c9d0', message: 'fix layout', author: 'Dev' }
       ],
       // the FE has nothing for qa but commits for prod: its chain starts at qa → prod
-      'Themis-Frontend:qa->main': [{ commitId: 'e1e2e3e4e5', message: 'Merged PR 13: #5445 menu', author: 'Dev' }]
+      'Northwind-Frontend:qa->main': [{ commitId: 'e1e2e3e4e5', message: 'Merged PR 13: #5445 menu', author: 'Dev' }]
     },
     workItems: [{ id: 5444, title: 'Login', type: 'Bug', state: 'Done', assignedTo: '', url: '' }]
   })
@@ -68,10 +68,10 @@ test('Release panel: develop → qa → prod asks one confirmation, creates deve
   const dialog = page.getByRole('dialog', { name: 'confirm release chain develop → qa → prod' })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('This confirmation covers production too')
-  await expect(dialog).toContainText('BE · Themis-API')
+  await expect(dialog).toContainText('BE · Northwind-API')
   await expect(dialog).toContainText('1. develop → qa: new PR · 2 commits · 1 work item')
   await expect(dialog).toContainText('2. qa → main: PR created as soon as the develop → qa PR is completed')
-  await expect(dialog).toContainText('FE · Themis-Frontend')
+  await expect(dialog).toContainText('FE · Northwind-Frontend')
   await expect(dialog).toContainText('1. develop → qa: nothing to promote, it starts at step 2')
   await expect(dialog).toContainText('2. qa → main: PR created at once · 1 commit')
   await expect(dialog).toContainText('2. qa → main: PR created as soon as the develop → qa PR is completed · with every work item of its commits')
@@ -85,7 +85,7 @@ test('Release panel: develop → qa → prod asks one confirmation, creates deve
   const created = await adoCalls(page, 'createPr')
   expect(created).toHaveLength(1)
   expect(created[0][0]).toBe('P1')
-  expect(created[0][1]).toBe('Themis-API')
+  expect(created[0][1]).toBe('Northwind-API')
   expect(created[0][2]).toMatchObject({
     sourceRef: 'develop', targetRef: 'qa', autoComplete: true, workItemIds: [5444],
     deleteSourceBranch: false, forceComplete: false
@@ -96,15 +96,15 @@ test('Release panel: develop → qa → prod asks one confirmation, creates deve
     connectionId: 'c1',
     autoComplete: true,
     items: [
-      { side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 501, url: 'https://dev.azure.com/mock/P1/_git/Themis-API/pullrequest/501' } },
-      { side: 'FE', repo: 'Themis-Frontend', branches }
+      { side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 501, url: 'https://dev.azure.com/mock/P1/_git/Northwind-API/pullrequest/501' } },
+      { side: 'FE', repo: 'Northwind-Frontend', branches }
     ]
   }]])
-  await expect(page.getByText('release chain started: BE Themis-API, FE Themis-Frontend')).toBeVisible()
+  await expect(page.getByText('release chain started: BE Northwind-API, FE Northwind-Frontend')).toBeVisible()
 
   // the chain is listed with both steps
   const chains = page.getByRole('region', { name: 'running chains' })
-  const chain = chains.getByRole('group', { name: 'chain Themis-API, Themis-Frontend' })
+  const chain = chains.getByRole('group', { name: 'chain Northwind-API, Northwind-Frontend' })
   await expect(chain).toBeVisible()
   await expect(chain.getByRole('button', { name: 'PR #501 ↗' })).toBeVisible()
   await expect(chain).toContainText('starts when the develop → qa PR is completed')
@@ -112,7 +112,7 @@ test('Release panel: develop → qa → prod asks one confirmation, creates deve
   await expect(chain.getByRole('button', { name: 'cancel chain' })).toBeVisible()
   // both repositories are now in a running chain: nothing more to start
   await expect(page.getByRole('button', { name: 'start chain (0)' })).toBeDisabled()
-  await expect(page.getByText('release chain already running for Themis-Frontend', { exact: false })).toBeVisible()
+  await expect(page.getByText('release chain already running for Northwind-Frontend', { exact: false })).toBeVisible()
   // starting a chain does not read the previews again: the badge of the PR just created stays
   await expect(page.getByRole('button', { name: 'PR #501 created (auto-complete) ↗' })).toBeVisible()
 })
@@ -122,17 +122,17 @@ test('Release panel: the remembered chain stage follows an active develop → qa
   await seedAdo(page, {
     ...base,
     release: { 'org1/p1': { stage: 'dev-qa-prod' } },
-    commits: { 'Themis-API:develop->qa': [{ commitId: 'a1b2c3d4e5', message: 'fix', author: 'Dev' }] },
+    commits: { 'Northwind-API:develop->qa': [{ commitId: 'a1b2c3d4e5', message: 'fix', author: 'Dev' }] },
     pullRequests: {
-      'Themis-API': [{
+      'Northwind-API': [{
         id: 77, title: 'Release', status: 'active', sourceBranch: 'develop', targetBranch: 'qa', createdBy: 'Dev',
-        isDraft: false, needsApproval: false, myVote: 0, reviewers: [], url: 'https://dev.azure.com/mock/P1/_git/Themis-API/pullrequest/77'
+        isDraft: false, needsApproval: false, myVote: 0, reviewers: [], url: 'https://dev.azure.com/mock/P1/_git/Northwind-API/pullrequest/77'
       }]
     },
     chains: [
       {
         id: 'old', connectionId: 'c1', organization: 'Org1', project: 'P1', autoComplete: false, createdAt: t,
-        items: [{ side: 'FE', repo: 'Themis-Frontend', branches, qaPr: { id: 600, url: '' }, prodPr: { id: 900, url: '' }, prodDone: true, status: 'done', updatedAt: t }]
+        items: [{ side: 'FE', repo: 'Northwind-Frontend', branches, qaPr: { id: 600, url: '' }, prodPr: { id: 900, url: '' }, prodDone: true, status: 'done', updatedAt: t }]
       },
       {
         id: 'running', connectionId: 'c1', organization: 'Org1', project: 'P1', autoComplete: true, createdAt: t + 60_000,
@@ -163,7 +163,7 @@ test('Release panel: the remembered chain stage follows an active develop → qa
   await expect(running).toContainText('waiting for qa')
   await expect(running).toContainText('waiting for completion')
   await expect(running).toContainText('last check failed: Azure DevOps non raggiungibile: offline · retrying every 30 s')
-  const done = chains.getByRole('group', { name: 'chain Themis-Frontend' })
+  const done = chains.getByRole('group', { name: 'chain Northwind-Frontend' })
   await expect(done.getByRole('button', { name: 'PR #600 ↗' })).toBeVisible()
   await expect(done.getByRole('button', { name: 'PR #900 ↗' })).toBeVisible()
   await expect(done).toContainText('completed')
@@ -183,7 +183,7 @@ test('Release panel: the remembered chain stage follows an active develop → qa
   await expect.poll(() => adoCalls(page, 'chainStart')).toEqual([[{
     connectionId: 'c1',
     autoComplete: false,
-    items: [{ side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 77, url: 'https://dev.azure.com/mock/P1/_git/Themis-API/pullrequest/77' } }]
+    items: [{ side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 77, url: 'https://dev.azure.com/mock/P1/_git/Northwind-API/pullrequest/77' } }]
   }]])
   expect(await adoCalls(page, 'createPr')).toEqual([])
   await expect(chains.getByRole('group')).toHaveCount(4)
@@ -217,8 +217,8 @@ test('Release panel: a chain follows its qa → prod PR until it is completed', 
     release: { 'org1/p1': { stage: 'dev-qa-prod' } },
     chains: [
       chain('prod', t + 60_000, [
-        { side: 'BE', repo: 'Themis-API', qaPr: { id: 4420, url: '' }, prodPr: { id: 4422, url: '' }, status: 'waiting-prod' },
-        { side: 'FE', repo: 'Themis-Frontend', qaPr: { id: 4421, url: '' }, prodPr: { id: 4423, url: '' }, prodNoAutoComplete: true, status: 'waiting-prod' }
+        { side: 'BE', repo: 'Northwind-API', qaPr: { id: 4420, url: '' }, prodPr: { id: 4422, url: '' }, status: 'waiting-prod' },
+        { side: 'FE', repo: 'Northwind-Frontend', qaPr: { id: 4421, url: '' }, prodPr: { id: 4423, url: '' }, prodNoAutoComplete: true, status: 'waiting-prod' }
       ]),
       chain('qa', t + 30_000, [{ side: 'BE', repo: 'Legacy', qaPr: { id: 610, url: '' }, qaNoAutoComplete: true, status: 'waiting-qa' }]),
       chain('released', t, [{ side: 'BE', repo: 'Other', qaPr: { id: 600, url: '' }, prodPr: { id: 900, url: '' }, prodDone: true, status: 'done' }]),
@@ -232,14 +232,14 @@ test('Release panel: a chain follows its qa → prod PR until it is completed', 
   const chains = page.getByRole('region', { name: 'running chains' })
   await expect(chains.getByRole('group')).toHaveCount(4)
   // the qa → prod PR is open: still running, followed until it is completed
-  const waiting = chains.getByRole('group', { name: 'chain Themis-API, Themis-Frontend' })
+  const waiting = chains.getByRole('group', { name: 'chain Northwind-API, Northwind-Frontend' })
   await expect(waiting).toContainText('waiting for prod')
   await expect(waiting).toContainText(/1\. develop → qa\s*PR #4420 ↗\s*completed/)
   await expect(waiting).toContainText(/2\. qa → main\s*PR #4422 ↗\s*waiting for completion/)
   await expect(waiting).toContainText(/2\. qa → main\s*PR #4423 ↗\s*waiting for completion · auto-complete not armed: set it in Azure DevOps/)
   await expect(waiting.getByRole('button', { name: 'remove' })).toHaveCount(0)
   // ... so its repositories cannot start another chain
-  await expect(page.getByText('release chain already running for Themis-API', { exact: false })).toBeVisible()
+  await expect(page.getByText('release chain already running for Northwind-API', { exact: false })).toBeVisible()
   // develop → qa not armed by Azure DevOps: said while it waits
   await expect(chains.getByRole('group', { name: 'chain Legacy' }))
     .toContainText(/1\. develop → qa\s*PR #610 ↗\s*waiting for completion · auto-complete not armed: set it in Azure DevOps/)
@@ -265,15 +265,15 @@ test('Release panel: the previews are read again when a chain creates the qa →
   const t = Date.UTC(2026, 10, 5, 9, 30)
   const openPr = {
     id: 4422, title: 'Release', status: 'active', sourceBranch: 'qa', targetBranch: 'main', createdBy: 'Dev',
-    isDraft: false, needsApproval: false, myVote: 0, reviewers: [], url: 'https://dev.azure.com/mock/P1/_git/Themis-API/pullrequest/4422'
+    isDraft: false, needsApproval: false, myVote: 0, reviewers: [], url: 'https://dev.azure.com/mock/P1/_git/Northwind-API/pullrequest/4422'
   }
   await seedAdo(page, {
     ...base,
     release: { 'org1/p1': { stage: 'qa-prod' } },
-    commits: { 'Themis-API:qa->main': [{ commitId: 'c1c2c3c4c5', message: 'fix', author: 'Dev' }] },
+    commits: { 'Northwind-API:qa->main': [{ commitId: 'c1c2c3c4c5', message: 'fix', author: 'Dev' }] },
     chains: [{
       id: 'c', connectionId: 'c1', organization: 'Org1', project: 'P1', autoComplete: true, createdAt: t,
-      items: [{ side: 'BE', repo: 'Themis-API', branches, qaPr: { id: 4420, url: '' }, status: 'waiting-qa', updatedAt: t }]
+      items: [{ side: 'BE', repo: 'Northwind-API', branches, qaPr: { id: 4420, url: '' }, status: 'waiting-qa', updatedAt: t }]
     }]
   })
   await openAdoRepo(page, REPO, 'release')
@@ -286,7 +286,7 @@ test('Release panel: the previews are read again when a chain creates the qa →
   const poll = (patch: Record<string, unknown>, prs: unknown[]) => page.evaluate(({ patch, prs }) => {
     const m = (window as unknown as { __adoMock: { chains: Array<{ items: Record<string, unknown>[] }>; pullRequests: Record<string, unknown[]> } }).__adoMock
     Object.assign(m.chains[0].items[0], patch)
-    m.pullRequests['Themis-API'] = prs
+    m.pullRequests['Northwind-API'] = prs
     window.dispatchEvent(new Event('focus'))
   }, { patch, prs })
   const reads = async () => (await adoCalls(page, 'branches')).length
@@ -343,8 +343,8 @@ test('Release panel: in the chain stage a failed develop → qa read is an error
   await seedAdo(page, {
     ...base,
     release: { 'org1/p1': { stage: 'dev-qa-prod' } },
-    commitErrors: { 'Themis-API:develop->qa': 'errore Azure DevOps 503' },
-    commits: { 'Themis-API:qa->main': [{ commitId: 'e1e2e3e4e5', message: 'fix', author: 'Dev' }] }
+    commitErrors: { 'Northwind-API:develop->qa': 'errore Azure DevOps 503' },
+    commits: { 'Northwind-API:qa->main': [{ commitId: 'e1e2e3e4e5', message: 'fix', author: 'Dev' }] }
   })
   await openAdoRepo(page, REPO, 'release')
 

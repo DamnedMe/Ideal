@@ -102,7 +102,7 @@ export function mainFolderPath(repoPath: string, gitCommonDir: string | null): s
   return parent === '' || /^[A-Za-z]:$/.test(parent) ? `${parent}/` : parent
 }
 
-/** Last segment of a path (`C:\repos\Themis-API\` -> `Themis-API`). */
+/** Last segment of a path (`C:\repos\Northwind-API\` -> `Northwind-API`). */
 export function folderName(path: string): string {
   const parts = path.split(/[\\/]+/).filter(Boolean)
   return parts.length > 0 ? parts[parts.length - 1] : path

@@ -34,11 +34,11 @@ const basic = (pat: string) => `Basic ${Buffer.from(`:${pat}`).toString('base64'
 const service = new AdoService()
 service.use('contoso', 'pat-1')
 reply = () => json({ value: [{ name: 'refs/heads/develop' }, { name: 'refs/heads/feature/5444' }, { name: 'refs/heads/qa' }] })
-assert.deepEqual(await service.getBranches('Themis', 'Themis-API'), ['develop', 'feature/5444', 'qa'])
-assert.equal(calls.at(-1)?.url, 'https://dev.azure.com/contoso/Themis/_apis/git/repositories/Themis-API/refs?filter=heads/&api-version=7.0')
+assert.deepEqual(await service.getBranches('Northwind', 'Northwind-API'), ['develop', 'feature/5444', 'qa'])
+assert.equal(calls.at(-1)?.url, 'https://dev.azure.com/contoso/Northwind/_apis/git/repositories/Northwind-API/refs?filter=heads/&api-version=7.0')
 assert.equal(calls.at(-1)?.auth, basic('pat-1'))
 reply = () => new Response('', { status: 404 })
-assert.deepEqual(await service.getBranches('Themis', 'Missing'), [], 'unknown repository: no branches')
+assert.deepEqual(await service.getBranches('Northwind', 'Missing'), [], 'unknown repository: no branches')
 
 // use() points the following calls at another org/PAT
 service.use('fabrikam', 'pat-2')
@@ -48,27 +48,27 @@ assert.ok(calls.at(-1)?.url.startsWith('https://dev.azure.com/fabrikam/Portal/')
 assert.equal(calls.at(-1)?.auth, basic('pat-2'))
 
 // ── fetchRepositories ────────────────────────────────────────────────────
-reply = () => json({ value: [{ name: 'themis-frontend' }, { name: 'Themis-API' }, { name: '' }, {}] })
-assert.deepEqual(await fetchRepositories(' my org ', 'Themis Project', 'pat-3'), { ok: true, repos: ['Themis-API', 'themis-frontend'] }, 'names, sorted')
-assert.equal(calls.at(-1)?.url, 'https://dev.azure.com/my%20org/Themis%20Project/_apis/git/repositories?api-version=7.0', 'trimmed and encoded')
+reply = () => json({ value: [{ name: 'northwind-frontend' }, { name: 'Northwind-API' }, { name: '' }, {}] })
+assert.deepEqual(await fetchRepositories(' my org ', 'Northwind Project', 'pat-3'), { ok: true, repos: ['Northwind-API', 'northwind-frontend'] }, 'names, sorted')
+assert.equal(calls.at(-1)?.url, 'https://dev.azure.com/my%20org/Northwind%20Project/_apis/git/repositories?api-version=7.0', 'trimmed and encoded')
 assert.equal(calls.at(-1)?.auth, basic('pat-3'))
 service.use('contoso', 'pat-1')
 const before = calls.length
 await fetchRepositories('other', 'P', 'pat-x')
 reply = () => json({ value: [] })
-await service.getBranches('Themis', 'Themis-API')
+await service.getBranches('Northwind', 'Northwind-API')
 assert.equal(calls.at(-1)?.auth, basic('pat-1'), 'fetchRepositories never touches the service connection')
 assert.equal(calls.length, before + 2)
 
 const errorFor = async (r: () => Reply) => {
   reply = r
-  const res = await fetchRepositories('contoso', 'Themis', 'pat')
+  const res = await fetchRepositories('contoso', 'Northwind', 'pat')
   assert.equal(res.ok, false)
   return res.ok ? '' : res.error
 }
 assert.equal(await errorFor(() => new Response('', { status: 401 })), 'PAT non valido, scaduto o senza permesso Code (Read)')
 assert.equal(await errorFor(() => new Response('', { status: 403 })), 'PAT non valido, scaduto o senza permesso Code (Read)')
-assert.equal(await errorFor(() => new Response('', { status: 404 })), 'organization o project non trovati: contoso/Themis')
+assert.equal(await errorFor(() => new Response('', { status: 404 })), 'organization o project non trovati: contoso/Northwind')
 assert.equal(await errorFor(() => new Response('<html>sign in</html>', { status: 203 })), 'PAT non valido o scaduto', '203 + sign-in page')
 assert.equal(await errorFor(() => new Response('<html>sign in</html>', { status: 200 })), 'PAT non valido o scaduto', 'sign-in page after a redirect')
 assert.equal(await errorFor(() => json({ unexpected: true })), 'PAT non valido o scaduto', 'not a repository list')
@@ -99,7 +99,7 @@ assert.equal(await errorFor(() => new Error('offline')), 'Azure DevOps non raggi
     }) as typeof fetch
     const svc = new AdoService()
     svc.use('contoso', 'pat-ac')
-    const pr = await svc.createPullRequest('Themis', 'Themis-API', {
+    const pr = await svc.createPullRequest('Northwind', 'Northwind-API', {
       sourceRef: 'develop', targetRef: 'quality', title: 'Release develop → quality', description: '', autoComplete: true, forceComplete
     })
     return { pr, sent }

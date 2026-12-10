@@ -134,7 +134,7 @@ export function destroyAllTerminals(): void {
 }
 
 function normalizeForCompare(p: string): string {
-  // 8.3 short paths (C:\Users\DAMIAN~1\...) must compare equal to the long form
+  // 8.3 short paths (C:\Users\USERNA~1\...) must compare equal to the long form
   let full = p
   try { full = realpathSync.native(p) } catch { /* path gone: compare as-is */ }
   return full.replace(/[\\/]+/g, '/').replace(/\/+$/, '').toLowerCase()

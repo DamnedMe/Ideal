@@ -376,7 +376,7 @@ export class AdoService {
     // ponytail: one page of 1000 commits (no paging); a bigger promotion lists only the newest 1000
     // Azure DevOps returns the commits of compareVersion that itemVersion cannot reach (git log
     // item..compare): the target goes in itemVersion, the source in compareVersion. The other way
-    // round lists what the target has and the source lacks (Themis-API: 660 instead of 6).
+    // round lists what the target has and the source lacks (Northwind-API: 660 instead of 6).
     const url = `${this.baseUrl}/${project}/_apis/git/repositories/${repo}/commits?searchCriteria.itemVersion.version=${encodeURIComponent(targetRef)}&searchCriteria.itemVersion.versionType=branch&searchCriteria.compareVersion.version=${encodeURIComponent(sourceRef)}&searchCriteria.compareVersion.versionType=branch&searchCriteria.$top=1000&api-version=7.0`
     let data: { value?: Record<string, unknown>[] }
     if (opts?.strict) {

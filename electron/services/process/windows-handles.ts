@@ -5,7 +5,7 @@ function psQuote(value: string): string {
   return `'${value.replace(/'/g, "''")}'`
 }
 
-// Node can hand out 8.3 short paths (C:\Users\DAMIAN~1\...) while Explorer
+// Node can hand out 8.3 short paths (C:\Users\USERNA~1\...) while Explorer
 // reports the long canonical path: resolve before comparing.
 function canonicalPath(targetPath: string): string {
   try {

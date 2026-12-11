@@ -26,6 +26,10 @@
   }
 
   var os = detectOs();
+  // On an Android phone the companion app is the useful download
+  if (/android/i.test(navigator.userAgent || '')) {
+    document.getElementById('eco-download').classList.add('platform--current');
+  }
   var labels = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
   var hero = document.getElementById('hero-download');
   if (os) {

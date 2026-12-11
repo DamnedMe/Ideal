@@ -198,6 +198,24 @@ h1 { margin: 0; font-size: clamp(32px, 4.2vw, 46px); line-height: 1.12; letter-s
 .platform__name { font-weight: 800; font-size: 18px; }
 .platform__detail { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
 .platform .file { font-family: var(--mono); font-size: 13px; color: var(--text); }
+.eco {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: var(--gap);
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.15s, background 0.15s;
+}
+.eco:hover { text-decoration: none; border-color: var(--accent-ring); }
+.eco.platform--current { background: var(--accent-bg); border-color: var(--accent-ring); box-shadow: 0 0 0 1px var(--accent-ring); }
+.eco .chip { flex: none; }
+.eco__text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.eco .file { font-family: var(--mono); font-size: 13px; color: var(--text); }
+.eco__btn { flex: none; }
 .note { margin-top: 20px; color: var(--text-2); font-size: 15px; }
 .note summary { cursor: pointer; color: var(--text); font-weight: 700; }
 .note ul { padding-left: 20px; margin: 10px 0; }
@@ -229,6 +247,7 @@ h1 { margin: 0; font-size: clamp(32px, 4.2vw, 46px); line-height: 1.12; letter-s
   .bento, .shots__grid, .platforms { grid-template-columns: 1fr; }
   .tile--wide { grid-column: auto; }
   .download { padding: 22px; }
+  .eco { flex-direction: column; align-items: flex-start; }
   .support { flex-direction: column; align-items: flex-start; padding: 22px; gap: 16px; }
   .support__btn { margin-left: 0; }
 }

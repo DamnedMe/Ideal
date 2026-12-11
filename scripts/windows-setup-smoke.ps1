@@ -59,7 +59,7 @@ Run $setup "--uninstall --silent --dir `"$dir`" --wipe"
 if (Test-Path $dir) {
   Write-Host 'left in the install folder:'
   Get-ChildItem -Recurse -Force $dir | ForEach-Object { Write-Host "  $($_.FullName)" }
-  Get-Process | Where-Object { $_.Path -like "$dir*" } | ForEach-Object { Write-Host "  running: $($_.Path) ($($_.Id))" }
+  Get-Process -Name 'Ideal*' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  running: $($_.Name) $($_.Path) ($($_.Id))" }
 }
 Check (-not (Test-Path $dir)) 'install folder removed'
 Check ($null -eq (UninstallEntry)) 'uninstall entry removed'

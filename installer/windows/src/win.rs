@@ -387,13 +387,13 @@ fn uninstall(dir: Option<PathBuf>, wipe: bool, emit: &dyn Fn(Value)) -> Result<b
     if !status.success() {
         return Err(format!("the uninstaller ended with code {}", status.code().unwrap_or(-1)));
     }
-    // with _?= NSIS leaves itself (and so the folder) behind; right after it exits
-    // Windows (or the antivirus scanning it) can still hold its exe for a moment,
-    // so retry for a few seconds before giving up
-    for _ in 0..40 {
-        let _ = std::fs::remove_file(&exe);
-        let _ = std::fs::remove_file(dir.join("uninstallerIcon.ico"));
-        if std::fs::remove_dir(&dir).is_ok() || !dir.exists() {
+    // with _?= NSIS leaves itself (and so the folder) behind. An Ideal that the
+    // uninstaller had to close (e.g. relaunched by an update a moment earlier) can
+    // also keep Ideal.exe locked for a while after it exits, and NSIS then skips it:
+    // the uninstaller already removed everything else of ours, so clear what is
+    // left, retrying for a few seconds
+    for _ in 0..60 {
+        if std::fs::remove_dir_all(&dir).is_ok() || !dir.exists() {
             break;
         }
         thread::sleep(Duration::from_millis(250));

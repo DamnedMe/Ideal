@@ -40,20 +40,20 @@ test('appearance settings: global font family and size ranges', async ({ page })
   await expect(fontSelect).toHaveValue('Nunito')
 })
 
-// The Ideal style is the brand theme: Indaco when dark, Lavanda when light. It brings its own
-// primary color (the user's one comes back with Classic) and marks <html> for its palette.
+// The Ideal style is the brand theme and the first-run default: Indaco when dark, Lavanda when
+// light. It brings its own primary color (the user's one comes back with Classic) and marks <html>
+// for its palette.
 test('appearance settings: the Ideal style switches between Indaco and Lavanda', async ({ page }) => {
   await page.goto('/')
-  await page.getByTitle('settings', { exact: true }).click()
-  await page.getByRole('navigation', { name: 'settings pages' }).getByRole('button', { name: 'Theme' }).click()
   const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim().toLowerCase())
   const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim().toLowerCase())
-  const classicAccent = await accent()
-
-  await page.getByRole('button', { name: 'Ideal', exact: true }).click()
+  // first run: Ideal, dark (Indaco)
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'ideal')
   await expect.poll(accent).toBe('#8f91f8')
   await expect.poll(bg).toBe('#0d0e10')
+
+  await page.getByTitle('settings', { exact: true }).click()
+  await page.getByRole('navigation', { name: 'settings pages' }).getByRole('button', { name: 'Theme' }).click()
   // the primary color picker is replaced by the brand color
   await expect(page.locator('input[type="color"]')).toHaveCount(0)
 
@@ -61,12 +61,16 @@ test('appearance settings: the Ideal style switches between Indaco and Lavanda',
   await expect.poll(accent).toBe('#4f46e5')
   await expect.poll(bg).toBe('#f8f8f9')
 
-  // the choice survives a restart
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('damnedide_settings') || '{}').themeStyle)).toBe('ideal')
-
+  // Classic brings back the user's own primary color
   await page.getByRole('button', { name: 'classic', exact: true }).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-palette', 'ideal')
-  await expect.poll(accent).toBe(classicAccent)
+  await expect.poll(accent).toBe('#bc9ffe')
+  await expect(page.locator('input[type="color"]')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Ideal', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'ideal')
+  // the choice survives a restart
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('damnedide_settings') || '{}').themeStyle)).toBe('ideal')
   await page.getByRole('button', { name: 'dark', exact: true }).click()
 })
 
@@ -77,10 +81,11 @@ test('appearance settings: one spacing drives every gap and splitter between the
   await expect(page.locator('html')).toHaveAttribute('data-layout', 'bento')
   const shell = page.locator('[data-bento="shell"]')
   const spacing = () => shell.evaluate(el => { const s = getComputedStyle(el); return `${s.paddingTop} ${s.rowGap}` })
-  await expect.poll(spacing).toBe('12px 12px')
+  // first run: narrow
+  await expect.poll(spacing).toBe('8px 8px')
 
   const choices = page.getByTestId('bento-gap')
-  for (const [label, px] of [['wide', 18], ['very narrow', 4], ['narrow', 8], ['default spacing', 12]] as const) {
+  for (const [label, px] of [['wide', 18], ['very narrow', 4], ['default spacing', 12], ['narrow', 8]] as const) {
     await choices.getByRole('button', { name: label, exact: true }).click()
     await expect.poll(spacing).toBe(`${px}px ${px}px`)
     // the splitters are the gap too
@@ -94,5 +99,5 @@ test('appearance settings: one spacing drives every gap and splitter between the
   await page.getByRole('button', { name: 'disabled', exact: true }).click()
   await expect(page.getByTestId('bento-gap')).toHaveCount(0)
   await page.getByRole('button', { name: 'enabled', exact: true }).click()
-  await page.getByTestId('bento-gap').getByRole('button', { name: 'default spacing', exact: true }).click()
+  await page.getByTestId('bento-gap').getByRole('button', { name: 'narrow', exact: true }).click()
 })

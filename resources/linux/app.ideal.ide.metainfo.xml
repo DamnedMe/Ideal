@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream page for software centers (GNOME Software, KDE Discover), shipped by
+     the .deb and .pacman packages (electron-builder.yml, fpm). The screenshots are
+     the README ones, from the main branch. -->
+<component type="desktop-application">
+  <id>app.ideal.ide</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Ideal</name>
+  <summary>Lightweight IDE for .NET backends</summary>
+  <developer id="io.github.damnedme">
+    <name>Damian Tateo</name>
+  </developer>
+  <description>
+    <p>Ideal keeps the work of a .NET backend in one window: Git worktrees, a code editor with C# navigation, SQL Server and Azure DevOps.</p>
+    <ul>
+      <li>Git worktrees side by side, with changes, branches and history</li>
+      <li>SQL Server explorer, queries and results grid</li>
+      <li>Azure DevOps work items, pull requests and develop → qa → prod releases</li>
+      <li>eco_, a phone companion to follow worktrees and releases</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">ideal.desktop</launchable>
+  <url type="homepage">https://github.com/DamnedMe/Ideal</url>
+  <url type="bugtracker">https://github.com/DamnedMe/Ideal/issues</url>
+  <categories>
+    <category>Development</category>
+    <category>IDE</category>
+  </categories>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Worktrees</caption>
+      <image>https://raw.githubusercontent.com/DamnedMe/Ideal/main/docs/screenshots/worktree.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Editor</caption>
+      <image>https://raw.githubusercontent.com/DamnedMe/Ideal/main/docs/screenshots/editor.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>SQL Server</caption>
+      <image>https://raw.githubusercontent.com/DamnedMe/Ideal/main/docs/screenshots/sql.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Git</caption>
+      <image>https://raw.githubusercontent.com/DamnedMe/Ideal/main/docs/screenshots/git.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-11"/>
+  </releases>
+</component>

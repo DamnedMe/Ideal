@@ -661,10 +661,10 @@ export const BENTO_GAP_PX: Record<BentoGap, number> = { xs: 4, sm: 8, default: 1
 // First-install defaults: the configuration chosen as the IDE standard.
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
-  themeStyle: 'classic',
+  themeStyle: 'ideal',
   layout: 'bento',
   motion: 'smooth',
-  bentoGap: 'default',
+  bentoGap: 'sm',
   fontSize: 20,
   terminalFontSize: 12,
   iconSize: 28,

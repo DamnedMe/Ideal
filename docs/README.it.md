@@ -278,6 +278,18 @@ Ideal/
 
 ---
 
+## 💜 Sostieni Ideal
+
+<a href="https://paypal.me/DamianTateo99"><img src="support.png" alt="Sostieni Ideal: dona con PayPal" width="900"></a>
+
+Ideal è gratuito e open source, e lo sviluppo nel tempo libero mentre studio all'università. Se ti fa risparmiare tempo o semplicemente ti piace, una piccola donazione mi aiuta a pagare gli studi e a continuare a migliorarlo.
+
+**[Dona con PayPal](https://paypal.me/DamianTateo99)**
+
+Ogni contributo, anche solo un caffè, conta tantissimo. Grazie!
+
+---
+
 ## 🤝 Contribuire
 
 Segnalazioni e Pull Request sono benvenute: le regole sono in [CONTRIBUTING.md](../CONTRIBUTING.md) (in breve: branch da `develop`, PR verso `develop`). Le vulnerabilità si segnalano in privato, vedi [SECURITY.md](../SECURITY.md).

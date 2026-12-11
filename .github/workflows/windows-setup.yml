@@ -1,0 +1,70 @@
+name: Windows setup
+
+# Builds Ideal Setup and the NSIS package it carries on a real Windows runner and
+# runs the install → update → uninstall smoke test, so a change to the installer
+# is proven before it reaches a release. The built setup is kept as an artifact.
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths:
+      - installer/**
+      - resources/installer.nsh
+      - electron-builder.yml
+      - scripts/build-windows-setup.mjs
+      - scripts/make-windows-setup.mjs
+      - scripts/windows-setup*
+      - electron/services/update/**
+      - .github/workflows/windows-setup.yml
+  workflow_dispatch:
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # 22: the .check.ts self-checks need --experimental-strip-types
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the setup logic
+        run: |
+          cargo test --locked --manifest-path installer/windows/Cargo.toml
+          npm run test:windows-setup
+
+      - name: Build the setup window
+        run: node scripts/build-windows-setup.mjs --required
+
+      - name: Build the NSIS package
+        run: |
+          npm run build
+          npx electron-builder --config electron-builder.yml --win nsis --publish never
+
+      - name: Put the package inside the setup
+        run: node scripts/make-windows-setup.mjs
+
+      - name: Install, update and uninstall
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          ./scripts/windows-setup-smoke.ps1 -Version $version
+
+      - name: Keep the setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ideal-Setup
+          path: dist/Ideal-Setup-*.exe
+          retention-days: 14

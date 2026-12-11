@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { SqlConnectionConfig } from './services/sql/sql.service'
 import type { TerminalType } from './services/terminal/terminal.service'
 import type { McpServerStatus } from './services/mcp/mcp-server.service'
@@ -271,7 +271,9 @@ const electronAPI = {
     exec: (command: string, cwd: string) => ipcRenderer.invoke('shell:exec', command, cwd),
     openFolder: (path: string) => ipcRenderer.invoke('shell:openFolder', path),
     showItemInFolder: (path: string) => ipcRenderer.invoke('shell:showItemInFolder', path),
-    openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url)
+    openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
+    /** Path on disk of a dropped File (File.path was removed in Electron 32); '' when it has none. */
+    pathForFile: (file: File): string => webUtils.getPathForFile(file)
   },
   gitTree: {
     open: (repoPath: string, saved?: string) => ipcRenderer.invoke('gittree:open', repoPath, saved)

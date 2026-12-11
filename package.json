@@ -48,10 +48,10 @@
     "test:release-remote": "node --experimental-strip-types scripts/release-remote.check.ts",
     "test:mcp-server": "node --experimental-strip-types scripts/mcp-server.check.ts",
     "test:gittree": "node --experimental-strip-types scripts/gittree.check.ts",
+    "test:external-url": "node --experimental-strip-types scripts/external-url.check.ts",
     "test:shared-storage": "node --experimental-strip-types scripts/shared-storage.check.ts",
     "test:instance-lock": "node --experimental-strip-types scripts/instance-lock.check.ts",
     "test:i18n": "node --experimental-strip-types scripts/i18n.check.ts",
-    "test:before-pack": "node --experimental-strip-types scripts/before-pack.check.ts",
     "test:sql-ui": "node --experimental-strip-types scripts/sql-ui-regression.mjs",
     "test:sql-guards": "node --experimental-strip-types scripts/sql-linux-guards.check.ts",
     "test:sql-insert": "node --experimental-strip-types scripts/sql-insert.check.ts",
@@ -72,7 +72,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",
     "@azure/identity": "^4.13.1",
-    "@homebridge/node-pty-prebuilt-multiarch": "^0.14.1",
+    "@homebridge/node-pty-prebuilt-multiarch": "^0.15.0",
     "@monaco-editor/react": "^4.6.0",
     "@tediousjs/connection-string": "^0.5.0",
     "@xterm/addon-fit": "^0.11.0",
@@ -80,31 +80,37 @@
     "electron-updater": "^6.8.9",
     "mssql": "^11.0.1",
     "qrcode": "^1.5.4",
-    "simple-git": "^3.25.0",
+    "simple-git": "^4.3.0",
     "ws": "^8.22.0",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@types/mssql": "^12.3.0",
-    "@types/node": "^20.11.0",
+    "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
     "@types/ws": "^8.18.2",
-    "@vitejs/plugin-react": "^4.2.1",
-    "electron": "^28.2.0",
-    "electron-builder": "^24.13.3",
-    "electron-vite": "^2.0.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^44.12.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^5.0.0",
     "ionicons": "^8.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "sharp": "^0.35.3",
     "typescript": "^5.3.3",
-    "vite": "^5.1.0"
+    "vite": "^7.3.8"
   },
   "allowScripts": {
     "electron@28.3.3": true,
     "esbuild@0.21.5": true
+  },
+  "overrides": {
+    "tar": "^8.1.7",
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.12",
+    "dompurify": "^3.5.1"
   }
 }

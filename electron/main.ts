@@ -33,6 +33,7 @@ import type { RemoteSqlConnection, RemoteScope, WorkspaceSnapshot } from '../src
 import { ADO_MISSING_PAT, type AdoConnectionInput, type AdoLegacyConnection, type AdoRepoList, type AdoRepoRef } from '../src/shared/adoSettings'
 import { promotionConfigKey, type PromotionConfig } from '../src/shared/adoPromotion'
 import { chainConnection, type ChainStartInput } from '../src/shared/adoChain'
+import { isSafeExternalUrl } from './external-url'
 
 // Ideal was DamnedIDE: take over the old settings folder before anything reads userData
 migrateLegacyUserData(app.getPath('appData'), app.getPath('userData'))
@@ -289,6 +290,18 @@ function registerAdoChainIpc(store: AdoSettingsStore): PromotionChainService {
   return chains
 }
 
+/** The window only ever shows the app itself: any other page (a link clicked in rendered
+ *  content, a drag-dropped URL) goes to the browser when it is a web link, and nowhere otherwise. */
+function guardNavigation(win: BrowserWindow): void {
+  win.webContents.on('will-navigate', (event, url) => {
+    const dev = process.env.ELECTRON_RENDERER_URL
+    const own = dev ? url.startsWith(dev) : url.startsWith('file:') && url.includes('/renderer/index.html')
+    if (own) return
+    event.preventDefault()
+    if (isSafeExternalUrl(url)) void shell.openExternal(url)
+  })
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1400,
@@ -311,8 +324,9 @@ function createWindow(): void {
     mainWindow?.show()
   })
 
+  guardNavigation(mainWindow)
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    if (isSafeExternalUrl(details.url)) void shell.openExternal(details.url)
     return { action: 'deny' }
   })
 
@@ -636,6 +650,7 @@ function registerIpcHandlers(
   })
 
   ipcMain.handle('shell:openExternal', async (_e, url: string) => {
+    if (!isSafeExternalUrl(url)) throw new Error('only http, https and mailto links can be opened')
     await shell.openExternal(url)
   })
 
@@ -905,8 +920,9 @@ function registerIpcHandlers(
 
     detached.on('ready-to-show', () => detached.show())
     // links (target=_blank, window.open) open in the browser, as in the main window
+    guardNavigation(detached)
     detached.webContents.setWindowOpenHandler((details) => {
-      shell.openExternal(details.url)
+      if (isSafeExternalUrl(details.url)) void shell.openExternal(details.url)
       return { action: 'deny' }
     })
     return true

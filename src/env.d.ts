@@ -352,6 +352,7 @@ interface Window {
       openFolder: (path: string) => Promise<void>
       showItemInFolder: (path: string) => Promise<void>
       openExternal: (url: string) => Promise<void>
+      pathForFile?: (file: File) => string
     }
     gitTree: {
       open: (repoPath: string, saved?: string) => Promise<{ ok: boolean; error?: string; notFound?: boolean; path?: string; downloadUrl?: string }>

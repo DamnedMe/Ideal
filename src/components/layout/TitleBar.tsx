@@ -75,6 +75,10 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
       userSelect: 'none', ...dragRegion,
       padding: '0 0 0 8px'
     }}>
+      {/* settings + repository on the left, the panel tabs centred on the row, the window
+          controls on the right: the two sides share the free space evenly (flex 1 1 0), so the
+          tabs sit in the middle of the bar whatever the length of the repository name */}
+      <div data-bento="titlebar-start" style={{ display: 'flex', alignItems: 'stretch', gap: '4px', flex: '1 1 0', minWidth: 0 }}>
       {onSettings && (
         <button
           onClick={onSettings}
@@ -102,6 +106,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
             onRepoClick({ x: r.left, y: r.bottom + 4 })
           }}
           title={repoLabel} data-tip-desc={t('switch to a recent repository or open another folder')}
+          data-bento="repo-switch"
           style={{
             ...noDragRegion, alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '6px',
             maxWidth: '220px', minWidth: 0, flexShrink: 1, padding: '4px 10px',
@@ -117,11 +122,11 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
           <ChevronDown size={11} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
         </button>
       )}
+      </div>
 
       {tabs ? (
         <>
-          <div data-bento="divider" style={{ width: '1px', background: 'var(--border-color)', margin: '8px 6px', flexShrink: 0 }} />
-          <nav ref={navRef} data-bento="tabs" aria-label={t('panels')} style={{ ...noDragRegion, position: 'relative', display: 'flex', alignItems: 'stretch', gap: '2px', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+          <nav ref={navRef} data-bento="tabs" aria-label={t('panels')} style={{ ...noDragRegion, position: 'relative', display: 'flex', alignItems: 'stretch', gap: '2px', flex: '0 1 auto', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
             {tabs.map(tab => {
               const active = tab.id === activeTab
               return (
@@ -196,7 +201,9 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
         </span>
       )}
 
-      <div data-bento="winctl" style={{ display: 'flex', marginLeft: 'auto', flexShrink: 0, ...noDragRegion }}>
+      {/* the free space on this side stays a drag region: only the controls are no-drag */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', flex: '1 1 0', marginLeft: 'auto' }}>
+      <div data-bento="winctl" style={{ display: 'flex', flexShrink: 0, ...noDragRegion }}>
         <WinBtn onClick={() => window.electronAPI.window.minimize()} title={t('minimize')} tipDesc={t('minimize the window to the taskbar')}>
           <Minus size={13} strokeWidth={1.5} style={{ zoom: 1 }} />
         </WinBtn>
@@ -206,6 +213,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
         <WinBtn onClick={() => window.electronAPI.window.close()} isClose title={t('close')} tipDesc={t('close the window and quit the app')}>
           <X size={13} strokeWidth={1.5} style={{ zoom: 1 }} />
         </WinBtn>
+      </div>
       </div>
     </div>
   )

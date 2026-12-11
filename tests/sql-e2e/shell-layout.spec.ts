@@ -35,6 +35,22 @@ test('title bar: panel tabs switch panel and mark the active one', async ({ page
   }
 })
 
+test('title bar: the repository switcher matches the tab dock and the tabs sit in the middle of the row', async ({ page }) => {
+  // a small icon size used to leave the switcher shorter than the dock beside it
+  await page.addInitScript(() => {
+    localStorage.setItem('damnedide_settings', JSON.stringify({ layout: 'bento', fontSize: 14, iconSize: 16 }))
+  })
+  await page.goto('/')
+  const g = await page.evaluate(() => {
+    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect()
+    const repo = r('[data-bento="repo-switch"]'), nav = r('nav[aria-label="panels"]'), bar = r('[data-bento="titlebar"]')
+    return { repoH: repo.height, navH: nav.height, repoTop: repo.top, navTop: nav.top, navMid: (nav.left + nav.right) / 2, barMid: (bar.left + bar.right) / 2 }
+  })
+  expect(g.repoH).toBeCloseTo(g.navH, 0)
+  expect(g.repoTop).toBeCloseTo(g.navTop, 0)
+  expect(Math.abs(g.navMid - g.barMid)).toBeLessThan(2)
+})
+
 test('title bar: the repository switcher suggests the recent repositories', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('damnedide_recent_repos', JSON.stringify(['C:/repos/alpha', 'C:/repos/beta', 'C:/repos/gone']))

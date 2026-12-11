@@ -358,7 +358,10 @@ export class UpdateService {
       if (!existsSync(file)) return this.missingDownload(file)
       this.log.info(`quitAndInstall: ${file}`)
       this.set({ status: 'installing', error: undefined })
-      autoUpdater.quitAndInstall(false, true)
+      // Windows: silent, so the package runs without the NSIS wizard and shows Ideal
+      // Setup's own progress window instead (resources/installer.nsh, customInit);
+      // the flag is ignored on macOS and for the AppImage
+      autoUpdater.quitAndInstall(true, true)
       // electron-updater reports a refused install (no installer path, a doInstall throw)
       // through a synchronous 'error' event, already in the state: not a success
       if (this.current.status === 'error') {

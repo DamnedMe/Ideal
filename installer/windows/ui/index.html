@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Ideal Setup</title>
+<style>
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url(data:font/woff2;base64,__NUNITO__) format('woff2'); }
+:root {
+  --tray: #09090b; --tile: #16171b; --sunk: #111215; --input: #15161a;
+  --line: #1f2026; --border: #2a2b32; --text: #e9e9ec; --text2: #a6a7ae; --muted: #7c7e87;
+  --accent: #8f91f8; --accent-bg: rgba(143, 145, 248, 0.14); --accent-ring: rgba(143, 145, 248, 0.55);
+  --danger: #f87171;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--tray); color: var(--text); font-family: Nunito, 'Segoe UI', system-ui, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { height: 100%; display: flex; flex-direction: column; }
+.titlebar { height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 16px; }
+.titlebar .title { font-size: 13px; color: var(--text2); font-weight: 600; flex: 1; }
+.winbtn { width: 40px; height: 30px; border: 0; background: transparent; color: var(--text2); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.winbtn:hover { background: rgba(233, 233, 236, 0.06); color: var(--text); }
+.winbtn.close:hover { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+.body { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 12px 12px 12px; }
+.tile { background: var(--tile); border-radius: 22px; box-shadow: 0 10px 28px rgba(5, 4, 12, 0.22), inset 0 0 0 1px var(--line); }
+.rail { width: 196px; flex-shrink: 0; padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 14px 6px; }
+.brand b { font-size: 15px; font-weight: 800; display: block; }
+.brand span { font-size: 12px; color: var(--text2); }
+.step { height: 38px; border-radius: 999px; padding: 0 10px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--muted); transition: background .2s, color .2s; }
+.step .dot { width: 22px; height: 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--border); }
+.step.on { color: var(--text); font-weight: 700; background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.step.on .dot { background: var(--accent); color: #0d0e10; box-shadow: none; }
+.step.done { color: var(--text2); }
+.step.done .dot { background: var(--accent-bg); color: var(--accent); box-shadow: none; }
+.foot { margin-top: auto; font-size: 12px; line-height: 1.45; color: var(--muted); padding: 0 6px; }
+.content { flex: 1; min-width: 0; padding: 28px 30px 24px 30px; display: flex; flex-direction: column; }
+.screen { display: none; flex-direction: column; gap: 14px; flex: 1; animation: in .22s ease-out; }
+.screen.on { display: flex; }
+.screen.center { justify-content: center; }
+@keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+h1 { margin: 0; font-size: 26px; font-weight: 800; }
+h1.sm { font-size: 22px; }
+p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text2); max-width: 440px; }
+.summary { margin-top: 6px; background: var(--sunk); border-radius: 16px; padding: 6px 16px; }
+.summary div { display: flex; gap: 12px; padding: 9px 0; font-size: 13px; }
+.summary div + div { border-top: 1px solid var(--line); }
+.summary .k { width: 92px; flex-shrink: 0; color: var(--muted); }
+.mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+.summary .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+.btn { height: 38px; padding: 0 18px; border-radius: 999px; background: transparent; border: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 600; transition: background .15s, filter .15s; }
+.btn:hover { background: rgba(233, 233, 236, 0.05); }
+.btn.primary { padding: 0 22px; background: var(--accent); border: 0; color: #0d0e10; font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { padding: 0 22px; background: var(--danger); border: 0; color: #0d0e10; font-weight: 700; }
+.btn:disabled { opacity: .5; cursor: default; }
+.field label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.field .row { display: flex; gap: 8px; }
+.path { flex: 1; min-width: 0; height: 36px; background: var(--input); border: 1px solid #24252b; border-radius: 10px; padding: 0 12px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
+.toggles > div { display: flex; align-items: center; gap: 14px; padding: 7px 0; border-top: 1px solid var(--line); }
+.toggles .t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.toggles .t b, .wipe b { font-size: 14px; font-weight: 600; }
+.toggles .t span, .wipe span { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.switch { flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; border: 0; padding: 0; position: relative; background: var(--border); transition: background .18s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 999px; background: var(--text2); transition: left .18s, background .18s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { left: 19px; background: #0d0e10; }
+.bar { margin-top: 10px; height: 8px; border-radius: 999px; background: #24252b; overflow: hidden; }
+.bar > div { height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .35s ease-out; }
+.barinfo { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.badge { width: 52px; height: 52px; border-radius: 999px; background: var(--accent-bg); box-shadow: inset 0 0 0 1px rgba(143, 145, 248, 0.5); display: flex; align-items: center; justify-content: center; }
+.badge.err { background: rgba(248, 113, 113, 0.12); box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.5); }
+.wipe { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--sunk); border-radius: 16px; }
+.wipe > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.errbox { background: var(--sunk); border-radius: 12px; padding: 10px 14px; font-size: 12px; color: var(--text2); max-height: 84px; overflow: auto; user-select: text; -webkit-user-select: text; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titlebar" id="titlebar">
+    <img src="data:image/png;base64,__LOGO__" alt="" width="18" height="18">
+    <span class="title" id="winTitle"></span>
+    <button class="winbtn" id="btnMin" data-i18n-label="minimize"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    <button class="winbtn close" id="btnClose" data-i18n-label="close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="body">
+    <div class="tile rail">
+      <div class="brand">
+        <img src="data:image/png;base64,__LOGO__" alt="Ideal" width="34" height="34">
+        <div><b>Ideal</b><span id="versionLabel"></span></div>
+      </div>
+      <div id="steps"></div>
+      <div class="foot" id="railFoot"></div>
+    </div>
+    <div class="tile content">
+
+      <section class="screen" id="s-welcome">
+        <img src="data:image/png;base64,__LOGO__" alt="" width="52" height="52">
+        <h1 data-i18n="welcomeTitle"></h1>
+        <p data-i18n="welcomeText"></p>
+        <div class="summary">
+          <div><span class="k" data-i18n="folder"></span><span class="v mono" id="sumDir"></span></div>
+          <div><span class="k" data-i18n="shortcuts"></span><span class="v" id="sumLinks"></span></div>
+          <div><span class="k" data-i18n="permissions"></span><span class="v" id="sumPerm"></span></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnCustomize" data-i18n="customize"></button>
+          <button class="btn primary" id="btnInstall" data-i18n="install"></button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-options">
+        <h1 class="sm" data-i18n="options"></h1>
+        <div class="field">
+          <label data-i18n="installFolder"></label>
+          <div class="row">
+            <div class="path mono" id="optDir"></div>
+            <button class="btn" id="btnBrowse" data-i18n="browse" style="height:36px;padding:0 16px;font-size:13px"></button>
+          </div>
+        </div>
+        <div class="toggles" id="toggles"></div>
+        <div class="actions">
+          <button class="btn" id="btnBack" data-i18n="back"></button>
+          <button class="btn primary" id="btnInstall2" data-i18n="install"></button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-running">
+        <h1 class="sm" data-i18n="runningTitle"></h1>
+        <p data-i18n="runningText"></p>
+        <div class="actions">
+          <button class="btn" id="btnRunBack" data-i18n="back"></button>
+          <button class="btn primary" id="btnCloseIdeal" data-i18n="closeIdeal"></button>
+        </div>
+      </section>
+
+      <section class="screen center" id="s-progress">
+        <h1 id="progTitle"></h1>
+        <p id="progText"></p>
+        <div class="bar"><div id="progBar"></div></div>
+        <div class="barinfo"><span id="progPhase"></span><span id="progPct">0%</span></div>
+      </section>
+
+      <section class="screen" id="s-done">
+        <div class="badge"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#8f91f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h1 id="doneTitle"></h1>
+        <p id="doneText"></p>
+        <div class="actions">
+          <button class="btn" id="btnDoneClose" data-i18n="close"></button>
+          <button class="btn primary" id="btnLaunch" data-i18n="openIdeal"></button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-error">
+        <div class="badge err"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <h1 class="sm" id="errTitle"></h1>
+        <p data-i18n="errorText"></p>
+        <div class="errbox" id="errDetail"></div>
+        <div class="actions">
+          <button class="btn" id="btnClassic" data-i18n="classic"></button>
+          <button class="btn primary" id="btnRetry" data-i18n="retry"></button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-uninstall">
+        <h1 class="sm" data-i18n="uninstallTitle"></h1>
+        <p data-i18n="uninstallText"></p>
+        <div class="wipe">
+          <div><b data-i18n="wipeTitle"></b><span data-i18n="wipeText"></span></div>
+          <button class="switch" id="wipe" role="switch" aria-checked="false" data-i18n-label="wipeTitle"></button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnCancel" data-i18n="cancel"></button>
+          <button class="btn danger" id="btnUninstall" data-i18n="uninstall"></button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+const T = {
+  it: {
+    minimize: 'Riduci a icona', close: 'Chiudi',
+    titleInstall: 'Installazione di Ideal', titleUpdate: 'Aggiornamento di Ideal', titleUninstall: 'Disinstallazione di Ideal',
+    version: 'versione {v}',
+    stepsInstall: ['Benvenuto', 'Opzioni', 'Installazione', 'Fatto'],
+    stepsUpdate: ['Chiusura', 'Installazione', 'Riapertura'],
+    stepsUninstall: ['Conferma', 'Rimozione', 'Fatto'],
+    footInstall: 'Nessun permesso di amministratore richiesto.', footInstallAdmin: 'Windows chiederà il permesso: Ideal è installato per tutti gli utenti.',
+    footUpdate: "L'hai avviato da Ideal: non serve fare niente.", footUninstall: 'Puoi reinstallarlo quando vuoi da GitHub.',
+    welcomeTitle: 'Installa Ideal', welcomeUpdateTitle: 'Aggiorna Ideal',
+    welcomeText: "L'IDE leggero per backend .NET: worktree Git, Azure DevOps e SQL Server in una sola finestra.",
+    folder: 'Cartella', shortcuts: 'Collegamenti', permissions: 'Permessi',
+    linksBoth: 'menu Start e desktop', linksStart: 'menu Start',
+    permUser: 'nessuno, si installa solo per il tuo utente', permAdmin: 'amministratore, è già installato per tutti gli utenti',
+    customize: 'Personalizza', install: 'Installa', update: 'Aggiorna', options: 'Opzioni', installFolder: 'Cartella di installazione', browse: 'Sfoglia', back: 'Indietro',
+    tDesktop: ['Collegamento sul desktop', 'oltre a quello nel menu Start'],
+    tMenu: ['«Apri con Ideal» sulle cartelle', 'nel menu del tasto destro di Esplora file'],
+    tMd: ['Apri i file .md con Ideal', "doppio clic su un Markdown e si apre nell'editor"],
+    tRun: ['Avvia Ideal alla fine', 'si apre appena ha finito'],
+    runningTitle: 'Ideal è aperto', runningText: "Per installare devo chiuderlo. Salva il lavoro, poi premi «Chiudi Ideal»: lo riapro io alla fine.",
+    closeIdeal: 'Chiudi Ideal', closingIdeal: 'Chiudo Ideal…',
+    stillRunning: "Ideal non si è chiuso: chiudilo tu e riprova.",
+    progInstall: 'Installo Ideal', progInstallText: 'Copio i file e creo i collegamenti. Ci vuole meno di un minuto.',
+    progUpdate: 'Aggiorno Ideal alla {v}', progUpdateText: 'Ideal si è chiuso per aggiornarsi e si riapre da solo.',
+    progUninstall: 'Disinstallo Ideal', progUninstallText: 'Tolgo i file, i collegamenti e le voci di menu.',
+    phaseExtract: 'preparo i file', phaseCopy: 'copio i file', phaseFinish: 'ultimi ritocchi', phaseRemove: 'rimuovo i file', phaseRestart: 'riapro Ideal',
+    doneTitle: 'Ideal è pronto', doneText: "Lo trovi nel menu Start{desk}.{menu} Gli aggiornamenti arrivano da soli.",
+    doneDesk: ' e sul desktop', doneMenu: " Cliccando col destro su una cartella c'è anche «Apri con Ideal».",
+    openIdeal: 'Apri Ideal',
+    uninstalledTitle: 'Ideal è stato disinstallato', uninstalledText: 'Le tue repo e i tuoi file sono dove li avevi lasciati.', uninstalledWiped: ' Ho eliminato anche impostazioni e connessioni salvate.',
+    errInstall: "L'installazione non è riuscita", errUninstall: 'La disinstallazione non è riuscita',
+    errorText: "Puoi riprovare, oppure usare la procedura classica di Windows. Qui sotto c'è il motivo.",
+    classic: 'Procedura classica', retry: 'Riprova',
+    uninstallTitle: 'Disinstallare Ideal?', uninstallText: "Tolgo l'app, i collegamenti e la voce «Apri con Ideal». Le tue repo e i tuoi file non vengono toccati.",
+    wipeTitle: 'Elimina anche impostazioni e connessioni', wipeText: 'tema, repo recenti, connessioni SQL e token di Azure DevOps. Lascialo spento se pensi di reinstallare.',
+    cancel: 'Annulla', uninstall: 'Disinstalla'
+  },
+  en: {
+    minimize: 'Minimize', close: 'Close',
+    titleInstall: 'Ideal Setup', titleUpdate: 'Updating Ideal', titleUninstall: 'Uninstall Ideal',
+    version: 'version {v}',
+    stepsInstall: ['Welcome', 'Options', 'Install', 'Done'],
+    stepsUpdate: ['Closing', 'Install', 'Reopen'],
+    stepsUninstall: ['Confirm', 'Remove', 'Done'],
+    footInstall: 'No administrator rights needed.', footInstallAdmin: 'Windows will ask for permission: Ideal is installed for all users.',
+    footUpdate: 'You started it from Ideal: nothing to do.', footUninstall: 'You can reinstall it from GitHub at any time.',
+    welcomeTitle: 'Install Ideal', welcomeUpdateTitle: 'Update Ideal',
+    welcomeText: 'The lightweight IDE for .NET backends: Git worktrees, Azure DevOps and SQL Server in one window.',
+    folder: 'Folder', shortcuts: 'Shortcuts', permissions: 'Permissions',
+    linksBoth: 'Start menu and desktop', linksStart: 'Start menu',
+    permUser: 'none, it installs for your user only', permAdmin: 'administrator, it is already installed for all users',
+    customize: 'Customize', install: 'Install', update: 'Update', options: 'Options', installFolder: 'Install folder', browse: 'Browse', back: 'Back',
+    tDesktop: ['Desktop shortcut', 'besides the one in the Start menu'],
+    tMenu: ['“Open with Ideal” on folders', 'in the right-click menu of File Explorer'],
+    tMd: ['Open .md files with Ideal', 'double-click a Markdown file to open it in the editor'],
+    tRun: ['Start Ideal when done', 'it opens as soon as it has finished'],
+    runningTitle: 'Ideal is open', runningText: 'I need to close it to install. Save your work, then press “Close Ideal”: I will reopen it at the end.',
+    closeIdeal: 'Close Ideal', closingIdeal: 'Closing Ideal…',
+    stillRunning: 'Ideal did not close: close it yourself and try again.',
+    progInstall: 'Installing Ideal', progInstallText: 'Copying files and creating shortcuts. It takes less than a minute.',
+    progUpdate: 'Updating Ideal to {v}', progUpdateText: 'Ideal closed to update and will reopen by itself.',
+    progUninstall: 'Uninstalling Ideal', progUninstallText: 'Removing files, shortcuts and menu entries.',
+    phaseExtract: 'preparing files', phaseCopy: 'copying files', phaseFinish: 'finishing up', phaseRemove: 'removing files', phaseRestart: 'reopening Ideal',
+    doneTitle: 'Ideal is ready', doneText: 'You will find it in the Start menu{desk}.{menu} Updates arrive on their own.',
+    doneDesk: ' and on the desktop', doneMenu: ' Right-click a folder for “Open with Ideal”.',
+    openIdeal: 'Open Ideal',
+    uninstalledTitle: 'Ideal has been uninstalled', uninstalledText: 'Your repos and files are where you left them.', uninstalledWiped: ' Settings and saved connections were deleted too.',
+    errInstall: 'Installation failed', errUninstall: 'Uninstall failed',
+    errorText: 'You can try again or use the classic Windows setup. The reason is below.',
+    classic: 'Classic setup', retry: 'Try again',
+    uninstallTitle: 'Uninstall Ideal?', uninstallText: 'I will remove the app, its shortcuts and “Open with Ideal”. Your repos and files are not touched.',
+    wipeTitle: 'Also delete settings and connections', wipeText: 'theme, recent repos, SQL connections and Azure DevOps tokens. Leave it off if you plan to reinstall.',
+    cancel: 'Cancel', uninstall: 'Uninstall'
+  }
+};
+let L = T.it;
+const $ = (id) => document.getElementById(id);
+const send = (cmd, data) => { try { window.ipc.postMessage(JSON.stringify(Object.assign({ cmd }, data || {}))); } catch (e) { console.log('ipc', cmd, data); } };
+const fmt = (s, v) => s.replace('{v}', v || '');
+
+const S = {
+  mode: 'install', version: '', dir: '', admin: false, update: false, running: false,
+  opts: { desktop: true, menu: true, md: true, run: true },
+  wipe: false, busy: false, lastError: ''
+};
+
+function applyI18n() {
+  document.documentElement.lang = L === T.it ? 'it' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = L[el.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', L[el.dataset.i18nLabel]); });
+}
+
+function setSteps(labels, active) {
+  const box = $('steps');
+  box.innerHTML = '';
+  labels.forEach((label, i) => {
+    const row = document.createElement('div');
+    row.className = 'step' + (i === active ? ' on' : i < active ? ' done' : '');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.textContent = i < active ? '✓' : String(i + 1);
+    const text = document.createElement('span');
+    text.textContent = label;
+    row.append(dot, text);
+    box.append(row);
+  });
+}
+
+function show(id, steps, active) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + id));
+  if (steps) setSteps(steps, active);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+function renderSummary() {
+  $('sumDir').textContent = S.dir;
+  $('sumDir').title = S.dir;
+  $('optDir').textContent = S.dir;
+  $('optDir').title = S.dir;
+  $('sumLinks').textContent = S.opts.desktop ? L.linksBoth : L.linksStart;
+  $('sumPerm').textContent = S.admin ? L.permAdmin : L.permUser;
+  $('railFoot').textContent = S.admin ? L.footInstallAdmin : L.footInstall;
+}
+
+function renderToggles() {
+  const box = $('toggles');
+  box.innerHTML = '';
+  [['desktop', L.tDesktop], ['menu', L.tMenu], ['md', L.tMd], ['run', L.tRun]].forEach(([key, [title, desc]]) => {
+    const row = document.createElement('div');
+    const t = document.createElement('div');
+    t.className = 't';
+    const b = document.createElement('b'); b.textContent = title;
+    const s = document.createElement('span'); s.textContent = desc;
+    t.append(b, s);
+    const sw = document.createElement('button');
+    sw.className = 'switch';
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-label', title);
+    sw.setAttribute('aria-checked', String(S.opts[key]));
+    sw.onclick = () => { S.opts[key] = !S.opts[key]; sw.setAttribute('aria-checked', String(S.opts[key])); renderSummary(); };
+    row.append(t, sw);
+    box.append(row);
+  });
+}
+
+function setProgress(pct, phase) {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  $('progBar').style.width = p + '%';
+  $('progPct').textContent = p + '%';
+  if (phase) $('progPhase').textContent = L[phase] || phase;
+}
+
+function startInstall() {
+  if (S.busy) return;
+  if (S.running) { show('running', L.stepsInstall, 1); return; }
+  S.busy = true;
+  $('progTitle').textContent = L.progInstall;
+  $('progText').textContent = L.progInstallText;
+  setProgress(0, 'phaseExtract');
+  show('progress', L.stepsInstall, 2);
+  send('install', { dir: S.dir, desktop: S.opts.desktop, menu: S.opts.menu, md: S.opts.md });
+}
+
+function startUninstall() {
+  if (S.busy) return;
+  if (S.running) { show('running', L.stepsUninstall, 0); return; }
+  S.busy = true;
+  $('progTitle').textContent = L.progUninstall;
+  $('progText').textContent = L.progUninstallText;
+  setProgress(0, 'phaseRemove');
+  show('progress', L.stepsUninstall, 1);
+  send('uninstall', { wipe: S.wipe });
+}
+
+// messages from the native side
+window.setupReceive = function (m) {
+  switch (m.type) {
+    case 'init': {
+      L = (m.lang && T[m.lang]) || T.en;
+      applyI18n();
+      Object.assign(S, { mode: m.mode, version: m.version, dir: m.dir || '', admin: !!m.admin, update: !!m.existing, running: !!m.running });
+      if (m.mode === 'update') {
+        $('winTitle').textContent = L.titleUpdate;
+        $('versionLabel').textContent = fmt(L.version, m.version);
+        $('railFoot').textContent = L.footUpdate;
+        $('progTitle').textContent = fmt(L.progUpdate, m.version);
+        $('progText').textContent = L.progUpdateText;
+        setProgress(5, 'phaseCopy');
+        show('progress', L.stepsUpdate, 1);
+      } else if (m.mode === 'uninstall') {
+        $('winTitle').textContent = L.titleUninstall;
+        $('versionLabel').textContent = fmt(L.version, m.version);
+        $('railFoot').textContent = L.footUninstall;
+        show('uninstall', L.stepsUninstall, 0);
+      } else {
+        $('winTitle').textContent = L.titleInstall;
+        $('versionLabel').textContent = fmt(L.version, m.version);
+        if (S.update) {
+          document.querySelector('#s-welcome h1').textContent = L.welcomeUpdateTitle;
+          $('btnInstall').textContent = L.update;
+        }
+        renderSummary();
+        renderToggles();
+        show('welcome', L.stepsInstall, 0);
+      }
+      break;
+    }
+    case 'dir': S.dir = m.dir; renderSummary(); break;
+    case 'running': {
+      S.running = !!m.running;
+      const btn = $('btnCloseIdeal');
+      btn.disabled = false;
+      btn.textContent = L.closeIdeal;
+      if (m.failed) $('s-running').querySelector('p').textContent = L.stillRunning;
+      else if (!S.running && document.querySelector('#s-running.on')) (S.mode === 'uninstall' ? startUninstall : startInstall)();
+      break;
+    }
+    case 'progress': setProgress(m.pct, m.phase); break;
+    case 'done': {
+      S.busy = false;
+      if (S.mode === 'uninstall') {
+        $('doneTitle').textContent = L.uninstalledTitle;
+        $('doneText').textContent = L.uninstalledText + (m.wiped ? L.uninstalledWiped : '');
+        $('btnLaunch').style.display = 'none';
+        show('done', L.stepsUninstall, 3);
+      } else if (S.mode === 'update') {
+        setProgress(100, 'phaseRestart');
+        setSteps(L.stepsUpdate, 2);
+      } else {
+        setProgress(100, 'phaseFinish');
+        $('doneTitle').textContent = L.doneTitle;
+        $('doneText').textContent = L.doneText.replace('{desk}', S.opts.desktop ? L.doneDesk : '').replace('{menu}', S.opts.menu ? L.doneMenu : '');
+        if (S.opts.run) { send('launch'); return; }
+        show('done', L.stepsInstall, 4);
+      }
+      break;
+    }
+    case 'error': {
+      S.busy = false;
+      S.lastError = m.message || '';
+      $('errTitle').textContent = S.mode === 'uninstall' ? L.errUninstall : L.errInstall;
+      $('errDetail').textContent = S.lastError;
+      show('error', null);
+      break;
+    }
+  }
+};
+
+$('titlebar').addEventListener('mousedown', (e) => { if (e.button === 0 && !e.target.closest('button')) send('drag'); });
+$('btnMin').onclick = () => send('minimize');
+$('btnClose').onclick = () => { if (!S.busy) send('close'); };
+$('btnCustomize').onclick = () => show('options', L.stepsInstall, 1);
+$('btnBack').onclick = () => show('welcome', L.stepsInstall, 0);
+$('btnInstall').onclick = startInstall;
+$('btnInstall2').onclick = startInstall;
+$('btnBrowse').onclick = () => send('browse', { dir: S.dir });
+$('btnRunBack').onclick = () => S.mode === 'uninstall' ? show('uninstall', L.stepsUninstall, 0) : show('welcome', L.stepsInstall, 0);
+$('btnCloseIdeal').onclick = () => { const b = $('btnCloseIdeal'); b.disabled = true; b.textContent = L.closingIdeal; send('closeIdeal'); };
+$('btnDoneClose').onclick = () => send('close');
+$('btnLaunch').onclick = () => send('launch');
+$('btnRetry').onclick = () => S.mode === 'uninstall' ? startUninstall() : startInstall();
+$('btnClassic').onclick = () => send('classic');
+$('btnCancel').onclick = () => send('close');
+$('btnUninstall').onclick = startUninstall;
+$('wipe').onclick = () => { S.wipe = !S.wipe; $('wipe').setAttribute('aria-checked', String(S.wipe)); };
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !S.busy) send('close'); });
+send('ready');
+</script>
+</body>
+</html>

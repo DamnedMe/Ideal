@@ -18,3 +18,6 @@ graphify-out/
 # DamnedCloud web build (scripts/build-cloud-web.mjs)
 resources/cloud-web/
 .eco/
+
+# Ideal Setup (installer/windows): cargo build output
+installer/windows/target/

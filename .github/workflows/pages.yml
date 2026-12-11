@@ -1,0 +1,64 @@
+name: Website
+
+# Publishes site/ (plus the README screenshots) to GitHub Pages:
+# https://damnedme.github.io/Ideal/
+# Pull requests only build it; a push to develop deploys it.
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - site/**
+      - docs/screenshots/**
+      - .github/workflows/pages.yml
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - site/**
+      - docs/screenshots/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          mkdir -p _site/screenshots
+          cp docs/screenshots/*.png _site/screenshots/
+          ls -R _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

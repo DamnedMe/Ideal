@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ideal: a lightweight desktop IDE for .NET, Git worktrees and SQL Server</title>
+  <meta name="description" content="Ideal is a free, open source desktop IDE for .NET developers: Git worktrees, C# navigation with Roslyn, SQL Server queries and Azure DevOps pull requests and releases in one window. Windows, macOS and Linux.">
+  <meta name="keywords" content="Ideal IDE, .NET IDE, C# IDE, Git worktree, SQL Server client, Azure DevOps, Roslyn, Electron, open source IDE, SSMS alternative">
+  <meta name="author" content="Damian Tateo">
+  <meta name="theme-color" content="#0d0e10">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://damnedme.github.io/Ideal/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ideal">
+  <meta property="og:title" content="Ideal: a lightweight desktop IDE for .NET developers">
+  <meta property="og:description" content="Git worktrees, C# navigation, SQL Server and Azure DevOps in one window. Free and open source for Windows, macOS and Linux.">
+  <meta property="og:url" content="https://damnedme.github.io/Ideal/">
+  <meta property="og:image" content="https://damnedme.github.io/Ideal/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ideal showing worktrees, grouped changes and a side-by-side diff">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ideal: a lightweight desktop IDE for .NET developers">
+  <meta name="twitter:description" content="Git worktrees, C# navigation, SQL Server and Azure DevOps in one window. Free and open source.">
+  <meta name="twitter:image" content="https://damnedme.github.io/Ideal/assets/og.png">
+
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon.png" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Ideal",
+    "alternateName": "ideal_",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "Integrated development environment",
+    "operatingSystem": "Windows 10, Windows 11, macOS (Apple Silicon), Linux",
+    "description": "A lightweight desktop IDE for .NET developers who work with Git worktrees, Azure DevOps and SQL Server.",
+    "url": "https://damnedme.github.io/Ideal/",
+    "downloadUrl": "https://github.com/DamnedMe/Ideal/releases/latest",
+    "image": "https://damnedme.github.io/Ideal/assets/og.png",
+    "screenshot": "https://damnedme.github.io/Ideal/screenshots/worktree.png",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Damian Tateo", "url": "https://github.com/DamnedMe" },
+    "codeRepository": "https://github.com/DamnedMe/Ideal"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="./" aria-label="Ideal home">
+      <img src="assets/logo.svg" alt="" width="28" height="28">
+      <span>ideal<span class="cursor">_</span></span>
+    </a>
+    <nav class="dock" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/DamnedMe/Ideal">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tile">
+      <div class="hero__text">
+        <p class="eyebrow">Free and open source · Windows · macOS · Linux</p>
+        <h1>The desktop IDE for .NET developers who live in Git worktrees.</h1>
+        <p class="lead">Ideal puts <strong>worktrees</strong>, <strong>C# navigation</strong>, <strong>SQL Server</strong> and <strong>Azure DevOps</strong> in one fast window, so going from branch to worktree to pull request never means switching apps.</p>
+        <div class="actions">
+          <a class="btn btn--primary" id="hero-download" href="https://github.com/DamnedMe/Ideal/releases/latest">Download</a>
+          <a class="btn" href="https://github.com/DamnedMe/Ideal">
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+        <p class="meta" id="hero-meta">MIT licensed · no account, no telemetry</p>
+      </div>
+      <figure class="hero__shot">
+        <img src="screenshots/worktree.png" width="1440" height="900" alt="Ideal: worktrees on the left rail, changes grouped by type and a side-by-side diff of the selected C# file" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section id="features" class="bento" aria-labelledby="features-title">
+      <h2 id="features-title" class="sr-only">Features</h2>
+
+      <article class="tile tile--wide">
+        <span class="chip">Git</span>
+        <h3>Branch → worktree → pull request</h3>
+        <p>One click creates a worktree per work item (<code>feature/&lt;id&gt;</code>). Every worktree shows a status ring with uncommitted, to-push and to-pull counts, a diff against <code>develop</code>, and a “complete PR” action that commits, pushes, merges <code>develop</code> and opens the pull request. Merged worktrees are cleaned up for you.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">Review</span>
+        <h3>Changes grouped by type</h3>
+        <p>Controllers, services, repositories, DB migrations, DTOs, UI, tests and config, each in its own group, so a review reads like the architecture.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">C#</span>
+        <h3>Roslyn navigation</h3>
+        <p>Go to definition, implementations and references, hover with XML docs and live compiler errors, through a .NET sidecar built on <code>Microsoft.CodeAnalysis</code>. Monaco editor with VS or VS Code shortcuts.</p>
+      </article>
+
+      <article class="tile tile--wide">
+        <span class="chip">SQL Server</span>
+        <h3>Your SQL client, next to the code</h3>
+        <p>SSMS-style connections (Windows, SQL and Azure AD auth), object explorer, query tabs and <code>.sql</code> files, and a virtualised grid that stays fast with 250,000+ rows: pinned columns, filters, ER diagram, export to CSV, SQL <code>INSERT</code> or Excel, backup and restore, <code>.dacpac</code> / <code>.bacpac</code>, and a one-click Azure SQL firewall rule for your IP.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">Azure DevOps</span>
+        <h3>Work items, PRs, releases</h3>
+        <p>Approve, reject and complete pull requests, and promote releases <code>develop → qa → prod</code> for back end and front end.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">Terminal</span>
+        <h3>Build &amp; Run</h3>
+        <p>Terminal tabs with cmd, PowerShell or your shell, plus Build &amp; Run for <code>dotnet</code> and <code>node</code> projects.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">AI</span>
+        <h3>Works with your agent</h3>
+        <p>A local MCP server lets Claude Code or other agents use the IDE, and an optional chat panel runs with your own key or CLI.</p>
+      </article>
+
+      <article class="tile">
+        <span class="chip">eco_</span>
+        <h3>Phone companion</h3>
+        <p>Look at worktrees and diffs, commit, run queries and follow releases from your phone (Android APK or web app). <a href="https://github.com/DamnedMe/ideal-eco">Source</a>.</p>
+      </article>
+
+      <article class="tile tile--wide tile--quiet">
+        <span class="chip">Privacy</span>
+        <h3>No telemetry, no account</h3>
+        <p>Ideal talks only to the services you configure. Azure DevOps tokens and API keys are encrypted with the OS keychain and never reach the UI process. The MCP server and remote access are off by default, listen locally or on your Tailscale address, and ask before anything destructive.</p>
+      </article>
+    </section>
+
+    <section id="screenshots" class="shots" aria-labelledby="shots-title">
+      <h2 id="shots-title">A look inside</h2>
+      <div class="shots__grid">
+        <figure class="tile shot">
+          <img src="screenshots/editor.png" width="1440" height="900" loading="lazy" alt="Ideal editor: C# file tree and Monaco with Roslyn navigation">
+          <figcaption><strong>Editor</strong> Monaco with Roslyn-based C# navigation</figcaption>
+        </figure>
+        <figure class="tile shot">
+          <img src="screenshots/sql.png" width="1440" height="900" loading="lazy" alt="Ideal SQL panel: object explorer, query editor and results grid">
+          <figcaption><strong>SQL</strong> object explorer, query tabs and a virtualised results grid</figcaption>
+        </figure>
+        <figure class="tile shot">
+          <img src="screenshots/git.png" width="1440" height="900" loading="lazy" alt="Ideal Git panel: branches, staged changes and commit box">
+          <figcaption><strong>Git</strong> branches, stage, commit, push and pull</figcaption>
+        </figure>
+        <figure class="tile shot">
+          <img src="screenshots/settings.png" width="1440" height="900" loading="lazy" alt="Ideal settings: theme, bento layout and tile spacing">
+          <figcaption><strong>Settings</strong> themes, layout, English or Italian, connections</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="download" class="download tile" aria-labelledby="download-title">
+      <div class="download__head">
+        <h2 id="download-title">Download Ideal</h2>
+        <p id="download-version">Installers are built by GitHub Actions from the public source, and the app updates itself.</p>
+      </div>
+      <div class="platforms">
+        <a class="platform" data-os="windows" data-asset="exe" href="https://github.com/DamnedMe/Ideal/releases/latest">
+          <span class="platform__name">Windows</span>
+          <span class="platform__detail">10 / 11, x64 · <span class="file">.exe installer</span></span>
+        </a>
+        <a class="platform" data-os="mac" data-asset="dmg" href="https://github.com/DamnedMe/Ideal/releases/latest">
+          <span class="platform__name">macOS</span>
+          <span class="platform__detail">Apple Silicon · <span class="file">.dmg</span></span>
+        </a>
+        <a class="platform" data-os="linux" data-asset="AppImage" href="https://github.com/DamnedMe/Ideal/releases/latest">
+          <span class="platform__name">Linux</span>
+          <span class="platform__detail">x64 · <span class="file">AppImage</span> (.deb and .pacman on the release page)</span>
+        </a>
+      </div>
+      <details class="note">
+        <summary>First launch: the installers are not code-signed yet</summary>
+        <ul>
+          <li><strong>Windows</strong>: SmartScreen shows “Windows protected your PC”. Click <em>More info → Run anyway</em>.</li>
+          <li><strong>macOS</strong>: if it says the app “is damaged”, move it to Applications and run <code>xattr -dr com.apple.quarantine /Applications/Ideal.app</code> once in Terminal.</li>
+          <li><strong>Linux (AppImage)</strong>: <code>chmod +x Ideal-*.AppImage</code> and run it.</li>
+        </ul>
+        <p>You can also <a href="https://github.com/DamnedMe/Ideal#build-from-source">build it from source</a> and check the <a href="https://github.com/DamnedMe/Ideal/blob/develop/.github/workflows/release-platforms.yml">release workflow</a>.</p>
+      </details>
+      <p class="req">Needs Git on the <code>PATH</code>. The .NET SDK 8+, a SQL Server and an Azure DevOps organization are optional: without them those panels stay empty. <a href="https://github.com/DamnedMe/Ideal#requirements">Full requirements</a></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 Damian Tateo · <a href="https://github.com/DamnedMe/Ideal/blob/develop/LICENSE">MIT license</a></span>
+    <span><a href="https://github.com/DamnedMe/Ideal">GitHub</a> · <a href="https://github.com/DamnedMe/Ideal/issues">Report a bug</a> · <a href="https://github.com/DamnedMe/Ideal/blob/develop/docs/README.it.md" hreflang="it">Documentazione in italiano</a></span>
+  </footer>
+
+  <script src="download.js" defer></script>
+</body>
+</html>

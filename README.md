@@ -6,6 +6,8 @@
 
 **A lightweight desktop IDE for .NET developers who live in Git worktrees, Azure DevOps and SQL Server.**
 
+**[damnedme.github.io/Ideal](https://damnedme.github.io/Ideal/)**
+
 [![Latest release](https://img.shields.io/github/v/release/DamnedMe/Ideal?label=download)](https://github.com/DamnedMe/Ideal/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange)

@@ -14,9 +14,12 @@
     return null;
   }
 
-  function findAsset(assets, ext) {
+  // prefix (optional) picks one file among several with the same extension,
+  // e.g. Ideal-Setup-x.y.z.exe and not Ideal-Package-x.y.z.exe (the auto-update package)
+  function findAsset(assets, ext, prefix) {
     for (var i = 0; i < assets.length; i++) {
       var n = assets[i].name;
+      if (prefix && n.indexOf(prefix) !== 0) continue;
       if (n.slice(-ext.length - 1).toLowerCase() === '.' + ext.toLowerCase()) return assets[i];
     }
     return null;
@@ -36,7 +39,7 @@
     .then(function (release) {
       var assets = release.assets || [];
       document.querySelectorAll('.platform').forEach(function (el) {
-        var a = findAsset(assets, el.getAttribute('data-asset'));
+        var a = findAsset(assets, el.getAttribute('data-asset'), el.getAttribute('data-prefix'));
         if (!a) return;
         el.href = a.browser_download_url;
         var file = el.querySelector('.file');

@@ -56,6 +56,11 @@ $data = Join-Path $env:APPDATA 'Ideal'
 New-Item -ItemType Directory -Force $data | Out-Null
 Set-Content (Join-Path $data 'marker.txt') 'x'
 Run $setup "--uninstall --silent --dir `"$dir`" --wipe"
+if (Test-Path $dir) {
+  Write-Host 'left in the install folder:'
+  Get-ChildItem -Recurse -Force $dir | ForEach-Object { Write-Host "  $($_.FullName)" }
+  Get-Process -Name 'Ideal*' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  running: $($_.Name) $($_.Path) ($($_.Id))" }
+}
 Check (-not (Test-Path $dir)) 'install folder removed'
 Check ($null -eq (UninstallEntry)) 'uninstall entry removed'
 Check (-not (Test-Path $menu)) 'context menu removed'

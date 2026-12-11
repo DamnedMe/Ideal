@@ -62,6 +62,10 @@ html[data-layout="bento"] [data-bento="titlebar"] {
 html[data-layout="bento"] [data-bento="titlebar-start"] > button { border-radius: 999px !important; }
 /* the repository switcher is as tall as the tab dock beside it (34px), with the same side padding as a tab */
 html[data-layout="bento"] [data-bento="repo-switch"] { height: 34px; box-sizing: border-box; padding: 0 14px !important; gap: 8px !important; }
+/* window controls: pills inset like the tab dock, so the hover fill (red on close) follows the bar's round end
+   instead of a square cut by it. Height 34 = 44 - 2×5 and radius 17 = 22 - 5: concentric with the bar's corner */
+html[data-layout="bento"] [data-bento="winctl"] { align-self: center; gap: 2px; margin-right: -1px; }
+html[data-layout="bento"] [data-bento="winbtn"] { width: 40px !important; height: 34px !important; border-radius: 999px; }
 /* the panel tabs: a pill dock, the active tab takes the logo gradient (or the primary color) */
 html[data-layout="bento"] [data-bento="tabs"] { align-self: center !important; align-items: center !important; gap: 4px !important; height: 34px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--bg-input); }
 html[data-layout="bento"] [data-bento="tabs"] > button { height: 26px; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; }

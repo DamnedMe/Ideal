@@ -203,7 +203,7 @@ export function TitleBar({ title, onSettings, settingsActive, tabs, activeTab, o
 
       {/* the free space on this side stays a drag region: only the controls are no-drag */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', flex: '1 1 0', marginLeft: 'auto' }}>
-      <div style={{ display: 'flex', flexShrink: 0, ...noDragRegion }}>
+      <div data-bento="winctl" style={{ display: 'flex', flexShrink: 0, ...noDragRegion }}>
         <WinBtn onClick={() => window.electronAPI.window.minimize()} title={t('minimize')} tipDesc={t('minimize the window to the taskbar')}>
           <Minus size={13} strokeWidth={1.5} style={{ zoom: 1 }} />
         </WinBtn>
@@ -228,7 +228,7 @@ function WinBtn({ children, onClick, isClose, title, tipDesc }: {
   tipDesc?: string
 }) {
   return (
-    <button onClick={onClick} title={title} data-tip-desc={tipDesc} style={{
+    <button onClick={onClick} title={title} data-tip-desc={tipDesc} data-bento="winbtn" style={{
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       width: '46px', height: '100%', border: 'none',
       background: 'transparent', color: 'var(--text-muted)',

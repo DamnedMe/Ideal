@@ -280,11 +280,11 @@ Ideal/
 
 ## 💜 Sostieni Ideal
 
-<a href="https://www.paypal.com/pools/c/9v93yMpWYp"><img src="support.png" alt="Sostieni Ideal: dona con PayPal" width="900"></a>
+<a href="https://paypal.me/DamianTateo99"><img src="support.png" alt="Sostieni Ideal: dona con PayPal" width="900"></a>
 
 Ideal è gratuito e open source, e lo sviluppo nel tempo libero mentre studio all'università. Se ti fa risparmiare tempo o semplicemente ti piace, una piccola donazione mi aiuta a pagare gli studi e a continuare a migliorarlo.
 
-**[Dona con PayPal](https://www.paypal.com/pools/c/9v93yMpWYp)**
+**[Dona con PayPal](https://paypal.me/DamianTateo99)**
 
 Ogni contributo, anche solo un caffè, conta tantissimo. Grazie!
 

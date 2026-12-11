@@ -11,7 +11,7 @@
 [![Latest release](https://img.shields.io/github/v/release/DamnedMe/Ideal?label=download)](https://github.com/DamnedMe/Ideal/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange)
-[![Donate with PayPal](https://img.shields.io/badge/donate-PayPal-8f91f8?logo=paypal)](https://www.paypal.com/pools/c/9v93yMpWYp)
+[![Donate with PayPal](https://img.shields.io/badge/donate-PayPal-8f91f8?logo=paypal)](https://paypal.me/DamianTateo99)
 
 <img src="docs/screenshots/worktree.png" alt="Ideal: worktrees and changes grouped by type, with the diff of the selected file" width="900">
 
@@ -126,11 +126,11 @@ Requires Node.js 20+. Checks: `npm run typecheck`, the `npm run test:*` scripts,
 
 ## Support Ideal
 
-<a href="https://www.paypal.com/pools/c/9v93yMpWYp"><img src="docs/support.png" alt="Support Ideal: donate with PayPal" width="900"></a>
+<a href="https://paypal.me/DamianTateo99"><img src="docs/support.png" alt="Support Ideal: donate with PayPal" width="900"></a>
 
 Ideal is free and open source, built in my spare time while I study at university. If it saves you time or you just like it, a small donation helps me pay for my studies and keep improving it.
 
-**[Donate with PayPal](https://www.paypal.com/pools/c/9v93yMpWYp)**
+**[Donate with PayPal](https://paypal.me/DamianTateo99)**
 
 Every contribution, even a coffee, means a lot. Thank you!
 

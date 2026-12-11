@@ -30,6 +30,13 @@ win:
   target:
     - nsis
   icon: resources/icon.ico
+  # Ideal Setup's window (installer/windows, built by scripts/build-windows-setup.mjs):
+  # the NSIS package hands over to it for uninstalls and shows it during auto-updates
+  extraResources:
+    - from: installer/windows/dist
+      to: setup
+      filter:
+        - ideal-setup.exe
 fileAssociations:
   - ext: md
     name: Markdown
@@ -43,7 +50,11 @@ asarUnpack:
 # node-pty ships N-API prebuilds (prebuilds/<platform>-<arch>/pty.node) that load in any
 # Electron version; source builds fail on Windows, so the binaries are used as-is
 npmRebuild: false
+# The package that Ideal Setup (Ideal-Setup-<version>.exe, scripts/make-windows-setup.mjs)
+# carries and runs silently; electron-updater downloads this same file for updates.
+# Run on its own it is still the classic assisted wizard.
 nsis:
+  artifactName: Ideal-Package-${version}.${ext}
   oneClick: false
   allowToChangeInstallationDirectory: true
   installerIcon: resources/icon.ico
@@ -59,11 +70,24 @@ linux:
   # resta 0 e l'icona finisce in hicolor/0x0 (non visibile su Arch/GNOME/KDE).
   icon: resources/icons
   executableName: ideal
+  # menu entry and software centers (GNOME Software, Discover): category, search
+  # keywords and the AppStream page with description and screenshots
+  category: Development
+  synopsis: Lightweight IDE for .NET backends
+  description: Git worktrees, Azure DevOps and SQL Server in one window.
+  desktop:
+    entry:
+      Keywords: IDE;.NET;C#;Git;worktree;SQL;Azure DevOps;
+deb:
+  fpm:
+    - resources/linux/app.ideal.ide.metainfo.xml=/usr/share/metainfo/app.ideal.ide.metainfo.xml
 # electron-builder derives the pacman dependencies from the ELF NEEDED entries,
 # which yields names that do not exist in the Arch repositories (http-parser,
 # libappindicator-gtk3, re2, snappy, libvpx, ffmpeg...). This is the Arch-valid
 # set (same intent as the curated .deb depends).
 pacman:
+  fpm:
+    - resources/linux/app.ideal.ide.metainfo.xml=/usr/share/metainfo/app.ideal.ide.metainfo.xml
   depends:
     - alsa-lib
     - c-ares
@@ -84,3 +108,20 @@ mac:
     - dmg
     - zip
   icon: resources/icon.png
+# The DMG window in Ideal's look: background (with @2x for Retina) drawn for a
+# 660x400 window, Ideal on the left, Applications on the right, under the arrow
+dmg:
+  title: Ideal ${version}
+  background: resources/dmg/background.png
+  iconSize: 112
+  iconTextSize: 13
+  window:
+    width: 660
+    height: 400
+  contents:
+    - x: 180
+      y: 205
+    - x: 480
+      y: 205
+      type: link
+      path: /Applications

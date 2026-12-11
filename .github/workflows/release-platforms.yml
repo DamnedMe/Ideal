@@ -67,14 +67,24 @@ jobs:
             exit 0
           fi
 
-          npm version patch --no-git-tag-version
+          # .release-version names the next release (e.g. 1.0.0) while its tag does not
+          # exist yet; after that, every release is a patch bump as before
+          wanted="$(tr -d '[:space:]' < .release-version 2>/dev/null || true)"
+          current="$(node -p "require('./package.json').version")"
+          if [ -n "$wanted" ] && ! git ls-remote --exit-code --tags origin "refs/tags/v$wanted" >/dev/null; then
+            if [ "$wanted" != "$current" ]; then
+              npm version "$wanted" --no-git-tag-version --allow-same-version
+            fi
+          else
+            npm version patch --no-git-tag-version
+          fi
           version=$(node -p "require('./package.json').version")
           tag="v$version"
 
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add package.json package-lock.json
-          git commit -m "chore: release $tag"
+          git diff --cached --quiet || git commit -m "chore: release $tag"
           git push origin HEAD:main
           git tag "$tag"
           git push origin "$tag"
@@ -228,12 +238,37 @@ jobs:
           ECO_DIR: .eco
         run: node scripts/build-cloud-web.mjs
 
+      # Ideal Setup's window (installer/windows): the NSIS package ships it for
+      # auto-updates and uninstalls, and the setup carries the package
+      - name: Build Ideal Setup window
+        run: node scripts/build-windows-setup.mjs --required
+
       - name: Build and publish Windows package
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm run build
           npx electron-builder --config electron-builder.yml --win nsis --publish always
+
+      - name: Build Ideal Setup
+        run: node scripts/make-windows-setup.mjs
+
+      # a setup that cannot install, update or uninstall fails this job, and with it
+      # the release stays a draft (publish-release needs build-windows)
+      - name: Smoke test Ideal Setup
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          ./scripts/windows-setup-smoke.ps1 -Version $version
+
+      - name: Upload Ideal Setup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.prepare-release.outputs.tag }}
+        run: |
+          $version = node -p "require('./package.json').version"
+          gh release upload $env:RELEASE_TAG "dist/Ideal-Setup-$version.exe" --clobber --repo $env:GITHUB_REPOSITORY
 
   publish-release:
     # waits for macOS (it uploads to the draft) but publishes even if it failed;

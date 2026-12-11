@@ -387,10 +387,17 @@ fn uninstall(dir: Option<PathBuf>, wipe: bool, emit: &dyn Fn(Value)) -> Result<b
     if !status.success() {
         return Err(format!("the uninstaller ended with code {}", status.code().unwrap_or(-1)));
     }
-    // with _?= NSIS leaves itself (and so the folder) behind
-    let _ = std::fs::remove_file(&exe);
-    let _ = std::fs::remove_file(dir.join("uninstallerIcon.ico"));
-    let _ = std::fs::remove_dir(&dir);
+    // with _?= NSIS leaves itself (and so the folder) behind; right after it exits
+    // Windows (or the antivirus scanning it) can still hold its exe for a moment,
+    // so retry for a few seconds before giving up
+    for _ in 0..40 {
+        let _ = std::fs::remove_file(&exe);
+        let _ = std::fs::remove_file(dir.join("uninstallerIcon.ico"));
+        if std::fs::remove_dir(&dir).is_ok() || !dir.exists() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(250));
+    }
     let mut wiped = false;
     if wipe {
         if let Some(appdata) = std::env::var_os("APPDATA") {

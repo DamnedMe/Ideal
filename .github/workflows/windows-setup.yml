@@ -33,7 +33,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # 22: the .check.ts self-checks need --experimental-strip-types
+          node-version: 22
           cache: npm
 
       - name: Install dependencies

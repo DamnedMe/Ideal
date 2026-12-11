@@ -174,6 +174,12 @@ h1 { margin: 0; font-size: clamp(32px, 4.2vw, 46px); line-height: 1.12; letter-s
 
 /* Download */
 .download { margin-top: 16px; padding: 32px; border-radius: var(--r-lg); }
+.support { margin-top: 16px; padding: 32px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 28px; }
+.support__logo { flex: none; border-radius: var(--r-md); }
+.support h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; }
+.support__text p { margin: 8px 0 0; color: var(--text-2); max-width: 62ch; }
+.support__text .meta { color: var(--muted); }
+.support__btn { margin-left: auto; flex: none; white-space: nowrap; }
 .download__head p { margin: 6px 0 0; color: var(--text-2); }
 .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 22px; }
 .platform {
@@ -223,4 +229,6 @@ h1 { margin: 0; font-size: clamp(32px, 4.2vw, 46px); line-height: 1.12; letter-s
   .bento, .shots__grid, .platforms { grid-template-columns: 1fr; }
   .tile--wide { grid-column: auto; }
   .download { padding: 22px; }
+  .support { flex-direction: column; align-items: flex-start; padding: 22px; gap: 16px; }
+  .support__btn { margin-left: 0; }
 }

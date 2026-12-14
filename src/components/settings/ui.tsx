@@ -1,6 +1,6 @@
 import { Children, Fragment, isValidElement, useState } from 'react'
 import type { CSSProperties, ReactNode, ButtonHTMLAttributes } from 'react'
-import { AlertCircle, AlertTriangle, Check, Info, Loader2 } from '@/components/icons'
+import { AlertCircle, AlertTriangle, Check, Info, Loader2, Minus, Plus, RotateCcw } from '@/components/icons'
 import { tr } from '../../i18n'
 
 // Building blocks of the settings pages: page header, cards with rows, inputs,
@@ -387,5 +387,137 @@ export function PathText({ children, muted }: { children: ReactNode; muted?: boo
     }}>
       {children}
     </span>
+  )
+}
+
+/** A size picked among named steps (segmented); a value outside the steps shows as «custom». */
+export function SizePresets({ value, presets, onChange, unit = 'px', title, customLabel }: {
+  value: number
+  presets: { label: string; value: number }[]
+  onChange: (v: number) => void
+  unit?: string
+  title?: string
+  customLabel: string
+}) {
+  const isPreset = presets.some(p => p.value === value)
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      {!isPreset && (
+        <span style={{ fontSize: px(9.5), fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+          {customLabel} · {value}{unit}
+        </span>
+      )}
+      <div role="radiogroup" aria-label={title} style={{
+        display: 'inline-flex', padding: '2px', gap: '2px',
+        background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)'
+      }}>
+        {presets.map(p => {
+          const active = p.value === value
+          return (
+            <button key={p.label} role="radio" aria-checked={active} onClick={() => onChange(p.value)}
+              title={`${p.label} · ${p.value}${unit}`} style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                minWidth: px(38), padding: '3px 8px', border: '1px solid',
+                borderColor: active ? 'var(--accent-color)' : 'transparent',
+                background: active ? 'var(--accent-bg)' : 'transparent',
+                color: active ? 'var(--accent-color)' : 'var(--text-secondary)',
+                borderRadius: 'calc(var(--radius-sm) - 2px)', cursor: 'pointer',
+                fontFamily: 'var(--font-mono)', transition: 'background 0.15s ease, color 0.15s ease'
+              }}>
+              <span style={{ fontSize: px(10.5), fontWeight: 700, lineHeight: 1.2 }}>{p.label}</span>
+              <span style={{ fontSize: px(8.5), opacity: 0.75, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{p.value}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** − value + with an optional reset to the default: one deliberate step per click. */
+export function SizeStepper({ value, min, max, step, onChange, unit = 'px', defaultValue, title, decLabel, incLabel, resetLabel }: {
+  value: number
+  min: number
+  max: number
+  step: number
+  onChange: (v: number) => void
+  unit?: string
+  defaultValue?: number
+  title?: string
+  decLabel: string
+  incLabel: string
+  resetLabel: string
+}) {
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step))
+  const btn = (disabled: boolean): CSSProperties => ({
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: px(26), height: px(26), border: 'none', background: 'transparent',
+    color: disabled ? 'var(--text-muted)' : 'var(--text-secondary)', opacity: disabled ? 0.45 : 1,
+    cursor: disabled ? 'not-allowed' : 'pointer'
+  })
+  const canReset = defaultValue !== undefined && value !== defaultValue
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      {canReset && (
+        <Btn variant="subtle" onClick={() => onChange(defaultValue!)} title={resetLabel}>
+          <RotateCcw size={11} /> {resetLabel}
+        </Btn>
+      )}
+      <div role="group" aria-label={title} style={{
+        display: 'inline-flex', alignItems: 'center',
+        background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)'
+      }}>
+        <button aria-label={decLabel} title={decLabel} disabled={value <= min} onClick={() => onChange(clamp(value - step))} style={btn(value <= min)}>
+          <Minus size={12} />
+        </button>
+        <span aria-live="polite" style={{
+          minWidth: px(46), textAlign: 'center', fontSize: px(10.5), fontWeight: 600,
+          fontFamily: 'var(--font-mono)', color: 'var(--accent-color)', fontVariantNumeric: 'tabular-nums',
+          borderLeft: '1px solid var(--border-subtle)', borderRight: '1px solid var(--border-subtle)', lineHeight: px(26)
+        }}>
+          {value}{unit}
+        </span>
+        <button aria-label={incLabel} title={incLabel} disabled={value >= max} onClick={() => onChange(clamp(value + step))} style={btn(value >= max)}>
+          <Plus size={12} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Range that keeps a local draft while dragging and commits only on release
+ * (pointer up / key up), so the whole IDE does not reflow at every pixel.
+ * `preview` renders the draft value next to the slider.
+ */
+export function DeferredRange({ min, max, step, value, onChange, unit = 'px', title, preview }: {
+  min: number
+  max: number
+  step: number
+  value: number
+  onChange: (v: number) => void
+  unit?: string
+  title?: string
+  preview?: (draft: number) => ReactNode
+}) {
+  const [draft, setDraft] = useState<number | null>(null)
+  const shown = draft ?? value
+  const commit = () => { if (draft !== null && draft !== value) onChange(draft); setDraft(null) }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <input type="range" min={String(min)} max={String(max)} step={String(step)} value={shown} title={title}
+          onChange={(e) => setDraft(parseFloat(e.target.value))}
+          onPointerUp={commit} onKeyUp={commit} onBlur={commit}
+          style={{ width: px(120), maxWidth: '40vw', accentColor: 'var(--accent-color)', cursor: 'pointer' }} />
+        <span style={{
+          fontSize: px(10.5), fontFamily: 'var(--font-mono)', color: draft !== null ? 'var(--text-secondary)' : 'var(--accent-color)', fontWeight: 600,
+          minWidth: px(36), textAlign: 'right', fontVariantNumeric: 'tabular-nums'
+        }}>
+          {shown}{unit}
+        </span>
+      </div>
+      {draft !== null && preview?.(draft)}
+    </div>
   )
 }

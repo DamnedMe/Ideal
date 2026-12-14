@@ -1,6 +1,15 @@
 // Italian translations: see base.ts for the rules.
 export const IT: Record<string, string> = {
   // ─── settings: AI agents ───
+  'paste the {name} API key': 'incolla la API key di {name}',
+  'stores the key encrypted by the system keystore': 'salva la key cifrata dal keystore di sistema',
+  'the key is encrypted by the system keystore and never leaves the main process.': 'la key è cifrata dal keystore di sistema e non lascia mai il processo principale.',
+  "don't have a key yet? Create one for free on Google AI Studio.": 'non hai ancora una key? Creala gratis su Google AI Studio.',
+  'opens Google AI Studio in the browser to create a Gemini API key': 'apre Google AI Studio nel browser per creare una API key Gemini',
+  'get the API key': 'ottieni la API key',
+  'needs only the API key (free on Google AI Studio)': 'serve solo la API key (gratis su Google AI Studio)',
+  'The {name} API key saved in the IDE is removed too.': "Viene rimossa anche la API key di {name} salvata nell'IDE.",
+  'Google Gemini API: conversation only, it does not edit files on the worktree.': 'API Google Gemini: solo conversazione, non modifica i file del worktree.',
   'cannot read the agents status': 'impossibile leggere lo stato degli agenti',
   'complete the sign-in to {name} in the terminal': "completa l'accesso a {name} nel terminale",
   'connection verified': 'connessione verificata',

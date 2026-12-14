@@ -33,6 +33,7 @@ const electronAPI = {
     cancel: (chatKey: string): Promise<void> => ipcRenderer.invoke('ai:cancel', chatKey),
     setApiKey: (key: string | null): Promise<boolean> => ipcRenderer.invoke('ai:setApiKey', key),
     hasApiKey: (): Promise<boolean> => ipcRenderer.invoke('ai:hasApiKey'),
+    setProviderKey: (provider: string, key: string | null): Promise<boolean> => ipcRenderer.invoke('ai:setProviderKey', provider, key),
     onChunk: (cb: (p: { chatKey: string; text: string }) => void) => {
       const l = (_e: unknown, p: { chatKey: string; text: string }) => cb(p)
       ipcRenderer.on('ai:chunk', l)

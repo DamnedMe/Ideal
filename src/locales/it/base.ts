@@ -28,6 +28,8 @@ export const IT: Record<string, string> = {
   'primary color': 'colore primario',
   'font size': 'dimensione font',
   'icon size': 'dimensione icone',
+  custom: 'personalizzata',
+  other: 'altro',
   'interface font': 'font interfaccia',
   'add font': 'aggiungi font',
   'font family': 'famiglia font',

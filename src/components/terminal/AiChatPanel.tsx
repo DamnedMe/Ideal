@@ -82,9 +82,10 @@ export function AiChatPanel() {
 
   // dynamic catalog for opencode (its `models` command lists the configured ones)
   useEffect(() => {
-    if (!active || active.provider !== 'opencode') return
-    window.electronAPI.ai.models('opencode').then(list => {
-      if (list.length) setModels(prev => ({ ...prev, opencode: list }))
+    if (!active || (active.provider !== 'opencode' && active.provider !== 'gemini')) return
+    const provider = active.provider
+    window.electronAPI.ai.models(provider).then(list => {
+      if (list.length) setModels(prev => ({ ...prev, [provider]: list }))
     }).catch(() => { /* keep static list */ })
   }, [active?.provider])
 
@@ -172,6 +173,9 @@ export function AiChatPanel() {
     if (!text || busy[session.id]) return
     const id = session.id
     const isClaude = session.provider === 'claude'
+    // API providers without a CLI session (Gemini) get the system prompt and the
+    // whole conversation on every turn, like Claude through the Anthropic API
+    const isGemini = session.provider === 'gemini'
     const next: AiChatMessage[] = [...session.messages, { role: 'user', text }]
     useAgentChatStore.getState().setMessages(id, next)
     const patch: Partial<AgentSession> = {}
@@ -188,15 +192,15 @@ export function AiChatPanel() {
       const res = await window.electronAPI.ai.send({
         chatKey: id,
         provider: session.provider,
-        prompt: isClaude ? text : (rulesText ? `${rulesText}\n\n${text}` : text),
-        system: isClaude ? (rulesText || undefined) : undefined,
+        prompt: (isClaude || isGemini) ? text : (rulesText ? `${rulesText}\n\n${text}` : text),
+        system: (isClaude || isGemini) ? (rulesText || undefined) : undefined,
         cwd: session.worktree || undefined,
         model: session.model || undefined,
         effort: session.effort || undefined,
         permissionMode: session.permissionMode || undefined,
         backend: isClaude ? session.backend : undefined,
         resume: session.sessionId,
-        history: (isClaude && session.backend === 'api') ? next.slice(0, -1).map(m => ({ role: m.role, text: m.text })) : undefined
+        history: ((isClaude && session.backend === 'api') || isGemini) ? next.slice(0, -1).map(m => ({ role: m.role, text: m.text })) : undefined
       })
       if (res.ok) {
         if (res.sessionId) updateSession(id, { sessionId: res.sessionId })
@@ -370,7 +374,7 @@ export function AiChatPanel() {
           <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'calc(10px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)' }}>
             {active.provider === 'claude'
               ? <>Claude {active.backend === 'api' ? t('via the Anthropic API') : t('with your subscription')} — {active.model || t('default model')}{active.effort ? ` / ${active.effort}` : ''}.<br />{claudeAuthTip}<br /></>
-              : <>{providerInfo?.label || active.provider} — {providerInfo?.detail || t('waiting')}.<br />{t('Headless CLI provider, with its own tools on the worktree.')}<br /></>}
+              : <>{providerInfo?.label || active.provider} — {providerInfo?.detail || t('waiting')}.<br />{active.provider === 'gemini' ? t('Google Gemini API: conversation only, it does not edit files on the worktree.') : t('Headless CLI provider, with its own tools on the worktree.')}<br /></>}
             {active.worktree ? t('Conversation on {path}.', { path: shortPath(active.worktree) }) : t('No worktree: general conversation.')}
           </div>
         )}

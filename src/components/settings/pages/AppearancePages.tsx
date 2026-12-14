@@ -6,7 +6,7 @@ import { relativeLuminance } from '../../../utils/color'
 import { APP_FONT_CHOICES, DEFAULT_APP_FONT } from '../../../utils/fonts'
 import { useI18n } from '../../../i18n'
 import { withViewTransition } from '../../../utils/motion'
-import { Btn, Card, CardBody, ColorInput, RangeInput, Row, SelectInput, ThemeBtn, inputStyle, px } from '../ui'
+import { Btn, Card, CardBody, ColorInput, Row, SelectInput, SizePresets, ThemeBtn, inputStyle, px } from '../ui'
 
 // ─── Tema: dark/light, primary color, the saved "standard theme" ───
 
@@ -127,6 +127,11 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
 
 // ─── Testo e icone: IDE text size, icon size, interface font (+ custom families) ───
 
+// Named steps for the IDE text and the icons: one click, one change (no live drag).
+// M is the first-run default for text, L for icons.
+const FONT_PRESETS = [{ label: 'XS', value: 12 }, { label: 'S', value: 16 }, { label: 'M', value: 20 }, { label: 'L', value: 24 }, { label: 'XL', value: 28 }]
+const ICON_PRESETS = [{ label: 'XS', value: 16 }, { label: 'S', value: 20 }, { label: 'M', value: 24 }, { label: 'L', value: 28 }, { label: 'XL', value: 30 }]
+
 export function TextPage() {
   const s = useSettingsStore(st => st.settings)
   const updateSettings = useSettingsStore(st => st.updateSettings)
@@ -161,16 +166,24 @@ export function TextPage() {
     })
   }
 
+  const sizeControl = (kind: 'font' | 'icon') => {
+    const font = kind === 'font'
+    return (
+      <SizePresets value={font ? s.fontSize : s.iconSize} presets={font ? FONT_PRESETS : ICON_PRESETS}
+        onChange={(v) => updateSettings(font ? { fontSize: v } : { iconSize: v })}
+        min={font ? 8 : 10} max={30} step={font ? 0.5 : 1}
+        title={font ? t('text size') : t('icon size')} customLabel={t('custom')} customPlaceholder={t('other')} />
+    )
+  }
+
   return (
     <>
       <Card title={t('Sizes')} icon={<Type size={12} />} description={t('they apply to the whole IDE: panels, editor, SQL')}>
         <Row icon={<Type size={13} />} label={t('font size')} hint={t('text of the IDE and the editors')}>
-          <RangeInput min={8} max={30} step={0.5} value={s.fontSize} onChange={(v) => updateSettings({ fontSize: v })}
-            title={t('text size')} tip={t('IDE and editor text size')} />
+          {sizeControl('font')}
         </Row>
         <Row icon={<Images size={13} />} label={t('icon size')} hint={t('icons of the title bar and the panels')}>
-          <RangeInput min={10} max={30} step={1} value={s.iconSize} onChange={(v) => updateSettings({ iconSize: Math.round(v) })}
-            title={t('icon size')} tip={t('icon size across the IDE')} />
+          {sizeControl('icon')}
         </Row>
       </Card>
 

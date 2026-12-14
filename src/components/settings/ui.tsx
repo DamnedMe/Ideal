@@ -389,3 +389,76 @@ export function PathText({ children, muted }: { children: ReactNode; muted?: boo
     </span>
   )
 }
+
+/**
+ * A size picked among named steps (segmented, one click = one change) plus a
+ * free value typed in px, applied on Enter or when the field loses focus.
+ * A value outside the steps shows in the field and no step is marked.
+ */
+export function SizePresets({ value, presets, onChange, min, max, step = 1, unit = 'px', title, customLabel, customPlaceholder }: {
+  value: number
+  presets: { label: string; value: number }[]
+  onChange: (v: number) => void
+  min: number
+  max: number
+  step?: number
+  unit?: string
+  title?: string
+  customLabel: string
+  /** short placeholder of the px field */
+  customPlaceholder?: string
+}) {
+  const isPreset = presets.some(p => p.value === value)
+  const [draft, setDraft] = useState<string | null>(null)
+  const shown = draft ?? (isPreset ? '' : String(value))
+  const commit = () => {
+    if (draft === null) return
+    const n = parseFloat(draft.replace(',', '.'))
+    setDraft(null)
+    if (!Number.isFinite(n)) return
+    const v = Math.min(max, Math.max(min, Math.round(n / step) * step))
+    if (v !== value) onChange(v)
+  }
+  return (
+    <div style={{ display: 'flex', alignItems: 'stretch', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <div role="radiogroup" aria-label={title} style={{
+        display: 'inline-flex', padding: '2px', gap: '2px',
+        background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)'
+      }}>
+        {presets.map(p => {
+          const active = p.value === value
+          return (
+            <button key={p.label} role="radio" aria-checked={active} onClick={() => { setDraft(null); onChange(p.value) }}
+              aria-label={`${p.label} · ${p.value}${unit}`} title={`${p.label} · ${p.value}${unit}`} style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                minWidth: px(38), padding: '3px 8px', border: '1px solid',
+                borderColor: active ? 'var(--accent-color)' : 'transparent',
+                background: active ? 'var(--accent-bg)' : 'transparent',
+                color: active ? 'var(--accent-color)' : 'var(--text-secondary)',
+                borderRadius: 'calc(var(--radius-sm) - 2px)', cursor: 'pointer',
+                fontFamily: 'var(--font-mono)', transition: 'background 0.15s ease, color 0.15s ease'
+              }}>
+              <span style={{ fontSize: px(10.5), fontWeight: 700, lineHeight: 1.2 }}>{p.label}</span>
+              <span style={{ fontSize: px(8.5), opacity: 0.75, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{p.value}</span>
+            </button>
+          )
+        })}
+      </div>
+      <label title={`${customLabel} (${min}–${max}${unit})`} style={{
+        display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '0 8px', cursor: 'text',
+        background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)',
+        border: `1px solid ${!isPreset ? 'var(--accent-color)' : 'var(--border-color)'}`,
+        color: !isPreset ? 'var(--accent-color)' : 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: px(10.5)
+      }}>
+        <input type="text" inputMode="decimal" aria-label={`${title ?? ''} ${customLabel}`.trim()} placeholder={customPlaceholder ?? '–'}
+          value={shown} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+          onKeyDown={(e) => { if (e.key === 'Enter') { commit(); e.currentTarget.blur() } else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur() } }}
+          style={{
+            width: px(34), background: 'transparent', border: 'none', outline: 'none', padding: 0, textAlign: 'right',
+            color: 'inherit', fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 600, fontVariantNumeric: 'tabular-nums'
+          }} />
+        <span aria-hidden="true">{unit}</span>
+      </label>
+    </div>
+  )
+}

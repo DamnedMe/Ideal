@@ -1025,7 +1025,7 @@ export const useAgentChatStore = create<AgentChatState>((set) => {
 })
 
 // ─── Configured AI agents (which providers the IDE offers) ────────────────────
-export const ALL_AGENT_PROVIDERS: AgentProviderId[] = ['claude', 'opencode', 'codex', 'cursor']
+export const ALL_AGENT_PROVIDERS: AgentProviderId[] = ['claude', 'gemini', 'opencode', 'codex', 'cursor']
 
 const AGENT_CONFIG_KEY = 'damnedide_agent_providers'
 

@@ -36,7 +36,7 @@ interface ClaudeSendRequest {
   history?: { role: 'user' | 'assistant'; text: string }[]
 }
 
-type AgentProviderId = 'claude' | 'opencode' | 'codex' | 'cursor'
+type AgentProviderId = 'claude' | 'opencode' | 'codex' | 'cursor' | 'gemini'
 
 interface AgentSendRequest {
   chatKey: string
@@ -63,6 +63,8 @@ interface AgentProviderInfo {
   loggedIn?: boolean
   loginCommand?: string
   supportsApiKey?: boolean
+  hasApiKey?: boolean
+  keyUrl?: string
   installHint?: string
   docsUrl?: string
 }
@@ -160,6 +162,7 @@ interface Window {
       cancel: (chatKey: string) => Promise<void>
       setApiKey: (key: string | null) => Promise<boolean>
       hasApiKey: () => Promise<boolean>
+      setProviderKey: (provider: AgentProviderId, key: string | null) => Promise<boolean>
       onChunk: (cb: (p: { chatKey: string; text: string }) => void) => () => void
       onTool: (cb: (p: { chatKey: string; name: string }) => void) => () => void
     }

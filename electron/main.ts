@@ -20,6 +20,7 @@ import { startProcess, stopProcess, stopAllProcesses } from './services/process/
 import { McpServerService, MCP_SERVER_NAME } from './services/mcp/mcp-server.service'
 import type { RemoteScope as McpScope } from '../src/shared/remote/protocol'
 import { ClaudeService, setApiKey, hasApiKey } from './services/ai/claude.service'
+import { setGeminiKey, hasGeminiKey } from './services/ai/gemini.service'
 import { AgentService, AgentSendRequest, AgentProviderId } from './services/ai/agent.service'
 import { UpdateService } from './services/update/update.service'
 import { watchRoot, unwatchRoot, closeAllWatchers } from './services/watch/watch.service'
@@ -940,8 +941,14 @@ function registerIpcHandlers(
   ipcMain.handle('ai:status', () => claude.status())
   ipcMain.handle('ai:setApiKey', ipc((key: string | null) => { setApiKey(key); return hasApiKey() }))
   ipcMain.handle('ai:hasApiKey', () => hasApiKey())
+  // keys for API-only providers (Gemini), stored encrypted like the Anthropic one
+  ipcMain.handle('ai:setProviderKey', ipc((provider: AgentProviderId, key: string | null) => {
+    if (provider !== 'gemini') throw new Error(`provider '${provider}' senza API key gestita dall'IDE`)
+    setGeminiKey(key)
+    return hasGeminiKey()
+  }))
 
-  // ─── Agent chat (multi-provider: claude / opencode / codex / cursor) ───
+  // ─── Agent chat (multi-provider: claude / gemini / opencode / codex / cursor) ───
   // `ai:test` keeps accepting the legacy (backend) signature used by Claude.
   ipcMain.handle('ai:test', (_e, provider?: AgentProviderId | 'subscription' | 'api', backend?: 'subscription' | 'api', model?: string) => {
     if (provider === 'subscription' || provider === 'api') return claude.test(provider, mainWindow)

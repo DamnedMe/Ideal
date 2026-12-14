@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, Plus, Trash2, Loader2, Check, AlertCircle, RefreshCw, ExternalLink, TerminalSquare, X } from '@/components/icons'
+import { Bot, Plus, Trash2, Loader2, Check, AlertCircle, RefreshCw, ExternalLink, TerminalSquare, X, KeyRound } from '@/components/icons'
 import { Modal } from '../layout/Modal'
 import { useAgentConfigStore, useClaudeStore, useToastStore, useTerminalStore, ALL_AGENT_PROVIDERS } from '../../store'
 import { ClaudeSettings } from './ClaudeSettings'
@@ -18,6 +18,9 @@ export function AgentSettings() {
   const [results, setResults] = useState<Record<string, { ok: boolean; msg: string }>>({})
   const [removeTarget, setRemoveTarget] = useState<AgentProviderId | null>(null)
   const [showAdd, setShowAdd] = useState(false)
+  // API-key providers (Gemini): the key being typed and the outcome of the save
+  const [keys, setKeys] = useState<Record<string, string>>({})
+  const [keyNotes, setKeyNotes] = useState<Record<string, string>>({})
   // bumped on every load so the provider cards (Claude has its own state) re-read
   const [refreshTick, setRefreshTick] = useState(0)
   const pollRef = useRef<number | null>(null)
@@ -82,11 +85,32 @@ export function AgentSettings() {
     return list[0]?.id || ''
   }
 
-  useEffect(() => {
-    window.electronAPI.ai.models('opencode')
-      .then(list => { if (list.length) setModels(prev => ({ ...prev, opencode: list })) })
+  const loadModels = (id: AgentProviderId) => {
+    window.electronAPI.ai.models(id)
+      .then(list => { if (list.length) setModels(prev => ({ ...prev, [id]: list })) })
       .catch(() => { /* keep the static list */ })
+  }
+
+  useEffect(() => {
+    loadModels('opencode')
+    loadModels('gemini')
   }, [])
+
+  // API-only providers have no CLI login: the key is pasted here and stored
+  // encrypted by the main process (empty input removes it)
+  const saveKey = async (id: AgentProviderId) => {
+    const value = (keys[id] || '').trim()
+    try {
+      await window.electronAPI.ai.setProviderKey(id, value || null)
+      setKeys(prev => ({ ...prev, [id]: '' }))
+      setKeyNotes(prev => ({ ...prev, [id]: value ? tr('API key saved (encrypted by the system)') : tr('API key removed') }))
+      setResults(prev => { const next = { ...prev }; delete next[id]; return next })
+      await load(true)
+      loadModels(id)
+    } catch (e) {
+      setKeyNotes(prev => ({ ...prev, [id]: tr('Error: {message}', { message: (e as Error).message }) }))
+    }
+  }
 
   const signIn = (p: AgentProviderInfo) => {
     if (!p.loginCommand) return
@@ -128,6 +152,7 @@ export function AgentSettings() {
     if (!removeTarget) return
     // the IDE-stored Anthropic key is ours to clean up; CLI logins stay on the system
     if (removeTarget === 'claude') await window.electronAPI.ai.setApiKey(null).catch(() => {})
+    if (info(removeTarget)?.keyUrl) await window.electronAPI.ai.setProviderKey(removeTarget, null).catch(() => {})
     removeAgent(removeTarget)
     setRemoveTarget(null)
     showToast(tr('agent removed from the configuration'))
@@ -148,6 +173,8 @@ export function AgentSettings() {
     }
 
     const p = info(id)
+    // API-key provider (Gemini): no CLI, no terminal login, just the key
+    const keyOnly = !!p?.keyUrl
     const ready = !!p?.available && p?.loggedIn !== false
     const statusColor = p?.available ? (p.loggedIn === false ? 'var(--warning-color)' : 'var(--success-color)') : 'var(--text-disabled)'
     const result = results[id]
@@ -174,7 +201,36 @@ export function AgentSettings() {
           </button>
         </div>
 
-        {p && !p.available && (
+        {p && keyOnly && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              <input type="password" value={keys[id] || ''} spellCheck={false}
+                onChange={(e) => setKeys(prev => ({ ...prev, [id]: e.target.value }))}
+                onKeyDown={(e) => { if (e.key === 'Enter') saveKey(id) }}
+                placeholder={p.hasApiKey ? t('key saved — paste to replace it, empty to remove it') : t('paste the {name} API key', { name: p.label })}
+                style={{
+                  flex: 1, minWidth: 0, background: 'var(--bg-input)', border: '1px solid var(--border-color)',
+                  borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', outline: 'none',
+                  fontFamily: 'var(--font-mono)', fontSize: 'calc(10px * var(--ui-text-scale, 1))', padding: '3px 8px'
+                }} />
+              <button onClick={() => saveKey(id)}
+                title={t('save')} data-tip-desc={t('stores the key encrypted by the system keystore')}
+                style={{ ...actionBtn(true, 'var(--text-inverse)'), background: 'var(--accent-color)', border: 'none' }}>
+                {p.hasApiKey ? <Check size={11} /> : <KeyRound size={11} />} {t('save')}
+              </button>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: 'calc(9px * var(--ui-text-scale, 1))', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', lineHeight: 1.6 }}>
+              <span>{keyNotes[id] || (p.hasApiKey ? t('the key is encrypted by the system keystore and never leaves the main process.') : t("don't have a key yet? Create one for free on Google AI Studio."))}</span>
+              <button onClick={() => window.electronAPI.shell.openExternal(p.keyUrl!)}
+                title={p.keyUrl} data-tip-desc={t('opens Google AI Studio in the browser to create a Gemini API key')}
+                style={{ display: 'flex', alignItems: 'center', gap: '3px', background: 'none', border: 'none', color: 'var(--accent-color)', cursor: 'pointer', fontSize: 'calc(9px * var(--ui-text-scale, 1))', fontFamily: 'var(--font-mono)', fontWeight: 600, padding: 0 }}>
+                <ExternalLink size={10} /> {t('get the API key')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {p && !p.available && !keyOnly && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: 'calc(9px * var(--ui-text-scale, 1))', color: 'var(--warning-color)', fontFamily: 'var(--font-mono)' }}>
             <AlertCircle size={11} />
             {t('CLI not found.')} {p.installHint && <>{t('install with')} <span style={{ color: 'var(--text-secondary)' }}>{p.installHint}</span></>}
@@ -211,11 +267,13 @@ export function AgentSettings() {
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <button onClick={() => signIn(p!)} disabled={!p?.available}
-            title={p?.loginCommand} data-tip-desc={t('opens the terminal with the provider login command')}
-            style={actionBtn(!!p?.available, 'var(--accent-color)')}>
-            <TerminalSquare size={11} /> {t('sign in')}
-          </button>
+          {!keyOnly && (
+            <button onClick={() => signIn(p!)} disabled={!p?.available}
+              title={p?.loginCommand} data-tip-desc={t('opens the terminal with the provider login command')}
+              style={actionBtn(!!p?.available, 'var(--accent-color)')}>
+              <TerminalSquare size={11} /> {t('sign in')}
+            </button>
+          )}
           <button onClick={() => test(p!)} disabled={!p?.available || testing === id}
             title={t('try a real turn')} data-tip-desc={t('sends a minimal prompt to the agent and reports the outcome')}
             style={actionBtn(!!p?.available && testing !== id, 'var(--text-secondary)')}>
@@ -302,7 +360,7 @@ export function AgentSettings() {
                       {p?.label || id} {id === 'claude' && <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>· {t('also Claude Code')}</span>}
                     </div>
                     <div style={{ fontSize: 'calc(9px * var(--ui-text-scale, 1))', color: ok ? 'var(--text-muted)' : 'var(--warning-color)', fontFamily: 'var(--font-mono)' }}>
-                      {p ? p.detail : t('CLI not found')}
+                      {p ? (p.keyUrl && !p.available ? t('needs only the API key (free on Google AI Studio)') : p.detail) : t('CLI not found')}
                     </div>
                   </div>
                   <Plus size={12} style={{ color: 'var(--accent-color)', flexShrink: 0 }} />
@@ -324,7 +382,8 @@ export function AgentSettings() {
             </div>
             <div style={{ fontSize: 'calc(11px * var(--ui-text-scale, 1))', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {t('the agent will no longer show up in the AI chat.')}{removeTarget === 'claude' ? ` ${t('The Anthropic API key saved in the IDE is removed too, if present.')}` : ''}
-              {' '}{t('The credentials stay on the system and are managed by the provider CLI: you can add it back whenever you want.')}
+              {info(removeTarget)?.keyUrl ? ` ${t('The {name} API key saved in the IDE is removed too.', { name: label(removeTarget) })}` : ''}
+              {!info(removeTarget)?.keyUrl && <>{' '}{t('The credentials stay on the system and are managed by the provider CLI: you can add it back whenever you want.')}</>}
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button onClick={() => setRemoveTarget(null)} style={actionBtn(true, 'var(--text-secondary)')}>{t('cancel')}</button>

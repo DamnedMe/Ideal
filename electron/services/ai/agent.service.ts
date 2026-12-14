@@ -3,8 +3,10 @@ import { createInterface } from 'readline'
 import { BrowserWindow } from 'electron'
 import { ClaudeService, ClaudeResult, ClaudeUsage, ClaudeEffort } from './claude.service'
 import { resolveCommand } from '../process/resolve-command'
+import { GeminiService, hasGeminiKey } from './gemini.service'
+import { GEMINI_MODELS, GEMINI_KEY_URL } from './gemini-stream'
 
-export type AgentProviderId = 'claude' | 'opencode' | 'codex' | 'cursor'
+export type AgentProviderId = 'claude' | 'opencode' | 'codex' | 'cursor' | 'gemini'
 
 export interface AgentSendRequest {
   chatKey: string
@@ -35,8 +37,12 @@ export interface AgentProviderInfo {
   loggedIn?: boolean
   // command to run in the IDE terminal to sign in on the provider platform
   loginCommand?: string
-  // the IDE can store an API key for this provider (Claude/Anthropic)
+  // the IDE can store an API key for this provider (Claude/Anthropic, Gemini)
   supportsApiKey?: boolean
+  // an API key is stored in the IDE for this provider
+  hasApiKey?: boolean
+  // page where the user creates the API key ("get the key" quick link)
+  keyUrl?: string
   // shown when the CLI is missing
   installHint?: string
   docsUrl?: string
@@ -256,6 +262,8 @@ export class AgentService {
   private runs = new Map<string, Run>()
   private available = new Map<string, { available: boolean; detail: string }>()
 
+  private gemini = new GeminiService()
+
   constructor(private claude: ClaudeService) {}
 
   private emit(win: BrowserWindow | null, channel: string, payload: unknown): void {
@@ -317,6 +325,22 @@ export class AgentService {
       permissionModes: ['default', 'acceptEdits', 'plan', 'bypassPermissions']
     }]
 
+    // Gemini talks to the Google API directly: the only requirement is the key
+    const geminiKey = hasGeminiKey()
+    infos.push({
+      id: 'gemini',
+      label: 'Gemini',
+      available: geminiKey,
+      detail: geminiKey ? 'API key Gemini configurata' : 'nessuna API key Gemini: incollala qui sotto',
+      supportsApiKey: true,
+      hasApiKey: geminiKey,
+      keyUrl: GEMINI_KEY_URL,
+      docsUrl: 'https://ai.google.dev/gemini-api/docs',
+      models: GEMINI_MODELS,
+      efforts: [],
+      permissionModes: []
+    })
+
     for (const spec of CLI_SPECS) {
       const probe = await this.probe(spec)
       let loggedIn: boolean | undefined
@@ -345,6 +369,9 @@ export class AgentService {
   /** Cheap real round trip that proves the provider is authenticated. */
   async test(provider: AgentProviderId, win: BrowserWindow | null, backend?: 'subscription' | 'api', model?: string): Promise<ClaudeResult> {
     if (provider === 'claude') return this.claude.test(backend || 'subscription', win)
+    if (provider === 'gemini') {
+      return this.gemini.send({ chatKey: '__test__', prompt: 'Rispondi solo con: ok', model: model || undefined, timeoutMs: 60_000 }, win)
+    }
     // the chosen model matters: the CLI default may be a provider without credit.
     // a slow provider can take over a minute (retries) before it reports the
     // error, so cap the wait and report it instead of spinning forever
@@ -366,6 +393,7 @@ export class AgentService {
 
   // dynamic model catalog for providers that can enumerate it (opencode)
   async listModels(provider: AgentProviderId): Promise<{ id: string; label: string }[]> {
+    if (provider === 'gemini') return this.gemini.listModels()
     if (provider !== 'opencode') {
       return CLI_SPECS.find(s => s.id === provider)?.models || []
     }
@@ -386,6 +414,7 @@ export class AgentService {
   }
 
   cancel(chatKey: string): void {
+    if (this.gemini.cancel(chatKey)) return
     const run = this.runs.get(chatKey)
     if (!run) return
     run.cancelled = true
@@ -406,6 +435,16 @@ export class AgentService {
         permissionMode: req.permissionMode,
         resume: req.resume,
         history: req.history
+      }, win)
+    }
+    if (req.provider === 'gemini') {
+      return this.gemini.send({
+        chatKey: req.chatKey,
+        prompt: req.prompt,
+        model: req.model,
+        system: req.system,
+        history: req.history,
+        timeoutMs: req.timeoutMs
       }, win)
     }
     const spec = CLI_SPECS.find(s => s.id === req.provider)
@@ -521,6 +560,7 @@ export class AgentService {
 
   cancelAll(): void {
     for (const key of [...this.runs.keys()]) this.cancel(key)
+    this.gemini.cancelAll()
     this.claude.cancelAll()
   }
 }

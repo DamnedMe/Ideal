@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Ban, ChevronRight, Columns2, Folder, GitBranch, Images, Search, Settings, LayoutGrid, Moon, MousePointer2, Palette, Play, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
+import { ArrowLeft, ArrowRight, Ban, ChevronRight, Columns2, Images, LayoutGrid, Moon, MousePointer2, Palette, Play, Plus, RotateCcw, Save, Sparkles, Square, Sun, Type, X } from '@/components/icons'
 import { useSettingsStore, useToastStore, DEFAULT_DARK_COLORS, DEFAULT_LIGHT_COLORS, IDEAL_ACCENT } from '../../../store'
 import type { BentoGap, SettingsPageId, ThemeColorConfig } from '../../../store'
 import { relativeLuminance } from '../../../utils/color'
 import { APP_FONT_CHOICES, DEFAULT_APP_FONT } from '../../../utils/fonts'
 import { useI18n } from '../../../i18n'
 import { withViewTransition } from '../../../utils/motion'
-import { Btn, Card, CardBody, ColorInput, DeferredRange, RangeInput, Row, SelectInput, SizePresets, SizeStepper, ThemeBtn, inputStyle, px } from '../ui'
-import { uiTextScale } from '../../../utils/fonts'
+import { Btn, Card, CardBody, ColorInput, Row, SelectInput, SizePresets, ThemeBtn, inputStyle, px } from '../ui'
 
 // ─── Tema: dark/light, primary color, the saved "standard theme" ───
 
@@ -128,27 +127,10 @@ export function ThemePage({ onOpenPage }: { onOpenPage: (page: SettingsPageId) =
 
 // ─── Testo e icone: IDE text size, icon size, interface font (+ custom families) ───
 
+// Named steps for the IDE text and the icons: one click, one change (no live drag).
+// M is the first-run default for text, L for icons.
 const FONT_PRESETS = [{ label: 'XS', value: 12 }, { label: 'S', value: 16 }, { label: 'M', value: 20 }, { label: 'L', value: 24 }, { label: 'XL', value: 28 }]
 const ICON_PRESETS = [{ label: 'XS', value: 16 }, { label: 'S', value: 20 }, { label: 'M', value: 24 }, { label: 'L', value: 28 }, { label: 'XL', value: 30 }]
-
-/** What the draft size looks like, before it is applied to the whole IDE. */
-function SizePreview({ kind, value, hint }: { kind: 'font' | 'icon'; value: number; hint: string }) {
-  const vars = kind === 'font'
-    ? { '--ui-text-scale': String(uiTextScale(value)) }
-    : { '--icon-zoom': String(value / 14) }
-  return (
-    <div style={{
-      ...vars, display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 10px',
-      background: 'var(--bg-subtle)', border: '1px dashed var(--accent-color)', borderRadius: 'var(--radius-sm)',
-      color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)'
-    } as React.CSSProperties}>
-      {kind === 'font'
-        ? <span style={{ fontSize: px(11), color: 'var(--text-primary)' }}>Aa · worktree main</span>
-        : <span style={{ display: 'flex', gap: '8px', color: 'var(--text-primary)' }}><Folder size={14} /><GitBranch size={14} /><Search size={14} /><Settings size={14} /></span>}
-      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{hint}</span>
-    </div>
-  )
-}
 
 export function TextPage() {
   const s = useSettingsStore(st => st.settings)
@@ -184,25 +166,13 @@ export function TextPage() {
     })
   }
 
-  const VARIANT = (localStorage.getItem('size-variant') || 'stepper') as 'presets' | 'stepper' | 'deferred'
   const sizeControl = (kind: 'font' | 'icon') => {
     const font = kind === 'font'
-    const value = font ? s.fontSize : s.iconSize
-    const set = (v: number) => updateSettings(font ? { fontSize: v } : { iconSize: Math.round(v) })
-    if ((VARIANT as string) === 'range') return <RangeInput min={font ? 8 : 10} max={30} step={font ? 0.5 : 1} value={value} onChange={set} />
-    if (VARIANT === 'presets') return (
-      <SizePresets value={value} onChange={set} title={font ? t('text size') : t('icon size')} customLabel={t('custom')}
-        presets={font ? FONT_PRESETS : ICON_PRESETS} />
-    )
-    if (VARIANT === 'stepper') return (
-      <SizeStepper value={value} onChange={set} min={font ? 8 : 10} max={30} step={font ? 0.5 : 1}
-        defaultValue={font ? 20 : 28} title={font ? t('text size') : t('icon size')}
-        decLabel={font ? t('smaller text') : t('smaller icons')} incLabel={font ? t('larger text') : t('larger icons')} resetLabel={t('default')} />
-    )
     return (
-      <DeferredRange value={value} onChange={set} min={font ? 8 : 10} max={30} step={font ? 0.5 : 1}
-        title={font ? t('text size') : t('icon size')}
-        preview={(d) => <SizePreview kind={kind} value={d} hint={t('release to apply')} />} />
+      <SizePresets value={font ? s.fontSize : s.iconSize} presets={font ? FONT_PRESETS : ICON_PRESETS}
+        onChange={(v) => updateSettings(font ? { fontSize: v } : { iconSize: v })}
+        min={font ? 8 : 10} max={30} step={font ? 0.5 : 1}
+        title={font ? t('text size') : t('icon size')} customLabel={t('custom')} customPlaceholder={t('other')} />
     )
   }
 

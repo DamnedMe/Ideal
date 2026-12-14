@@ -22,9 +22,9 @@ test('title bar: panel tabs switch panel and mark the active one', async ({ page
   // at every icon and text size the bar stays one row and never clips the window controls
   // (the icon size is on Appearance › Text and icons)
   await page.getByRole('navigation', { name: 'settings pages' }).getByRole('button', { name: 'Text and icons' }).click()
-  const iconRange = page.locator('input[type="range"][min="10"][max="30"]')
-  for (const size of [10, 20, 30]) {
-    await iconRange.fill(String(size))
+  const iconSizes = page.getByRole('radiogroup', { name: 'icon size' })
+  for (const size of ['XS', 'M', 'XL']) {
+    await iconSizes.getByRole('radio', { name: new RegExp(`^${size} ·`) }).click()
     const g = await page.evaluate(() => {
       const bar = document.querySelector('nav[aria-label="panels"]')!.parentElement!.getBoundingClientRect()
       const close = document.querySelector('button[title="close"]')!.getBoundingClientRect()

@@ -1,7 +1,7 @@
 import { test, expect } from './sql.fixture'
 
-// The IDE text size / font settings apply to the whole application: the slider
-// ranges are wide, Nunito is the default family, the previous font stays
+// The IDE text size / font settings apply to the whole application: sizes are
+// named steps plus a custom px value, Nunito is the default family, the previous font stays
 // selectable and a custom family can be added.
 
 test('appearance settings: global font family and size ranges', async ({ page }) => {
@@ -18,9 +18,32 @@ test('appearance settings: global font family and size ranges', async ({ page })
   // the font previously used by the IDE remains among the choices
   await expect(fontSelect.locator('option[value="JetBrains Mono"]')).toHaveCount(1)
 
-  // wider ranges: icon 10..30, IDE text 8..30
-  await expect(page.locator('input[type="range"][min="10"][max="30"]')).toHaveCount(1)
-  await expect(page.locator('input[type="range"][min="8"][max="30"]')).toHaveCount(1)
+  // sizes are named steps (no live slider): one click applies one size to the whole IDE
+  const textSizes = page.getByRole('radiogroup', { name: 'text size' })
+  const iconSizes = page.getByRole('radiogroup', { name: 'icon size' })
+  await expect(textSizes.getByRole('radio')).toHaveCount(5)
+  await expect(iconSizes.getByRole('radio')).toHaveCount(5)
+  await expect(textSizes.getByRole('radio', { name: /^M ·/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(iconSizes.getByRole('radio', { name: /^L ·/ })).toHaveAttribute('aria-checked', 'true')
+  const scale = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-text-scale').trim())
+  const before = await scale()
+  await textSizes.getByRole('radio', { name: /^XL ·/ }).click()
+  await expect(textSizes.getByRole('radio', { name: /^XL ·/ })).toHaveAttribute('aria-checked', 'true')
+  await expect.poll(scale).not.toBe(before)
+  await textSizes.getByRole('radio', { name: /^M ·/ }).click()
+  await expect.poll(scale).toBe(before)
+
+  // a custom size in px: applied on Enter, clamped to the range, no step marked
+  const customText = page.getByLabel('text size custom')
+  await customText.fill('17.5')
+  await customText.press('Enter')
+  await expect(customText).toHaveValue('17.5')
+  await expect(textSizes.locator('[aria-checked="true"]')).toHaveCount(0)
+  await customText.fill('99')
+  await customText.press('Enter')
+  await expect(customText).toHaveValue('30')
+  await textSizes.getByRole('radio', { name: /^M ·/ }).click()
+  await expect(customText).toHaveValue('')
 
   // selecting a family drives the whole document
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Nunito')

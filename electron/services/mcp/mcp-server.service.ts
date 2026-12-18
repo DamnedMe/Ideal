@@ -29,6 +29,11 @@ export interface McpServerSettings {
   /** what the agent may do (the 'terminal' scope has no command yet) */
   scopes: RemoteScope[]
   token: string
+  /**
+   * Also ask in Ideal before a destructive action. Off by default: the scopes are the agent's
+   * permission, and the agent asks the user in its own chat (its client prompts for the tools).
+   */
+  confirmInIdeal: boolean
 }
 
 export interface McpCall {
@@ -45,6 +50,7 @@ export interface McpServerStatus {
   url: string
   token: string
   scopes: RemoteScope[]
+  confirmInIdeal: boolean
   error?: string
   /** tools the scopes allow, for the settings page */
   tools: { name: string; description: string; allowed: boolean }[]
@@ -80,7 +86,8 @@ export function sanitizeMcpSettings(raw: unknown): McpServerSettings {
     enabled: r.enabled !== false,
     port: Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : MCP_DEFAULT_PORT,
     scopes: Array.isArray(r.scopes) ? [...new Set(r.scopes.filter(isScope))] : ['view'],
-    token: typeof r.token === 'string' && r.token.length >= 32 ? r.token : randomBytes(24).toString('base64url')
+    token: typeof r.token === 'string' && r.token.length >= 32 ? r.token : randomBytes(24).toString('base64url'),
+    confirmInIdeal: r.confirmInIdeal === true
   }
 }
 
@@ -115,6 +122,7 @@ export class McpServerService {
       url: this.url(s.port),
       token: s.token,
       scopes: s.scopes,
+      confirmInIdeal: s.confirmInIdeal,
       ...(this.error ? { error: this.error } : {}),
       tools: IDE_TOOLS.map(t => ({ name: t.name, description: t.description, allowed: s.scopes.includes(remoteScopeFor(t.cmd)) })),
       calls: this.calls
@@ -122,13 +130,14 @@ export class McpServerService {
   }
 
   /** Saves the changes, then listens again with them (or stops). */
-  async update(patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean }): Promise<McpServerStatus> {
+  async update(patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean; confirmInIdeal?: boolean }): Promise<McpServerStatus> {
     const current = this.settings()
     const next = sanitizeMcpSettings({
       ...current,
       ...(patch.enabled !== undefined ? { enabled: patch.enabled } : {}),
       ...(patch.port !== undefined ? { port: patch.port } : {}),
       ...(patch.scopes !== undefined ? { scopes: patch.scopes } : {}),
+      ...(patch.confirmInIdeal !== undefined ? { confirmInIdeal: patch.confirmInIdeal } : {}),
       ...(patch.newToken ? { token: '' } : {})
     })
     writeJson(this.settingsFile, next, 0o600)
@@ -261,8 +270,14 @@ export class McpServerService {
           capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
           serverInfo: { name: 'Ideal', version: this.deps.appVersion },
           instructions: 'Tools of the Ideal desktop the user is working in: workspace, worktrees, git, files, ' +
-            'SQL connections and Azure DevOps release. Call ide_workspace first. Destructive actions are confirmed ' +
-            'by the user in Ideal; a tool missing from the list needs a permission in Settings › AI › MCP server. ' +
+            'SQL connections and Azure DevOps release. Call ide_workspace first. ' +
+            'Worktrees: worktree_add creates one (new branch from origin/develop, selected in Ideal), worktree_complete closes it ' +
+            '(commit, push, merge of its base, pull request, removal). ' +
+            (this.settings().confirmInIdeal
+              ? 'Destructive actions are also confirmed by the user in Ideal. '
+              : 'Ideal does not ask the user again: before a destructive tool (worktree_complete, worktree_remove, git_discard, ' +
+                'a SQL query that changes data, a release to prod) ask the user in your chat and call it only after they agree. ') +
+            'A tool missing from the list needs a permission in Settings › AI › MCP server. ' +
             ALLINEA_PROD_INSTRUCTIONS
         })
       }
@@ -311,7 +326,8 @@ export class McpServerService {
       } catch (e) {
         const err = e as { code?: string; challenge?: ConfirmationChallenge }
         if (err.code !== 'confirmation_required' || !err.challenge) throw e
-        if (!(await this.deps.confirm(err.challenge))) return this.result(name, false, 'the user declined this action in Ideal')
+        // the scopes are the agent's permission: Ideal asks again only when the user wants it
+        if (settings.confirmInIdeal && !(await this.deps.confirm(err.challenge))) return this.result(name, false, 'the user declined this action in Ideal')
         out = await this.deps.execute(tool.cmd, { ...args, confirm: err.challenge.id }, device)
       }
       return this.result(name, true, typeof out === 'string' ? out : JSON.stringify(out ?? { ok: true }, null, 2))

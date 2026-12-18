@@ -54,6 +54,13 @@ assert.deepEqual(sanitizeMcpSettings({ port: 80, scopes: ['view', 'root', 'git']
 assert.deepEqual(sanitizeMcpSettings({ scopes: ['view', 'root', 'git'] }).scopes, ['view', 'git'])
 assert.equal(sanitizeMcpSettings({}).enabled, true)
 assert.deepEqual(sanitizeMcpSettings({}).scopes, ['view'], 'read only until the user grants more')
+assert.equal(sanitizeMcpSettings({}).confirmInIdeal, false)
+assert.equal(sanitizeMcpSettings({ confirmInIdeal: true }).confirmInIdeal, true)
+
+// worktree tools: omitted arguments take Ideal's defaults, the agent's own value wins
+assert.deepEqual(commandArgs(tool('worktree_add'), { branch: 'feature/1' }, root), { branch: 'feature/1', select: true, repoPath: root })
+assert.deepEqual(commandArgs(tool('worktree_add'), { branch: 'feature/1', path: 'wt', select: false }, root), { branch: 'feature/1', path: resolve(root, 'wt'), select: false, repoPath: root })
+assert.deepEqual(commandArgs(tool('worktree_complete'), { message: 'm' }, root), { message: 'm', repoPath: root }, 'no folder: the selected worktree')
 
 // ── server ──
 const dir = mkdtempSync(join(tmpdir(), 'damned-mcp-'))
@@ -136,8 +143,19 @@ assert.match(chosen, /The user chose FE \(scope "fe"\)/)
 assert.doesNotMatch(chosen, /Wait for the answer/, 'a chosen side is not asked again')
 assert.equal((await rpc('prompts/get', { name: 'nope' })).error.code, -32602)
 
-// git granted: the confirmation goes to the desktop dialog
+// git granted: the scope is the agent's permission, Ideal does not ask again (the agent asks in its chat)
 await server.update({ scopes: ['view', 'git'] })
+assert.equal(server.status().confirmInIdeal, false, 'no desktop dialog by default')
+assert.match(init.result.instructions, /ask the user in your chat/)
+calls.length = 0
+const direct = (await rpc('tools/call', { name: 'git_discard', arguments: { file: 'a.ts' } })).result
+assert.equal(direct.isError, undefined)
+assert.deepEqual(asked, [], 'Ideal did not ask')
+assert.deepEqual(calls.map(c => c.args.confirm), [undefined, 'ch1'], 'run with the challenge the server resolved itself')
+
+// "also confirm in Ideal": the confirmation goes to the desktop dialog
+await server.update({ confirmInIdeal: true })
+assert.match((await rpc('initialize', {})).result.instructions, /also confirmed by the user in Ideal/)
 calls.length = 0
 const ok = (await rpc('tools/call', { name: 'git_discard', arguments: { file: 'a.ts' } })).result
 assert.equal(ok.isError, undefined)

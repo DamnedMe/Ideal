@@ -962,7 +962,8 @@ function registerIpcHandlers(
 
 // ─── MCP server (services/mcp/mcp-server.service.ts) ─────────────────────────
 // Agents use the IDE through the remote command surface; what the phone confirms is
-// confirmed here with a native dialog. The chat's Claude CLI gets the server too.
+// confirmed here with a native dialog only when Settings › AI › MCP server asks for it
+// (by default the agent asks in its own chat). The chat's Claude CLI gets the server too.
 function registerMcpServerIpc(remote: RemoteService, claude: ClaudeService): McpServerService {
   const commands = remote.createCommands()
   const server = new McpServerService({
@@ -994,11 +995,12 @@ function registerMcpServerIpc(remote: RemoteService, claude: ClaudeService): Mcp
     return config ? { config, allow: `mcp__${MCP_SERVER_NAME}` } : null
   })
   ipcMain.handle('mcpServer:status', ipc(() => server.status()))
-  ipcMain.handle('mcpServer:update', ipc((patch: { enabled?: unknown; port?: unknown; scopes?: unknown; newToken?: unknown }) => server.update({
+  ipcMain.handle('mcpServer:update', ipc((patch: { enabled?: unknown; port?: unknown; scopes?: unknown; newToken?: unknown; confirmInIdeal?: unknown }) => server.update({
     ...(typeof patch?.enabled === 'boolean' ? { enabled: patch.enabled } : {}),
     ...(typeof patch?.port === 'number' ? { port: patch.port } : {}),
     ...(Array.isArray(patch?.scopes) ? { scopes: patch.scopes as McpScope[] } : {}),
-    ...(patch?.newToken === true ? { newToken: true } : {})
+    ...(patch?.newToken === true ? { newToken: true } : {}),
+    ...(typeof patch?.confirmInIdeal === 'boolean' ? { confirmInIdeal: patch.confirmInIdeal } : {})
   })))
   void server.start()
   return server

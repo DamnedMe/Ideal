@@ -47,7 +47,7 @@ const electronAPI = {
   },
   mcpServer: {
     status: (): Promise<McpServerStatus> => ipcRenderer.invoke('mcpServer:status'),
-    update: (patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean }): Promise<McpServerStatus> =>
+    update: (patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean; confirmInIdeal?: boolean }): Promise<McpServerStatus> =>
       ipcRenderer.invoke('mcpServer:update', patch),
     onChanged: (cb: () => void) => {
       const l = () => cb()

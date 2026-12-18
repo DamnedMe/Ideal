@@ -67,6 +67,17 @@ export const IDE_TOOLS: IdeTool[] = [
     description: 'Close a worktree like Ideal\'s "complete worktree": stage everything, commit, push, merge its base ' +
       '(the parent branch while stacked, origin/develop otherwise), push, open the pull request, then remove the worktree ' +
       '(only with nothing uncommitted or unpushed). Merge conflicts stop the flow and are returned: resolve them, then call it again.' },
+  { name: 'worktree_cleanup_scan', cmd: 'worktree.cleanupScan', repo: true, readOnly: true, inputSchema: obj({ repoPath }),
+    description: 'Which worktrees look useless, as Ideal\'s "clean up worktrees": verdict "remove" (work item Done/Closed/Removed, ' +
+      'or work already in the parent branch), "maybe" (already in develop and remote branch gone, work item not verifiable) or "keep", ' +
+      'with the reasons. "locked" ones (main checkout, uncommitted changes, unpushed commits) can never be removed.' },
+  { name: 'worktree_cleanup', cmd: 'worktree.cleanup', repo: true,
+    inputSchema: obj({
+      paths: { type: 'array', items: { type: 'string' }, description: 'Worktree folders to delete (default: every one worktree_cleanup_scan marks "remove")' },
+      repoPath
+    }),
+    description: 'Delete useless worktrees (show the user the worktree_cleanup_scan list first). Each one is re-checked right before ' +
+      'deleting: uncommitted changes or unpushed commits keep it. Worktrees stacked on a deleted one go back to develop.' },
   { name: 'worktree_remove', cmd: 'worktree.remove', repo: true, paths: ['worktreePath'],
     inputSchema: obj({ worktreePath: str('Worktree folder to remove'), repoPath }, ['worktreePath']),
     description: 'Remove a worktree; refused with uncommitted changes or unpushed commits.' },

@@ -272,10 +272,10 @@ export class McpServerService {
           instructions: 'Tools of the Ideal desktop the user is working in: workspace, worktrees, git, files, ' +
             'SQL connections and Azure DevOps release. Call ide_workspace first. ' +
             'Worktrees: worktree_add creates one (new branch from origin/develop, selected in Ideal), worktree_complete closes it ' +
-            '(commit, push, merge of its base, pull request, removal). ' +
+            '(commit, push, merge of its base, pull request, removal), worktree_cleanup_scan + worktree_cleanup delete the useless ones. ' +
             (this.settings().confirmInIdeal
               ? 'Destructive actions are also confirmed by the user in Ideal. '
-              : 'Ideal does not ask the user again: before a destructive tool (worktree_complete, worktree_remove, git_discard, ' +
+              : 'Ideal does not ask the user again: before a destructive tool (worktree_complete, worktree_remove, worktree_cleanup, git_discard, ' +
                 'a SQL query that changes data, a release to prod) ask the user in your chat and call it only after they agree. ') +
             'A tool missing from the list needs a permission in Settings › AI › MCP server. ' +
             ALLINEA_PROD_INSTRUCTIONS

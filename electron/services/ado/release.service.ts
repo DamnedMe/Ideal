@@ -223,6 +223,14 @@ export class ReleaseService {
     return created ?? 'Azure DevOps ha rifiutato la pull request'
   }
 
+  /** States of the work items of the folder's Azure DevOps project (the cleanup); a string says why none. */
+  async workItemStates(repoPath: string, ids: number[]): Promise<Map<number, string> | string> {
+    const ctx = await this.context(repoPath)
+    if (typeof ctx === 'string') return ctx
+    const items = await this.client(ctx.connection).getWorkItemsBatch(ctx.connection.project, ids)
+    return new Map(items.map(i => [i.id, i.state]))
+  }
+
   // ─── Internals ─────────────────────────────────────────────────────────────
 
   private async ready(repoPath: string): Promise<Context> {

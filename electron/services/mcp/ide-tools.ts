@@ -16,6 +16,8 @@ export interface IdeTool {
   repo?: boolean
   /** extra arguments the command needs from the workspace */
   fill?: (root: string) => Record<string, unknown>
+  /** arguments the agent may omit, with the value Ideal uses then */
+  defaults?: Record<string, unknown>
   readOnly?: boolean
 }
 
@@ -44,12 +46,30 @@ export const IDE_TOOLS: IdeTool[] = [
     description: 'Git worktrees of the open repository (path, branch, head).' },
   { name: 'worktree_select', cmd: 'workspace.openWorktree', paths: ['path'], inputSchema: obj({ path: str('Worktree folder') }, ['path']),
     description: 'Select a worktree in Ideal (it becomes the active root).' },
-  { name: 'worktree_add', cmd: 'worktree.add', repo: true, paths: ['path'],
-    inputSchema: obj({ branch: str('New branch name'), path: str('Folder of the new worktree'), base: str('Base branch (default: current HEAD)'), repoPath }, ['branch', 'path']),
-    description: 'Create a git worktree on a new branch.' },
+  { name: 'worktree_add', cmd: 'worktree.add', repo: true, paths: ['path'], defaults: { select: true },
+    inputSchema: obj({
+      branch: str('New branch name, e.g. feature/1234 or bugfix/567-login'),
+      path: str('Folder of the new worktree (default: <main checkout>/.worktrees/<branch>)'),
+      base: str('Branch it starts from (default: origin/develop; another branch makes a stacked worktree)'),
+      select: bool('Select it in Ideal afterwards (default true)'),
+      repoPath
+    }, ['branch']),
+    description: 'Create a git worktree on a new branch (fetches the base first) and select it in Ideal. Returns its folder.' },
+  { name: 'worktree_complete', cmd: 'worktree.complete', repo: true, paths: ['worktreePath'],
+    inputSchema: obj({
+      worktreePath: str('Worktree folder to close (default: the one selected in Ideal)'),
+      message: str('Commit message, also the PR title; the work item "#<id>" of a feature/<id> branch is added when missing'),
+      createPr: bool('Open the Azure DevOps pull request (default true)'),
+      autoComplete: bool('Arm auto-complete on the PR (default false; branch policies are never bypassed)'),
+      remove: bool('true: remove the worktree even without a PR; false: keep it. Default: removed once the PR is open'),
+      repoPath
+    }, ['message']),
+    description: 'Close a worktree like Ideal\'s "complete worktree": stage everything, commit, push, merge its base ' +
+      '(the parent branch while stacked, origin/develop otherwise), push, open the pull request, then remove the worktree ' +
+      '(only with nothing uncommitted or unpushed). Merge conflicts stop the flow and are returned: resolve them, then call it again.' },
   { name: 'worktree_remove', cmd: 'worktree.remove', repo: true, paths: ['worktreePath'],
     inputSchema: obj({ worktreePath: str('Worktree folder to remove'), repoPath }, ['worktreePath']),
-    description: 'Remove a worktree; refused with uncommitted changes or unpushed commits. The user confirms it in Ideal.' },
+    description: 'Remove a worktree; refused with uncommitted changes or unpushed commits.' },
 
   // ─── git ───
   { name: 'git_changes', cmd: 'git.porcelain', repo: true, readOnly: true, inputSchema: obj({ repoPath }),
@@ -72,7 +92,7 @@ export const IDE_TOOLS: IdeTool[] = [
   { name: 'git_push', cmd: 'git.push', repo: true, inputSchema: obj({ repoPath }), description: 'Push the current branch.' },
   { name: 'git_discard', cmd: 'git.discard', repo: true,
     inputSchema: obj({ file: str('File relative to the repository'), staged: bool('Also unstage it'), untracked: bool('The file is untracked: delete it'), repoPath }, ['file']),
-    description: 'Discard the changes to a file. The user confirms it in Ideal.' },
+    description: 'Discard the changes to a file.' },
 
   // ─── files (sandboxed to the open repository and worktree) ───
   { name: 'file_read', cmd: 'fs.read', paths: ['file'], readOnly: true, inputSchema: obj({ file: str('File path') }, ['file']),
@@ -103,7 +123,7 @@ export const IDE_TOOLS: IdeTool[] = [
     description: 'T-SQL definition of a view, procedure or function.' },
   { name: 'sql_query', cmd: 'sql.query',
     inputSchema: obj({ connectionId: str('Connection id'), query: str('T-SQL batch'), database: str('Database to run it in'), maxRows: num('Rows per result set (at most 10000)') }, ['connectionId', 'query']),
-    description: 'Run T-SQL on an open connection. A query that changes data or schema is confirmed by the user in Ideal.' },
+    description: 'Run T-SQL on an open connection. Ask the user in your chat before a query that changes data or schema.' },
 
   // ─── release (Azure DevOps, as the desktop Release panel) ───
   { name: 'release_state', cmd: 'release.state', repo: true, readOnly: true, inputSchema: obj({ repoPath }),
@@ -112,10 +132,10 @@ export const IDE_TOOLS: IdeTool[] = [
     description: 'What a promotion would bring: branches, commits, work items and active PRs of each repository.' },
   { name: 'release_create', cmd: 'release.create', repo: true,
     inputSchema: obj({ stage: { ...stage, enum: ['dev-qa', 'qa-prod'] }, scope, autoComplete: bool('Arm auto-complete (branch policies are never bypassed)'), excluded: { type: 'array', items: { type: 'string' }, description: 'Work items not to link, as "BE:1234"' }, repoPath }, ['stage', 'scope']),
-    description: 'Create the promotion pull requests (develop → qa or qa → prod). qa → prod is confirmed by the user in Ideal.' },
+    description: 'Create the promotion pull requests (develop → qa or qa → prod). Ask the user in your chat before qa → prod.' },
   { name: 'release_chain_start', cmd: 'release.chainStart', repo: true,
     inputSchema: obj({ scope, autoComplete: bool('Arm auto-complete on the PRs the chain creates'), excluded: { type: 'array', items: { type: 'string' }, description: 'Work items not to link, as "BE:1234"' }, repoPath }, ['scope']),
-    description: 'Start the chain develop → qa → prod: Ideal creates each qa → prod PR when its develop → qa one is completed. Confirmed by the user. ' +
+    description: 'Start the chain develop → qa → prod: Ideal creates each qa → prod PR when its develop → qa one is completed. Ask the user in your chat before starting it. ' +
       'When the user writes "allinea prod", follow the allinea_prod workflow (server instructions): ask BE, FE or both first, then start it with autoComplete true.' },
   { name: 'release_chain_cancel', cmd: 'release.chainCancel', inputSchema: obj({ id: str('Chain id (release_state)') }, ['id']),
     description: 'Stop a release chain; the PRs already created stay in Azure DevOps.' }
@@ -135,7 +155,7 @@ export const ALLINEA_PROD_STEPS = [
     'Also mention any chain already running for the project. Wait for the answer: never pick the side yourself.',
   'Call release_preview with stage "dev-qa-prod" and the chosen scope, and summarise per repository the branches ' +
     '(develop → qa → prod) and how many commits and work items it brings; report errors, warnings and repositories already followed by a chain.',
-  'Call release_chain_start with the chosen scope and autoComplete true. Ideal asks the user to confirm it on the desktop.',
+  'Call release_chain_start with the chosen scope and autoComplete true.',
   'Report the PRs created and the chain: Ideal creates each qa → prod PR, with auto-complete armed, once its develop → qa PR is completed. ' +
     'Branch policies are never bypassed; a PR Azure DevOps did not arm (notArmed / qaNoAutoComplete) must be completed by hand.'
 ]
@@ -183,11 +203,12 @@ export function activeRoot(ws: { repoPath: string | null; selectedWorktree: stri
 /**
  * The command arguments of a tool call: relative paths resolved against `root` (the command
  * layer sandboxes them), `repoPath` defaulted to it, folders defaulted to it, the extra
- * arguments filled. `confirm` from the agent is dropped: only the desktop dialog confirms.
+ * arguments filled, the omitted ones defaulted. `confirm` from the agent is dropped: the server decides it.
  */
 export function commandArgs(tool: IdeTool, raw: unknown, root: string | null): Record<string, unknown> {
   const args: Record<string, unknown> = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...(raw as Record<string, unknown>) } : {}
   delete args.confirm
+  for (const [key, value] of Object.entries(tool.defaults ?? {})) if (args[key] === undefined) args[key] = value
   if (root) {
     for (const key of tool.paths ?? []) {
       const v = args[key]

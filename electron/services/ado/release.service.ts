@@ -210,6 +210,19 @@ export class ReleaseService {
     return this.state(repoPath)
   }
 
+  /**
+   * The pull request of "complete worktree" (CompleteWorktreeDialog.createPr) on the folder's
+   * Azure DevOps repository; a string says why there is none.
+   */
+  async worktreePr(repoPath: string, req: {
+    sourceRef: string; targetRef: string; title: string; description: string; autoComplete: boolean; workItemIds?: number[]
+  }): Promise<{ id: number; title: string; mode: 'autocomplete' | 'completed' | 'open'; url: string } | string> {
+    const ctx = await this.context(repoPath)
+    if (typeof ctx === 'string') return ctx
+    const created = await this.client(ctx.connection).createPullRequest(ctx.connection.project, ctx.folderRepo, req)
+    return created ?? 'Azure DevOps ha rifiutato la pull request'
+  }
+
   // ─── Internals ─────────────────────────────────────────────────────────────
 
   private async ready(repoPath: string): Promise<Context> {

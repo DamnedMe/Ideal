@@ -8,6 +8,7 @@ interface McpServerStatus {
   url: string
   token: string
   scopes: import('./shared/remote/protocol').RemoteScope[]
+  confirmInIdeal: boolean
   error?: string
   tools: { name: string; description: string; allowed: boolean }[]
   calls: { at: number; tool: string; ok: boolean; message?: string }[]
@@ -168,7 +169,7 @@ interface Window {
     }
     mcpServer: {
       status: () => Promise<McpServerStatus>
-      update: (patch: { enabled?: boolean; port?: number; scopes?: import('./shared/remote/protocol').RemoteScope[]; newToken?: boolean }) => Promise<McpServerStatus>
+      update: (patch: { enabled?: boolean; port?: number; scopes?: import('./shared/remote/protocol').RemoteScope[]; newToken?: boolean; confirmInIdeal?: boolean }) => Promise<McpServerStatus>
       onChanged: (cb: () => void) => () => void
     }
     git: {

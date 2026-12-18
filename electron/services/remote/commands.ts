@@ -7,6 +7,7 @@ import { PRODUCT_NAME, PROTOCOL_VERSION } from '../../../src/shared/remote/proto
 import { GitService } from '../git/git.service'
 import { WorktreeService } from '../git/worktree.service'
 import { DiffService } from '../git/diff.service'
+import { completeWorktree } from '../git/worktree-complete'
 import { SqlService } from '../sql/sql.service'
 import type { ReleaseService } from '../ado/release.service'
 import { WorkspaceState } from './workspace-state'
@@ -75,7 +76,7 @@ export function remoteScopeFor(cmd: string): RemoteScope {
   // creating pull requests, chains and the saved release choices are git operations
   if (cmd.startsWith('release.')) return cmd === 'release.state' || cmd === 'release.preview' ? 'view' : 'git'
   if (cmd === 'fs.write' || cmd === 'editor.save') return 'edit'
-  if (cmd === 'worktree.add' || cmd === 'worktree.remove' || cmd === 'worktree.promote' || cmd === 'git.discard') return 'git'
+  if (cmd === 'worktree.add' || cmd === 'worktree.remove' || cmd === 'worktree.complete' || cmd === 'worktree.promote' || cmd === 'git.discard') return 'git'
   // reading changes is "view": a read-only phone must still list and diff them
   if (cmd === 'git.status' || cmd === 'git.porcelain' || cmd === 'git.diff' || cmd === 'git.file') return 'view'
   if (cmd.startsWith('git.')) return 'git'
@@ -116,8 +117,19 @@ export class RemoteCommands {
       // ─── Worktrees ─────────────────────────────────────────────────────────
       case 'worktree.list':
         return this.deps.worktree.list(await this.repo(args))
-      case 'worktree.add':
-        return this.deps.worktree.add(await this.repo(args), String(args.branch), String(args.path), args.base ? String(args.base) : undefined)
+      case 'worktree.add': {
+        const repoPath = await this.repo(args)
+        const branch = String(args.branch ?? '').trim()
+        if (!branch || branch.startsWith('-')) throw new RemoteCommandError('invalid_args', `Branch non valido: "${branch}"`)
+        const base = typeof args.base === 'string' && args.base.trim() ? args.base.trim() : undefined
+        if (base?.startsWith('-')) throw new RemoteCommandError('invalid_args', `Ramo base non valido: "${base}"`)
+        // no folder: the desktop's default layout, <main checkout>/.worktrees/<branch>
+        const main = (await this.deps.worktree.list(repoPath).catch(() => []))[0]?.path ?? repoPath
+        const path = typeof args.path === 'string' && args.path.trim() ? resolve(args.path) : join(main, '.worktrees', ...branch.split('/'))
+        await this.deps.worktree.add(repoPath, branch, path, base)
+        if (args.select === true) await this.openWorktree({ path })
+        return { path, branch, base: base ?? 'origin/develop', selected: args.select === true }
+      }
       case 'worktree.remove': {
         const repoPath = await this.repo(args)
         const worktreePath = String(args.worktreePath)
@@ -125,7 +137,43 @@ export class RemoteCommands {
         // removeSafe refuses (skipped + error, nothing touched) uncommitted changes, unpushed commits,
         // the main checkout, bare and nested worktrees: the phone shows why
         // ponytail: no forced retry from the phone; a locked folder is reported and forced from the desktop
-        return this.deps.worktree.removeSafe(repoPath, worktreePath)
+        // from the main checkout: the selected worktree (the agent's default repoPath) can go too
+        const main = (await this.deps.worktree.list(repoPath).catch(() => []))[0]?.path ?? repoPath
+        const res = await this.deps.worktree.removeSafe(main, worktreePath)
+        const selected = this.deps.workspace.get().selectedWorktree
+        if (res.ok && selected && isInside(worktreePath, selected)) {
+          this.deps.workspace.apply({ type: 'workspace.openWorktree', path: main })
+          this.deps.workspace.update({ selectedWorktree: main })
+        }
+        return res
+      }
+      case 'worktree.complete': {
+        const repoPath = await this.repo(args)
+        // no folder: the one the command runs in (the agent's selected worktree)
+        const worktreePath = await this.repo({ repoPath: typeof args.worktreePath === 'string' && args.worktreePath ? args.worktreePath : repoPath })
+        const message = String(args.message ?? '').trim()
+        if (!message) throw new RemoteCommandError('invalid_args', 'Messaggio di commit mancante')
+        this.confirm(cmd, args, `Chiudere il worktree "${worktreePath}"?`, 'Commit di tutte le modifiche, push, merge della base, pull request e rimozione del worktree.', true)
+        const release = this.deps.release
+        const out = await completeWorktree({
+          git: this.deps.git,
+          worktree: this.deps.worktree,
+          ...(release ? { createPr: (path, req) => release.worktreePr(path, req) } : {})
+        }, {
+          repoPath,
+          worktreePath,
+          message,
+          createPr: args.createPr !== false,
+          autoComplete: args.autoComplete === true,
+          remove: typeof args.remove === 'boolean' ? args.remove : 'auto'
+        })
+        // the removed worktree was the one open in Ideal: back to the main checkout
+        const selected = this.deps.workspace.get().selectedWorktree
+        if (out.removed && selected && isInside(worktreePath, selected)) {
+          this.deps.workspace.apply({ type: 'workspace.openWorktree', path: out.mainPath })
+          this.deps.workspace.update({ selectedWorktree: out.mainPath })
+        }
+        return out
       }
       case 'worktree.promote':
         return this.deps.worktree.retargetChildren(await this.repo(args), String(args.branch ?? args.worktreePath))

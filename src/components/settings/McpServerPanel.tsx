@@ -7,8 +7,8 @@ import { Btn, Card, CardBody, Chip, Notice, PathText, Row, SubHeading, Toggle, i
 
 /**
  * Ideal as an MCP server (electron/services/mcp/mcp-server.service.ts): agents use the IDE's
- * git, files, SQL connections, worktrees and release with the permissions chosen here; actions
- * the phone confirms are confirmed by the user in a desktop dialog. The AI chat's Claude gets it
+ * git, files, SQL connections, worktrees and release with the permissions chosen here; the agent
+ * asks before destructive actions in its own chat (a desktop dialog too only when switched on). The AI chat's Claude gets it
  * by itself, any other MCP client is added with the command below.
  */
 export function McpServerPanel() {
@@ -25,7 +25,7 @@ export function McpServerPanel() {
     return window.electronAPI.mcpServer.onChanged(load)
   }, [])
 
-  const update = async (patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean }) => {
+  const update = async (patch: { enabled?: boolean; port?: number; scopes?: RemoteScope[]; newToken?: boolean; confirmInIdeal?: boolean }) => {
     setBusy(true)
     try {
       const s = await window.electronAPI.mcpServer.update(patch)
@@ -105,9 +105,13 @@ export function McpServerPanel() {
             })}
           </div>
           <Notice tone="info" icon={<ShieldCheck size={12} />}>
-            {t('Discarding changes, removing a worktree, a query that changes data and a release to production are always confirmed by you in a Ideal dialog. Files stay inside the open repository and worktree.')}
+            {t('With a permission enabled the agent does not ask again in Ideal: before closing or removing a worktree, discarding changes, a query that changes data or a release to production it asks you in its own chat. Files stay inside the open repository and worktree.')}
           </Notice>
         </CardBody>
+        <Row label={t('also confirm in Ideal')}
+          hint={t('an Ideal dialog asks you again before every destructive action of an agent')}>
+          <Toggle checked={status.confirmInIdeal} onChange={(v) => void update({ confirmInIdeal: v })} title={t('also confirm in Ideal')} />
+        </Row>
       </Card>
 
       <SubHeading>{t('connect an agent')}</SubHeading>

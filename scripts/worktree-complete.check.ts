@@ -1,8 +1,8 @@
 // Self-check for the worktree tools of the MCP agent and the phone (electron/services/remote/commands.ts
-// worktree.add / worktree.complete, electron/services/git/worktree-complete.ts) on real git
+// worktree.add / worktree.complete / worktree.cleanup, worktree-complete.ts, worktree-cleanup-run.ts) on real git
 // repositories: create with the default folder and select it, close with commit + push + merge of
 // develop + PR (a fake Azure DevOps) + removal, a merge conflict that stops the flow, a stacked
-// worktree whose PR targets its parent.
+// worktree whose PR targets its parent, the cleanup of the useless ones.
 // Run: node --experimental-strip-types scripts/worktree-complete.check.ts
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
@@ -80,7 +80,9 @@ const applied: { type: string; path?: string }[] = []
 const apply = workspace.apply.bind(workspace)
 workspace.apply = (change) => { applied.push(change as { type: string; path?: string }); return apply(change) }
 const prs: Record<string, unknown>[] = []
+const adoStates: Record<number, string> = { 900: 'Done', 77: 'Active' }
 const release = {
+  workItemStates: async (_repoPath: string, ids: number[]) => new Map(ids.filter(id => id in adoStates).map(id => [id, adoStates[id]])),
   worktreePr: async (_repoPath: string, req: Record<string, unknown>) => {
     prs.push(req)
     return { id: 40 + prs.length, title: String(req.title), mode: 'open' as const, url: 'https://dev.azure.com/x' }
@@ -182,5 +184,37 @@ assert.match(run(repo, ['ls-remote', 'origin', 'feature/500']), /refs\/heads\/fe
 // the main checkout cannot be closed
 await assert.rejects(() => confirmed('worktree.complete', { worktreePath: repo, message: 'x' }), /checkout principale/)
 
+// ── cleanup: work item Done → proposed and deleted; dirty → locked; work item Active → kept ──
+await exec('worktree.add', { branch: 'feature/900', select: true })
+const done900 = join(repo, '.worktrees', 'feature', '900')
+writeFileSync(join(done900, 'n.txt'), 'n\n')
+run(done900, ['add', '.'])
+run(done900, ['commit', '-q', '-m', '900'])
+run(done900, ['push', '-q', '-u', 'origin', 'feature/900'])
+await exec('worktree.add', { branch: 'feature/901', select: false })
+const dirty901 = join(repo, '.worktrees', 'feature', '901')
+writeFileSync(join(dirty901, 'wip.txt'), 'wip\n')
+const scan = await exec('worktree.cleanupScan', { repoPath: repo })
+const row = (branch: string) => scan.rows.find((r: { branch: string }) => r.branch === branch)
+assert.equal(scan.rows.some((r: { path: string }) => r.path === repo), false, 'the main checkout is never listed')
+assert.deepEqual([row('feature/900').verdict, row('feature/900').locked, row('feature/900').workItemState], ['remove', false, 'Done'])
+assert.equal(row('feature/901').locked, true)
+assert.match(row('feature/901').reasons[0], /uncommitted/)
+assert.deepEqual([row('bugfix/77-shared').verdict, row('bugfix/77-shared').workItemState], ['keep', 'Active'])
+assert.equal(scan.rows[0].branch, 'feature/900', 'the proposed ones come first')
+const cleaned = await confirmed('worktree.cleanup', { repoPath: repo })
+assert.deepEqual(cleaned.removed.map((r: { branch: string }) => r.branch), ['feature/900'], 'only the proposed one goes')
+assert.deepEqual(cleaned.failed, [])
+assert.equal(existsSync(done900), false)
+assert.ok(existsSync(dirty901) && existsSync(wt2))
+assert.equal(workspace.get().selectedWorktree, repo, 'the deleted worktree was selected: back to the main checkout')
+const refused = await confirmed('worktree.cleanup', { repoPath: repo, paths: [dirty901] })
+assert.deepEqual([refused.removed.length, refused.failed[0].branch], [0, 'feature/901'], 'a locked worktree is refused')
+assert.ok(existsSync(join(dirty901, 'wip.txt')))
+await assert.rejects(() => confirmed('worktree.cleanup', { repoPath: repo, paths: [join(root, 'elsewhere')] }), /fuori/)
+// an explicit "keep" (work item Active, everything pushed) can be deleted when the user picks it
+const picked = await confirmed('worktree.cleanup', { repoPath: repo, paths: [wt2] })
+assert.deepEqual(picked.removed.map((r: { branch: string }) => r.branch), ['bugfix/77-shared'])
+
 rmSync(root, { recursive: true, force: true })
-console.log('ok — worktree complete')
+console.log('ok — worktree complete and cleanup')

@@ -8,6 +8,7 @@ import { GitService } from '../git/git.service'
 import { WorktreeService } from '../git/worktree.service'
 import { DiffService } from '../git/diff.service'
 import { completeWorktree } from '../git/worktree-complete'
+import { runCleanup, scanCleanup } from '../git/worktree-cleanup-run'
 import { SqlService } from '../sql/sql.service'
 import type { ReleaseService } from '../ado/release.service'
 import { WorkspaceState } from './workspace-state'
@@ -76,7 +77,7 @@ export function remoteScopeFor(cmd: string): RemoteScope {
   // creating pull requests, chains and the saved release choices are git operations
   if (cmd.startsWith('release.')) return cmd === 'release.state' || cmd === 'release.preview' ? 'view' : 'git'
   if (cmd === 'fs.write' || cmd === 'editor.save') return 'edit'
-  if (cmd === 'worktree.add' || cmd === 'worktree.remove' || cmd === 'worktree.complete' || cmd === 'worktree.promote' || cmd === 'git.discard') return 'git'
+  if (cmd === 'worktree.add' || cmd === 'worktree.remove' || cmd === 'worktree.complete' || cmd === 'worktree.cleanup' || cmd === 'worktree.promote' || cmd === 'git.discard') return 'git'
   // reading changes is "view": a read-only phone must still list and diff them
   if (cmd === 'git.status' || cmd === 'git.porcelain' || cmd === 'git.diff' || cmd === 'git.file') return 'view'
   if (cmd.startsWith('git.')) return 'git'
@@ -174,6 +175,27 @@ export class RemoteCommands {
           this.deps.workspace.update({ selectedWorktree: out.mainPath })
         }
         return out
+      }
+      case 'worktree.cleanupScan':
+        return scanCleanup(this.cleanupDeps(), await this.repo(args))
+      case 'worktree.cleanup': {
+        const repoPath = await this.repo(args)
+        const paths = Array.isArray(args.paths) ? args.paths.filter((p): p is string => typeof p === 'string' && !!p) : undefined
+        // every path must be a worktree of the open repository (runCleanup also takes only scanned rows)
+        if (paths) for (const p of paths) await this.repo({ repoPath: p })
+        this.confirm(cmd, args, paths ? `Eliminare ${paths.length} worktree?` : 'Eliminare i worktree inutili?',
+          paths ? paths.join('\n') : 'Quelli con il work item chiuso o il lavoro già nel branch padre, senza modifiche né commit non pushati.', true)
+        const out = await runCleanup(this.cleanupDeps(), repoPath, paths)
+        // the selected worktree went: back to the main checkout
+        const selected = this.deps.workspace.get().selectedWorktree
+        if (selected && out.removed.some(r => isInside(r.path, selected))) {
+          const main = (await this.deps.worktree.list(repoPath).catch(() => []))[0]?.path
+          if (main) {
+            this.deps.workspace.apply({ type: 'workspace.openWorktree', path: main })
+            this.deps.workspace.update({ selectedWorktree: main })
+          }
+        }
+        return { removed: out.removed, failed: out.failed, retargeted: out.retargeted }
       }
       case 'worktree.promote':
         return this.deps.worktree.retargetChildren(await this.repo(args), String(args.branch ?? args.worktreePath))
@@ -309,6 +331,14 @@ export class RemoteCommands {
 
   private hasScope(device: DeviceInfo, scope: RemoteScope): boolean {
     return device.scopes.includes(scope)
+  }
+
+  private cleanupDeps() {
+    const release = this.deps.release
+    return {
+      worktree: this.deps.worktree,
+      ...(release ? { workItemStates: (path: string, ids: number[]) => release.workItemStates(path, ids) } : {})
+    }
   }
 
   private release(): ReleaseService {

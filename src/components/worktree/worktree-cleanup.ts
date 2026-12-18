@@ -1,6 +1,7 @@
 // Pure rules for the worktree strip/header status (labels, colors, tooltips) and the cleanup
 // dialog (which worktrees look useless). No React/electron deps, so it can be
-// exercised with plain node (scripts/worktree-cleanup.check.ts).
+// exercised with plain node (scripts/worktree-cleanup.check.ts) and the MCP cleanup
+// (electron/services/git/worktree-cleanup-run.ts) uses the same rules.
 
 /** UI text is English; components pass their `t` (useI18n) to get it translated. */
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
@@ -150,7 +151,10 @@ export function stripBadge(
 }
 
 /** Stack state chip of a stacked worktree (label, color, tooltip); English, translated at render. */
-export const STACK_LABELS: Record<WorktreeParentState, { label: string; color: string; tip: string }> = {
+/** WorktreeParentState (env.d.ts), spelled out: electron imports this file too. */
+export type StackState = 'open' | 'merged' | 'absorbed' | 'abandoned' | 'rewritten' | 'unknown'
+
+export const STACK_LABELS: Record<StackState, { label: string; color: string; tip: string }> = {
   open: { label: 'stacked', color: 'var(--accent-color)', tip: 'the parent is not in develop yet' },
   merged: { label: 'parent in develop', color: 'var(--warning-color)', tip: 'the parent is already in develop: promote on develop' },
   absorbed: { label: 'absorbed', color: 'var(--success-color)', tip: 'the work is already inside the parent: the worktree can be removed' },
